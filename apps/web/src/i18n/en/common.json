@@ -1,0 +1,7 @@
+{
+  "submit": "Submit",
+  "cancel": "Cancel",
+  "save": "Save",
+  "loading": "Loading...",
+  "backendError": "Backend connection failed"
+}

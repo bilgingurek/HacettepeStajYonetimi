@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { API_BASE_URL } from "./services/api";
 import { ThemeProvider, useTheme } from "./design-system";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 
 // ─── Inner app — has access to ThemeContext ───────────────────────────────────
 
 function AppContent() {
-    const [message, setMessage] = useState("Loading...");
+    const { t } = useTranslation(['common', 'auth']);
+    const [message, setMessage] = useState<string | null>(null);
     const { themeMode, toggleTheme } = useTheme();
 
     useEffect(() => {
@@ -15,8 +18,8 @@ function AppContent() {
                 return res.json();
             })
             .then(data => setMessage(`${data.service}: ${data.status}`))
-            .catch(() => setMessage("Backend connection failed"));
-    }, []);
+            .catch(() => setMessage(t('common:backendError')));
+    }, [t]);
 
     return (
         <div style={{
@@ -49,28 +52,33 @@ function AppContent() {
                     }}>
                         IWMS
                     </h1>
-                    <button
-                        onClick={toggleTheme}
-                        title={`Switch to ${themeMode === "light" ? "dark" : "light"} mode`}
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "6px",
-                            height: "32px",
-                            padding: "0 12px",
-                            borderRadius: "var(--radius-lg)",
-                            border: "1px solid var(--color-border)",
-                            background: "var(--color-surface)",
-                            color: "var(--color-text-secondary)",
-                            fontSize: "0.75rem",
-                            fontWeight: 500,
-                            fontFamily: "var(--font-sans)",
-                            cursor: "pointer",
-                            boxShadow: "var(--shadow-xs)",
-                        }}
-                    >
-                        {themeMode === "light" ? "🌙 Dark" : "☀️ Light"}
-                    </button>
+
+                    {/* Controls: Language + Theme */}
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <LanguageSwitcher />
+                        <button
+                            onClick={toggleTheme}
+                            title={`Switch to ${themeMode === "light" ? "dark" : "light"} mode`}
+                            style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                height: "32px",
+                                padding: "0 12px",
+                                borderRadius: "var(--radius-lg)",
+                                border: "1px solid var(--color-border)",
+                                background: "var(--color-surface)",
+                                color: "var(--color-text-secondary)",
+                                fontSize: "0.75rem",
+                                fontWeight: 500,
+                                fontFamily: "var(--font-sans)",
+                                cursor: "pointer",
+                                boxShadow: "var(--shadow-xs)",
+                            }}
+                        >
+                            {themeMode === "light" ? "🌙 Dark" : "☀️ Light"}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Status */}
@@ -79,15 +87,15 @@ function AppContent() {
                     color: "var(--color-text-muted)",
                     margin: 0,
                 }}>
-                    {message}
+                    {message ?? t('common:loading')}
                 </p>
 
                 {/* Divider */}
                 <div style={{ height: "1px", background: "var(--color-border)" }} />
 
-                {/* Input */}
+                {/* Email input */}
                 <input
-                    placeholder="Type something…"
+                    placeholder={t('auth:email')}
                     style={{
                         height: "38px",
                         padding: "0 12px",
@@ -104,7 +112,27 @@ function AppContent() {
                     onBlur={e => (e.target.style.borderColor = "var(--color-border)")}
                 />
 
-                {/* Button */}
+                {/* Password input */}
+                <input
+                    type="password"
+                    placeholder={t('auth:password')}
+                    style={{
+                        height: "38px",
+                        padding: "0 12px",
+                        borderRadius: "var(--radius-lg)",
+                        border: "1px solid var(--color-border)",
+                        background: "var(--color-surface)",
+                        color: "var(--color-text-primary)",
+                        fontSize: "0.875rem",
+                        fontFamily: "var(--font-sans)",
+                        outline: "none",
+                        transition: "border-color 0.15s ease",
+                    }}
+                    onFocus={e => (e.target.style.borderColor = "var(--color-primary)")}
+                    onBlur={e => (e.target.style.borderColor = "var(--color-border)")}
+                />
+
+                {/* Submit button */}
                 <button style={{
                     height: "38px",
                     borderRadius: "var(--radius-lg)",
@@ -117,7 +145,7 @@ function AppContent() {
                     cursor: "pointer",
                     boxShadow: "var(--shadow-sm)",
                 }}>
-                    Submit
+                    {t('auth:login')}
                 </button>
             </div>
         </div>
