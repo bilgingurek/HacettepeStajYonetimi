@@ -1,0 +1,55 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+
+// ─── English Resources ────────────────────────────────────────────────────────
+import enCommon from './en/common.json';
+import enAuth from './en/auth.json';
+import enDashboard from './en/dashboard.json';
+
+// ─── Turkish Resources ────────────────────────────────────────────────────────
+import trCommon from './tr/common.json';
+import trAuth from './tr/auth.json';
+import trDashboard from './tr/dashboard.json';
+
+// ─── i18n Configuration ───────────────────────────────────────────────────────
+
+i18n
+    // Detect user language from localStorage ('i18nextLng'), then browser
+    .use(LanguageDetector)
+    // Pass the i18n instance to react-i18next
+    .use(initReactI18next)
+    .init({
+        // Bundled resources (no lazy loading needed at this scale)
+        resources: {
+            en: {
+                common: enCommon,
+                auth: enAuth,
+                dashboard: enDashboard,
+            },
+            tr: {
+                common: trCommon,
+                auth: trAuth,
+                dashboard: trDashboard,
+            },
+        },
+        // Fallback when a translation key is missing
+        fallbackLng: 'en',
+        // Supported languages
+        supportedLngs: ['en', 'tr'],
+        // LanguageDetector options: store chosen language in localStorage under 'i18nextLng'
+        detection: {
+            order: ['localStorage', 'navigator'],
+            caches: ['localStorage'],
+            lookupLocalStorage: 'i18nextLng',
+        },
+        // Namespace separator: 'auth.login' → namespace 'auth', key 'login'
+        defaultNS: 'common',
+        ns: ['common', 'auth', 'dashboard'],
+        interpolation: {
+            // React already escapes values — no need for i18next to double-escape
+            escapeValue: false,
+        },
+    });
+
+export default i18n;

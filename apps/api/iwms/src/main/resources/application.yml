@@ -42,6 +42,13 @@ management:
       exposure:
         include: health,info
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    tryItOutEnabled: true
+
 jwt:
   secret: your-very-long-and-secure-base64-encoded-secret-key-here
   expiration-ms: 86400000  # 24 hours

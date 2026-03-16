@@ -1,0 +1,196 @@
+/**
+ * IWMS Design System — CSS Custom Properties
+ *
+ * Defines all design tokens as CSS variables for both light and dark themes.
+ * Applied by ThemeProvider via the [data-theme] attribute on <html>.
+ *
+ * These variables are the single source of truth for all component styling.
+ * Never hardcode color/radius/shadow values in component CSS — use these vars.
+ */
+
+/* ---------------------------------------------------------------------------
+   Light Theme
+--------------------------------------------------------------------------- */
+[data-theme="light"],
+:root {
+    /* Background layers */
+    --color-bg: #F6F6F8;
+    --color-bg-subtle: #f1f5f9;
+
+    /* Surface layers */
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;
+    --color-surface-muted: #f8fafc;
+
+    /* Card */
+    --color-card: #ffffff;
+    --color-card-hover: #f8fafc;
+
+    /* Text */
+    --color-text-primary: #0f172a;
+    /* slate-900 */
+    --color-text-secondary: #475569;
+    /* slate-600 */
+    --color-text-muted: #64748b;
+    /* slate-500 */
+    --color-text-inverse: #ffffff;
+
+    /* Borders */
+    --color-border: #e2e8f0;
+    /* slate-200 */
+    --color-border-strong: #cbd5e1;
+    /* slate-300 */
+
+    /* Brand / Primary */
+    --color-primary: #3830A1;
+    --color-primary-hover: #2d27a0;
+    --color-primary-foreground: #ffffff;
+    --color-primary-subtle: #eef2ff;
+    --color-primary-muted: #e0e7ff;
+
+    /* Success */
+    --color-success: #16a34a;
+    --color-success-fg: #15803d;
+    --color-success-subtle: #f0fdf4;
+    --color-success-border: #dcfce7;
+
+    /* Warning */
+    --color-warning: #d97706;
+    --color-warning-fg: #b45309;
+    --color-warning-subtle: #fffbeb;
+    --color-warning-border: #fef3c7;
+
+    /* Danger */
+    --color-danger: #dc2626;
+    --color-danger-fg: #b91c1c;
+    --color-danger-subtle: #fef2f2;
+    --color-danger-border: #fee2e2;
+
+    /* Info */
+    --color-info: #0284c7;
+    --color-info-fg: #0369a1;
+    --color-info-subtle: #f0f9ff;
+    --color-info-border: #e0f2fe;
+
+    /* Radius */
+    --radius-none: 0px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
+    --radius-3xl: 20px;
+    --radius-full: 9999px;
+
+    /* Shadows */
+    --shadow-none: none;
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.07), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+    --shadow-card: 0 1px 4px 0 rgba(0, 0, 0, 0.07), 0 2px 8px -2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 8px 24px -4px rgba(0, 0, 0, 0.10), 0 4px 10px -4px rgba(0, 0, 0, 0.06);
+    --shadow-xl: 0 16px 40px -6px rgba(0, 0, 0, 0.12), 0 8px 16px -6px rgba(0, 0, 0, 0.07);
+    --shadow-focus: 0 0 0 3px rgba(56, 48, 161, 0.25);
+    --shadow-inner: inset 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+
+    /* Typography */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ---------------------------------------------------------------------------
+   Dark Theme
+--------------------------------------------------------------------------- */
+[data-theme="dark"] {
+    /* Background layers */
+    --color-bg: #14131F;
+    --color-bg-subtle: #1a1928;
+
+    /* Surface layers */
+    --color-surface: #0f172a;
+    /* slate-900 */
+    --color-surface-raised: #1e293b;
+    /* slate-800 */
+    --color-surface-muted: #1e293b;
+
+    /* Card */
+    --color-card: #0f172a;
+    --color-card-hover: #1e293b;
+
+    /* Text */
+    --color-text-primary: #f1f5f9;
+    /* slate-100 */
+    --color-text-secondary: #94a3b8;
+    /* slate-400 */
+    --color-text-muted: #64748b;
+    /* slate-500 */
+    --color-text-inverse: #0f172a;
+
+    /* Borders */
+    --color-border: #1e293b;
+    /* slate-800 */
+    --color-border-strong: #334155;
+    /* slate-700 */
+
+    /* Brand / Primary — lighter in dark for contrast */
+    --color-primary: #818cf8;
+    /* indigo-400 */
+    --color-primary-hover: #a5b4fc;
+    /* indigo-300 */
+    --color-primary-foreground: #ffffff;
+    --color-primary-subtle: rgba(56, 48, 161, 0.15);
+    --color-primary-muted: rgba(56, 48, 161, 0.25);
+
+    /* Success */
+    --color-success: #22c55e;
+    --color-success-fg: #dcfce7;
+    --color-success-subtle: rgba(34, 197, 94, 0.12);
+    --color-success-border: rgba(34, 197, 94, 0.25);
+
+    /* Warning */
+    --color-warning: #f59e0b;
+    --color-warning-fg: #fef3c7;
+    --color-warning-subtle: rgba(245, 158, 11, 0.12);
+    --color-warning-border: rgba(245, 158, 11, 0.25);
+
+    /* Danger */
+    --color-danger: #ef4444;
+    --color-danger-fg: #fee2e2;
+    --color-danger-subtle: rgba(239, 68, 68, 0.12);
+    --color-danger-border: rgba(239, 68, 68, 0.25);
+
+    /* Info */
+    --color-info: #0ea5e9;
+    --color-info-fg: #e0f2fe;
+    --color-info-subtle: rgba(14, 165, 233, 0.12);
+    --color-info-border: rgba(14, 165, 233, 0.25);
+
+    /* Shadows — heavier in dark mode */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.20);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.25), 0 1px 2px -1px rgba(0, 0, 0, 0.20);
+    --shadow-card: 0 1px 4px 0 rgba(0, 0, 0, 0.30), 0 2px 8px -2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.35), 0 2px 6px -2px rgba(0, 0, 0, 0.25);
+    --shadow-lg: 0 8px 24px -4px rgba(0, 0, 0, 0.40), 0 4px 10px -4px rgba(0, 0, 0, 0.30);
+    --shadow-xl: 0 16px 40px -6px rgba(0, 0, 0, 0.45), 0 8px 16px -6px rgba(0, 0, 0, 0.35);
+    --shadow-focus: 0 0 0 3px rgba(129, 140, 248, 0.30);
+    --shadow-inner: inset 0 1px 3px 0 rgba(0, 0, 0, 0.30);
+}
+
+/* ---------------------------------------------------------------------------
+   Transition for theme switching — smooth and non-jarring
+--------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: 0.15s;
+    transition-timing-function: ease;
+}
+
+/* Disable transitions on elements where they'd cause a flash */
+img,
+video,
+svg,
+canvas {
+    transition: none;
+}

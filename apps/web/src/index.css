@@ -1,3 +1,7 @@
+/* Design System — must come before Tailwind to allow CSS vars to be overridden */
+@import './design-system/styles/theme.css';
+@import './design-system/styles/globals.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
