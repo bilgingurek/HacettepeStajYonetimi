@@ -3,9 +3,9 @@ spring:
     name: iwms-api
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/iwms
-    username: iwms_user
-    password: iwms_password
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:iwms}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -22,10 +22,10 @@ spring:
     locations: classpath:db/migration
 
   mail:
-    host: sandbox.smtp.mailtrap.io
-    port: 2525
-    username: 48b0414a3c22b9
-    password: 26cbafc7542d15
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -34,7 +34,7 @@ spring:
             enable: true
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 management:
   endpoints:
@@ -50,12 +50,12 @@ springdoc:
     tryItOutEnabled: true
 
 jwt:
-  secret: your-very-long-and-secure-base64-encoded-secret-key-here
-  expiration-ms: 86400000  # 24 hours
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
 app:
-  base-url: http://localhost:3000
-  token-expiration-minutes: 30
-  dev-mode: false
+  base-url: ${APP_BASE_URL:http://localhost:3000}
+  token-expiration-minutes: ${APP_TOKEN_EXPIRATION_MINUTES:30}
+  dev-mode: ${APP_DEV_MODE:false}
   mail:
-    from: noreply@hacettepe.edu.tr
+    from: ${APP_MAIL_FROM:noreply@hacettepe.edu.tr}
