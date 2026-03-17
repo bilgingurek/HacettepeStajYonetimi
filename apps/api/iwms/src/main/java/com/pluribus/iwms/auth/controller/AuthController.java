@@ -1,16 +1,23 @@
 package com.pluribus.iwms.auth.controller;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.pluribus.iwms.auth.dto.request.InitiateLoginRequest;
 import com.pluribus.iwms.auth.dto.request.LoginRequest;
 import com.pluribus.iwms.auth.dto.request.SetPasswordRequest;
 import com.pluribus.iwms.auth.dto.response.AuthResponse;
 import com.pluribus.iwms.auth.dto.response.MessageResponse;
 import com.pluribus.iwms.auth.service.AuthService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -52,5 +59,11 @@ public class AuthController {
     public ResponseEntity<AuthResponse> me(
             @AuthenticationPrincipal String email) {
         return ResponseEntity.ok(authService.me(email));
+    }
+    
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponse> forgotPassword(
+            @Valid @RequestBody InitiateLoginRequest request) {
+        return ResponseEntity.ok(authService.forgotPassword(request));
     }
 }

@@ -38,7 +38,6 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    // Nullable — null means the user has never set a password yet
     @Column
     private String passwordHash;
 
