@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from "./design-system";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { Sidebar } from "./components/sidebar/Sidebar";
 import { BrowserRouter } from "react-router-dom";
+import { Topbar } from "./components/topbar/Topbar";
 
 // ─── Inner app — has access to ThemeContext ───────────────────────────────────
 
@@ -26,7 +27,7 @@ function AppContent() {
       .catch(() => setMessage(t("common:backendError")));
   }, [t]);
 
-  // Eğer giriş yapılmamışsa eski login ekranını gösterebiliriz
+  // Login ekranı
   if (!isAuthenticated) {
     return (
       <div
@@ -75,7 +76,9 @@ function AppContent() {
               <LanguageSwitcher />
               <button
                 onClick={toggleTheme}
-                title={`Switch to ${themeMode === "light" ? "dark" : "light"} mode`}
+                title={`Switch to ${
+                  themeMode === "light" ? "dark" : "light"
+                } mode`}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -160,59 +163,70 @@ function AppContent() {
     );
   }
 
-  // Giriş yapılmışsa sidebar + sağ içerik alanı göster
-  return (
+  // Dashboard (Sidebar + Topbar)
+    return (
     <div className="min-h-screen bg-bg">
       <Sidebar currentUserRole="STUDENT" />
 
-      <main className="ml-64 px-page-padding-x py-page-padding-y">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h1 className="text-h2 text-text-primary">Dashboard</h1>
-            <p className="mt-2 text-body-sm text-text-secondary">
-              Sidebar component test screen
+      <main className="ml-60 min-h-screen bg-bg">
+        <Topbar useMockUser={true} showLogoInsteadOfSearch={true} />
+
+        <div className="px-6 py-5">
+          <section>
+            <h1 className="text-h1 text-text-primary">Welcome back, Alex</h1>
+            <p className="mt-1 text-body-sm text-text-secondary">
+              Here is what&apos;s happening with your internship workflow today.
             </p>
+          </section>
+
+          <div className="mt-6 grid grid-cols-3 gap-6">
+            <div className="col-span-2 space-y-6">
+              <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <h2 className="text-h3 text-text-primary">Backend Status</h2>
+                <p className="mt-2 text-body text-text-secondary">
+                  {message ?? t("common:loading")}
+                </p>
+              </div>
+
+              <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <h2 className="text-h3 text-text-primary">Current Role</h2>
+                <p className="mt-2 text-body text-text-secondary">STUDENT</p>
+              </div>
+
+              <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <h2 className="text-h3 text-text-primary">What to test now</h2>
+                <ul className="mt-3 space-y-2 text-body text-text-secondary">
+                  <li>- Topbar artık orijinal tasarıma daha yakın mı?</li>
+                  <li>- Search bar ince ve kompakt mı?</li>
+                  <li>- Sağ üstte sadece bell + user info + avatar var mı?</li>
+                  <li>- Sidebar ile topbar bütünleşik görünüyor mu?</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <h2 className="text-h3 text-text-primary">Quick Actions</h2>
+                <p className="mt-2 text-body-sm text-text-secondary">
+                  Submit report or upload documents here.
+                </p>
+              </div>
+
+              <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <h2 className="text-h3 text-text-primary">Deadlines &amp; Alerts</h2>
+                <p className="mt-2 text-body-sm text-text-secondary">
+                  Important alerts and reminders will appear here.
+                </p>
+              </div>
+            </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher />
-            <button
-              onClick={toggleTheme}
-              className="rounded-control border border-border px-control-padding-x py-control-padding-y text-button text-text-secondary"
-            >
-              {themeMode === "light" ? "🌙 Dark" : "☀️ Light"}
-            </button>
-          </div>
-        </div>
-
-        <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-          <h2 className="text-h3 text-text-primary">Backend Status</h2>
-          <p className="mt-2 text-body text-text-secondary">
-            {message ?? t("common:loading")}
-          </p>
-        </div>
-
-        <div className="mt-6 rounded-card border border-border bg-card p-card-padding shadow-card">
-          <h2 className="text-h3 text-text-primary">Current Role</h2>
-          <p className="mt-2 text-body text-text-secondary">STUDENT</p>
-        </div>
-
-        <div className="mt-6 rounded-card border border-border bg-card p-card-padding shadow-card">
-          <h2 className="text-h3 text-text-primary">What to test now</h2>
-          <ul className="mt-3 space-y-2 text-body text-text-secondary">
-            <li>- Sidebar logo/header görünüyor mu?</li>
-            <li>- Navigation item’lar listeleniyor mu?</li>
-            <li>- Active item highlight çalışıyor mu?</li>
-            <li>- Support card altta görünüyor mu?</li>
-            <li>- Contact Advisor butonu çalışıyor mu?</li>
-          </ul>
         </div>
       </main>
     </div>
   );
 }
 
-// ─── Root — provides the theme context ───────────────────────────────────────
+// ─── Root ─────────────────────────────────────────────────────────────────────
 
 function App() {
   return (
