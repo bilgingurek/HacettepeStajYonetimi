@@ -3,9 +3,9 @@ spring:
     name: iwms-api
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/iwms
-    username: iwms_user
-    password: iwms_password
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:iwms}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -21,8 +21,20 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 management:
   endpoints:
@@ -36,3 +48,14 @@ springdoc:
     operationsSorter: method
     tagsSorter: alpha
     tryItOutEnabled: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:3000}
+  token-expiration-minutes: ${APP_TOKEN_EXPIRATION_MINUTES:30}
+  dev-mode: ${APP_DEV_MODE:false}
+  mail:
+    from: ${APP_MAIL_FROM:noreply@hacettepe.edu.tr}
