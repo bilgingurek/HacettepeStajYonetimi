@@ -10,7 +10,7 @@ import { Topbar } from "./components/topbar/Topbar";
 // ─── Inner app — has access to ThemeContext ───────────────────────────────────
 
 function AppContent() {
-  const { t } = useTranslation(["common", "auth"]);
+  const { t } = useTranslation(["common", "auth", "dashboard"]);
   const [message, setMessage] = useState<string | null>(null);
   const { themeMode, toggleTheme } = useTheme();
 
@@ -173,49 +173,40 @@ function AppContent() {
 
         <div className="px-6 py-5">
           <section>
-            <h1 className="text-h1 text-text-primary">Welcome back, Alex</h1>
+            <h1 className="text-h1 text-text-primary">{t("dashboard:welcomeBack", { name: "Alex" })}</h1>
             <p className="mt-1 text-body-sm text-text-secondary">
-              Here is what&apos;s happening with your internship workflow today.
+              {t("dashboard:subtitle")}
             </p>
           </section>
 
           <div className="mt-6 grid grid-cols-3 gap-6">
             <div className="col-span-2 space-y-6">
               <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                <h2 className="text-h3 text-text-primary">Backend Status</h2>
+                <h2 className="text-h3 text-text-primary">{t("dashboard:backendStatus")}</h2>
                 <p className="mt-2 text-body text-text-secondary">
                   {message ?? t("common:loading")}
                 </p>
               </div>
 
               <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                <h2 className="text-h3 text-text-primary">Current Role</h2>
-                <p className="mt-2 text-body text-text-secondary">STUDENT</p>
+                <h2 className="text-h3 text-text-primary">{t("dashboard:currentRole")}</h2>
+                <p className="mt-2 text-body text-text-secondary">{t("dashboard:roles.STUDENT")}</p>
               </div>
 
-              <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                <h2 className="text-h3 text-text-primary">What to test now</h2>
-                <ul className="mt-3 space-y-2 text-body text-text-secondary">
-                  <li>- Topbar artık orijinal tasarıma daha yakın mı?</li>
-                  <li>- Search bar ince ve kompakt mı?</li>
-                  <li>- Sağ üstte sadece bell + user info + avatar var mı?</li>
-                  <li>- Sidebar ile topbar bütünleşik görünüyor mu?</li>
-                </ul>
-              </div>
             </div>
 
             <div className="space-y-6">
               <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                <h2 className="text-h3 text-text-primary">Quick Actions</h2>
+                <h2 className="text-h3 text-text-primary">{t("dashboard:quickActions")}</h2>
                 <p className="mt-2 text-body-sm text-text-secondary">
-                  Submit report or upload documents here.
+                  {t("dashboard:quickActionsDesc")}
                 </p>
               </div>
 
               <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                <h2 className="text-h3 text-text-primary">Deadlines &amp; Alerts</h2>
+                <h2 className="text-h3 text-text-primary">{t("dashboard:deadlinesAlerts")}</h2>
                 <p className="mt-2 text-body-sm text-text-secondary">
-                  Important alerts and reminders will appear here.
+                  {t("dashboard:deadlinesAlertsDesc")}
                 </p>
               </div>
             </div>

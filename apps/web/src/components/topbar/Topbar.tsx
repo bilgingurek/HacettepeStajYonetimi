@@ -9,6 +9,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "../../design-system";
 
 type MockUser = {
@@ -56,6 +57,7 @@ export const Topbar = ({
   hacettepeLogoSrc = "/hacettepe-logo.png",
   user = null,
 }: TopbarProps) => {
+  const { t } = useTranslation("common");
   const { themeMode, toggleTheme } = useTheme();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -102,7 +104,7 @@ export const Topbar = ({
             <Search size={14} className="text-text-muted" />
             <input
               type="text"
-              placeholder="Search internships or documents..."
+              placeholder={t("search")}
               className="w-full bg-transparent text-caption text-text-primary outline-none placeholder:text-text-muted"
             />
           </div>
@@ -119,7 +121,7 @@ export const Topbar = ({
         {/* Notification */}
         <button
           type="button"
-          aria-label="Notifications"
+          aria-label={t("notifications")}
           className="flex h-8 w-8 items-center justify-center text-text-muted transition-colors hover:text-text-primary"
         >
           <Bell size={16} />
@@ -168,7 +170,7 @@ export const Topbar = ({
                 className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-body-sm text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
               >
                 <User size={16} />
-                <span>Profil Bilgileri</span>
+                <span>{t("profile")}</span>
               </button>
 
               {/* Mail */}
@@ -187,7 +189,7 @@ export const Topbar = ({
               >
                 {themeMode === "light" ? <Moon size={16} /> : <Sun size={16} />}
                 <span>
-                  {themeMode === "light" ? "Dark Mode" : "Light Mode"}
+                  {themeMode === "light" ? t("darkMode") : t("lightMode")}
                 </span>
               </button>
 
@@ -197,7 +199,7 @@ export const Topbar = ({
                 className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-body-sm text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
               >
                 <LogOut size={16} />
-                <span>Log out</span>
+                <span>{t("logout")}</span>
               </button>
             </div>
           )}
