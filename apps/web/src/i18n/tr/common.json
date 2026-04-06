@@ -3,5 +3,14 @@
   "cancel": "İptal",
   "save": "Kaydet",
   "loading": "Yükleniyor...",
-  "backendError": "Sunucu bağlantısı başarısız"
+  "backendError": "Sunucu bağlantısı başarısız",
+  "profile": "Profil Bilgileri",
+  "logout": "Çıkış Yap",
+  "darkMode": "Karanlık Mod",
+  "lightMode": "Aydınlık Mod",
+  "notifications": "Bildirimler",
+  "search": "Staj veya belge ara...",
+  "support": "Destek",
+  "supportDesc": "Staj sürecinizde yardıma mı ihtiyacınız var?",
+  "contactAdvisor": "Danışmanla İletişim"
 }

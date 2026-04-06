@@ -2,5 +2,20 @@
   "title": "Panel",
   "welcome": "Hoş Geldiniz",
   "overview": "Genel Bakış",
-  "recentActivity": "Son Aktiviteler"
+  "recentActivity": "Son Aktiviteler",
+  "welcomeBack": "Tekrar hoş geldin, {{name}}",
+  "subtitle": "Bugün staj sürecinizde neler olduğuna bir göz atalım.",
+  "backendStatus": "Sunucu Durumu",
+  "currentRole": "Mevcut Rol",
+  "quickActions": "Hızlı İşlemler",
+  "quickActionsDesc": "Rapor gönderin veya belge yükleyin.",
+  "deadlinesAlerts": "Son Tarihler & Uyarılar",
+  "deadlinesAlertsDesc": "Önemli uyarılar ve hatırlatmalar burada görünecek.",
+  "roles": {
+    "STUDENT": "Öğrenci",
+    "COORDINATOR": "Koordinatör",
+    "ADMIN": "Yönetici",
+    "SUPERVISOR": "Danışman",
+    "TEACHING_ASSISTANT": "Araştırma Görevlisi"
+  }
 }

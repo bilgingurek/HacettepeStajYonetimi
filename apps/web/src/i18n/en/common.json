@@ -3,5 +3,14 @@
   "cancel": "Cancel",
   "save": "Save",
   "loading": "Loading...",
-  "backendError": "Backend connection failed"
+  "backendError": "Backend connection failed",
+  "profile": "Profile",
+  "logout": "Log out",
+  "darkMode": "Dark Mode",
+  "lightMode": "Light Mode",
+  "notifications": "Notifications",
+  "search": "Search internships or documents...",
+  "support": "Support",
+  "supportDesc": "Need help with your internship process?",
+  "contactAdvisor": "Contact Advisor"
 }
