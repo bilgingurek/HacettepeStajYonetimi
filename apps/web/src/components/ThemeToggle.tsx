@@ -8,37 +8,14 @@ export function ThemeToggle() {
     <button
       onClick={toggleTheme}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-      style={{
-        width: '52px',
-        height: '28px',
-        borderRadius: '999px',
-        border: '1px solid var(--color-border)',
-        background: isDark ? '#1e1e2e' : '#e9eaf0',
-        cursor: 'pointer',
-        padding: '3px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-start',
-        transition: 'background 0.55s ease, border-color 0.55s ease',
-        flexShrink: 0,
-        boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.12)',
-      }}
+      className="w-[52px] h-7 rounded-full border border-border bg-bg-subtle cursor-pointer p-[3px] flex items-center justify-start shadow-inner flex-shrink-0"
     >
       <span
-        style={{
-          width: '20px',
-          height: '20px',
-          borderRadius: '50%',
-          background: isDark ? '#2d2d44' : '#ffffff',
-          boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '11px',
-          flexShrink: 0,
-          transform: isDark ? 'translateX(24px)' : 'translateX(0px)',
-          transition: 'transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), background 0.55s ease',
-        }}
+        className={[
+          'w-5 h-5 rounded-full bg-surface-raised shadow-sm flex items-center justify-center text-[11px] flex-shrink-0',
+          'transition-transform duration-[550ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
+          isDark ? 'translate-x-6' : 'translate-x-0',
+        ].join(' ')}
       >
         {isDark ? '🌙' : '☀️'}
       </span>

@@ -9,20 +9,13 @@ interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
-  ({ label, error, rightAddon, labelRight, style, ...rest }, ref) => {
+  ({ label, error, rightAddon, labelRight, className, ...rest }, ref) => {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      <div className="flex flex-col gap-form-label-gap">
         {(label || labelRight) && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="flex justify-between items-center">
             {label && (
-              <label
-                style={{
-                  fontSize: '0.875rem',
-                  fontWeight: 500,
-                  color: 'var(--color-text-primary)',
-                  fontFamily: 'var(--font-sans)',
-                }}
-              >
+              <label className="text-label text-text-primary font-sans">
                 {label}
               </label>
             )}
@@ -30,56 +23,29 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
           </div>
         )}
 
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+        <div className="relative flex items-center">
           <input
             ref={ref}
-            style={{
-              height: '44px',
-              padding: rightAddon ? '0 44px 0 14px' : '0 14px',
-              borderRadius: 'var(--radius-lg)',
-              border: `1px solid ${error ? '#ef4444' : 'var(--color-border)'}`,
-              background: 'var(--color-surface)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.9375rem',
-              fontFamily: 'var(--font-sans)',
-              outline: 'none',
-              width: '100%',
-              boxSizing: 'border-box',
-              transition: 'border-color 0.15s ease',
-              ...style,
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = error ? '#ef4444' : 'var(--color-primary)';
-              rest.onFocus?.(e);
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = error ? '#ef4444' : 'var(--color-border)';
-              rest.onBlur?.(e);
-            }}
+            className={[
+              'h-11 rounded-control border bg-surface text-text-primary text-sm font-sans w-full',
+              'focus:outline-none focus:shadow-focus transition-colors duration-150',
+              rightAddon ? 'pr-11 pl-[14px]' : 'px-[14px]',
+              error
+                ? 'border-danger focus:border-danger'
+                : 'border-border focus:border-primary',
+              className ?? '',
+            ].filter(Boolean).join(' ')}
             {...rest}
           />
           {rightAddon && (
-            <div
-              style={{
-                position: 'absolute',
-                right: '12px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
+            <div className="absolute right-3 flex items-center">
               {rightAddon}
             </div>
           )}
         </div>
 
         {error && (
-          <span
-            style={{
-              fontSize: '0.8125rem',
-              color: '#ef4444',
-              fontFamily: 'var(--font-sans)',
-            }}
-          >
+          <span className="text-body-sm text-danger font-sans">
             {error}
           </span>
         )}

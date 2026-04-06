@@ -12,6 +12,7 @@ import { ContactPage } from './pages/ContactPage';
 import { HelpPage } from './pages/HelpPage';
 import { AkademisyenLoginPage } from './pages/AkademisyenLoginPage';
 import { TALoginPage } from './pages/TALoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
             <Route path="/help" element={<HelpPage />} />
             <Route path="/akademisyen-giris" element={<AkademisyenLoginPage />} />
             <Route path="/ta-giris" element={<TALoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
             <Route element={<ProtectedRoute />}>
               {/* Role-based dashboards — will be replaced with real pages */}

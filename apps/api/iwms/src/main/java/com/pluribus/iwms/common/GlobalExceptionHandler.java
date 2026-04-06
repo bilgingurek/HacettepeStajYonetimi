@@ -2,6 +2,7 @@ package com.pluribus.iwms.common;
 
 import com.pluribus.iwms.auth.exception.AccountNotActiveException;
 import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
+import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ErrorResponse> handleInvalidToken(InvalidTokenException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(PendingSetupException.class)
+    public ResponseEntity<ErrorResponse> handlePendingSetup(PendingSetupException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 

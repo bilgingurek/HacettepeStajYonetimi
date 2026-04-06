@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../features/auth/AuthContext';
-import { login as loginApi } from '../services/auth';
+import { login as loginApi, initiateLogin as initiateApi } from '../services/auth';
 import { Button } from './Button';
 import { InputField } from './InputField';
 import type { RoleName } from '../types/auth';
@@ -31,6 +31,7 @@ export function LoginForm() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const {
     register,
@@ -51,15 +52,58 @@ export function LoginForm() {
       const primaryRole = res.roles[0] as RoleName;
       navigate(ROLE_ROUTES[primaryRole] ?? '/login');
     } catch (err: unknown) {
+      if (err instanceof Error && err.message === 'accountPendingSetup') {
+        try {
+          await initiateApi(data.email);
+        } catch {
+          // best-effort — show check-email state regardless
+        }
+        setPendingEmail(data.email);
+        return;
+      }
       const msg = err instanceof Error ? err.message : 'serverError';
       setServerError(t(`auth:${msg}`, { defaultValue: t('auth:serverError') }));
     }
   }
 
+  if (pendingEmail) {
+    return (
+      <div className="flex flex-col gap-form-field-gap">
+        <div className="text-center">
+          <div className="text-[2.5rem] mb-3">📧</div>
+          <h2 className="text-h3 text-text-primary mb-2">{t('auth:checkYourEmail')}</h2>
+          <p className="text-body text-text-muted leading-normal">
+            {t('auth:activationEmailSent')}{' '}
+            <strong className="text-text-primary">{pendingEmail}</strong>
+          </p>
+        </div>
+
+        <Button
+          variant="secondary"
+          fullWidth
+          type="button"
+          onClick={async () => {
+            try { await initiateApi(pendingEmail); } catch { /* silent */ }
+          }}
+        >
+          {t('auth:resendActivation')}
+        </Button>
+
+        <button
+          type="button"
+          onClick={() => setPendingEmail(null)}
+          className="bg-transparent border-none text-text-muted text-body cursor-pointer font-sans text-center p-0"
+        >
+          ← {t('auth:backToLogin')}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      className="flex flex-col gap-form-field-gap"
       noValidate
     >
       <InputField
@@ -81,16 +125,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => navigate('/forgot-password')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--color-primary)',
-              fontSize: '0.8125rem',
-              fontWeight: 500,
-              cursor: 'pointer',
-              padding: 0,
-              fontFamily: 'var(--font-sans)',
-            }}
+            className="bg-transparent border-none text-primary text-body-sm font-medium cursor-pointer p-0 font-sans"
           >
             {t('auth:forgotPassword')}
           </button>
@@ -99,15 +134,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: 0,
-              color: 'var(--color-text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-            }}
+            className="bg-transparent border-none cursor-pointer p-0 text-text-muted flex items-center"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -127,22 +154,12 @@ export function LoginForm() {
       />
 
       {serverError && (
-        <div
-          style={{
-            background: '#fef2f2',
-            border: '1px solid #fca5a5',
-            borderRadius: 'var(--radius-lg)',
-            padding: '10px 14px',
-            fontSize: '0.875rem',
-            color: '#dc2626',
-            fontFamily: 'var(--font-sans)',
-          }}
-        >
+        <div className="bg-danger-subtle border border-danger-border rounded-control px-[14px] py-[10px] text-body text-danger-fg font-sans">
           {serverError}
         </div>
       )}
 
-      <Button variant="dark" fullWidth type="submit" loading={isSubmitting}>
+      <Button variant="primary" fullWidth type="submit" loading={isSubmitting}>
         {t('auth:signIn')}
       </Button>
     </form>

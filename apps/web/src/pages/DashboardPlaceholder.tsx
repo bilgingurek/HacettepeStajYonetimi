@@ -5,26 +5,11 @@ export function DashboardPlaceholder() {
   const { user, logout } = useAuth();
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'var(--color-bg)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: 'var(--font-sans)',
-      }}
-    >
-      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>
-          Hoş geldiniz, {user?.displayName}
-        </h2>
-        <p style={{ color: 'var(--color-text-muted)', margin: 0, fontSize: '0.875rem' }}>
-          Roller: {user?.roles.join(', ')}
-        </p>
-        <Button variant="secondary" onClick={logout}>
-          Çıkış Yap
-        </Button>
+    <div className="min-h-screen bg-bg flex items-center justify-center font-sans">
+      <div className="text-center flex flex-col gap-4 items-center">
+        <h2 className="text-h3 text-text-primary">Hoş geldiniz, {user?.displayName}</h2>
+        <p className="text-body text-text-muted">Roller: {user?.roles.join(', ')}</p>
+        <Button variant="secondary" onClick={logout}>Çıkış Yap</Button>
       </div>
     </div>
   );
