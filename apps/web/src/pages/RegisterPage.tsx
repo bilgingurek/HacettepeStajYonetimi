@@ -10,7 +10,7 @@ import { InputField } from '../components/InputField';
 import { AuthLayout } from '../components/layout/AuthLayout';
 
 const schema = z.object({
-  email: z.email({ message: 'Invalid email address' }),
+  email: z.string().email({ message: 'Invalid email address' }),
 });
 
 type FormData = z.infer<typeof schema>;

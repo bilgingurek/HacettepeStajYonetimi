@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LoginForm } from '../components/LoginForm';
 import { AuthLayout } from '../components/layout/AuthLayout';
 
-export function AkademisyenLoginPage() {
+export function AkademisyenLoginPage(){
   const { t } = useTranslation(['auth']);
   const navigate = useNavigate();
 

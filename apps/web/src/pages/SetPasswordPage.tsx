@@ -52,7 +52,8 @@ export function SetPasswordPage() {
 
   useEffect(() => {
     if (!token) {
-      setTokenValid(false);
+      // Defer to avoid calling setState synchronously inside the effect body.
+      Promise.resolve().then(() => setTokenValid(false));
       return;
     }
     fetch(`${API_BASE_URL}/api/auth/verify?token=${encodeURIComponent(token)}`)
@@ -85,7 +86,7 @@ export function SetPasswordPage() {
               <p className="text-body text-text-muted">{t('auth:invalidTokenDesc')}</p>
             </div>
           </div>
-          <Button variant="primary" fullWidth onClick={() => navigate('/register')}>
+          <Button variant="primary" fullWidth onClick={() => navigate('/login')}>
             {t('auth:requestNewLink')}
           </Button>
           <button

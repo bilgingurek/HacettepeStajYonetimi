@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
 
-export function ContactPage() {
+export function ContactPage(){
   const { t } = useTranslation(['auth']);
   const navigate = useNavigate();
 

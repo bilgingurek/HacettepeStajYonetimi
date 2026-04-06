@@ -1,17 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../features/auth/AuthContext';
+import { useAuth } from '../features/auth/useAuth';
 import { login as loginApi, initiateLogin as initiateApi } from '../services/auth';
 import { Button } from './Button';
 import { InputField } from './InputField';
 import type { RoleName } from '../types/auth';
 
 const loginSchema = z.object({
-  email: z.email({ message: 'Invalid email address' }),
+  email: z.string().email({ message: 'Invalid email address' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
 });
 
@@ -27,11 +27,27 @@ const ROLE_ROUTES: Partial<Record<RoleName, string>> = {
 
 export function LoginForm() {
   const { t } = useTranslation(['auth']);
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+
+  // pendingRoute drives the post-login navigation.
+  // We store it in state (not a ref) so the effect below runs reactively
+  // after both `user` AND `pendingRoute` are set — no ref-during-render issues.
+  const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+
+  // Navigate only after the user state has been committed to React.
+  // This eliminates the race condition where navigate() would fire before
+  // the setUser() update was flushed.
+  useEffect(() => {
+    if (user && pendingRoute) {
+      navigate(pendingRoute, { replace: true });
+      // Defer the state reset so we don't call setState synchronously in the effect.
+      Promise.resolve().then(() => setPendingRoute(null));
+    }
+  }, [user, pendingRoute, navigate]);
 
   const {
     register,
@@ -43,15 +59,20 @@ export function LoginForm() {
     setServerError(null);
     try {
       const res = await loginApi(data);
+      const primaryRole = res.roles[0] as RoleName;
+      const targetPath = ROLE_ROUTES[primaryRole] ?? '/login';
+
+      // Set the pending route first, then update auth state.
+      // The useEffect above will trigger navigate() once both are set.
+      setPendingRoute(targetPath);
       login(res.token, {
         userId: res.userId,
         email: res.email,
         displayName: res.displayName,
         roles: res.roles as RoleName[],
       });
-      const primaryRole = res.roles[0] as RoleName;
-      navigate(ROLE_ROUTES[primaryRole] ?? '/login');
     } catch (err: unknown) {
+      setPendingRoute(null);
       if (err instanceof Error && err.message === 'accountPendingSetup') {
         try {
           await initiateApi(data.email);

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
 
-export function PrivacyPage() {
+export function PrivacyPage() : React.JSX.Element {
   const { t } = useTranslation(['auth']);
   const navigate = useNavigate();
 

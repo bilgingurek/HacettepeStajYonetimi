@@ -2,5 +2,20 @@
   "title": "Dashboard",
   "welcome": "Welcome",
   "overview": "Overview",
-  "recentActivity": "Recent Activity"
+  "recentActivity": "Recent Activity",
+  "welcomeBack": "Welcome back, {{name}}",
+  "subtitle": "Here is what's happening with your internship workflow today.",
+  "backendStatus": "Backend Status",
+  "currentRole": "Current Role",
+  "quickActions": "Quick Actions",
+  "quickActionsDesc": "Submit report or upload documents here.",
+  "deadlinesAlerts": "Deadlines & Alerts",
+  "deadlinesAlertsDesc": "Important alerts and reminders will appear here.",
+  "roles": {
+    "STUDENT": "Student",
+    "COORDINATOR": "Coordinator",
+    "ADMIN": "Admin",
+    "SUPERVISOR": "Supervisor",
+    "TEACHING_ASSISTANT": "Teaching Assistant"
+  }
 }

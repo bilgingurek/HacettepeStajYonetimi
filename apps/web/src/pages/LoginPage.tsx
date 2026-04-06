@@ -31,7 +31,7 @@ export function LoginPage() {
 
       <button
         type="button"
-        onClick={() => navigate('/register')}
+        onClick={() => navigate('/set-password')}
         className="bg-transparent border-none text-text-muted text-body cursor-pointer font-sans text-center p-0"
       >
         {t('auth:noAccount')}
