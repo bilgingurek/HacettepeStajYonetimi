@@ -10,6 +10,7 @@ import com.pluribus.iwms.auth.dto.response.AuthResponse;
 import com.pluribus.iwms.auth.dto.response.MessageResponse;
 import com.pluribus.iwms.auth.exception.AccountNotActiveException;
 import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
+import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.auth.mapper.UserMapper;
@@ -123,7 +124,7 @@ public class AuthService {
                 .orElseThrow(InvalidCredentialsException::new);
 
         if (!user.hasSetPassword()) {
-            throw new AccountNotActiveException();
+            throw new PendingSetupException();
         }
 
         if (!user.isActive()) {

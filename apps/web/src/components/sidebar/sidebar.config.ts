@@ -1,24 +1,22 @@
-// apps/web/src/components/sidebar/sidebar.config.ts
-
 export type SidebarRole =
-  | 'STUDENT'
-  | 'COORDINATOR'
-  | 'ADMIN'
-  | 'SUPERVISOR'
-  | 'TEACHING_ASSISTANT';
+    | 'STUDENT'
+    | 'COORDINATOR'
+    | 'ADMIN'
+    | 'SUPERVISOR'
+    | 'TEACHING_ASSISTANT';
 
 export type SidebarIconKey =
-  | 'dashboard'
-  | 'applications'
-  | 'documents'
-  | 'history'
-  | 'faq';
+    | 'dashboard'
+    | 'applications'
+    | 'documents'
+    | 'history'
+    | 'faq';
 
 export interface SidebarItemConfig {
   id: string;
   label: string;
-  path: string;
   icon: SidebarIconKey;
+  pathByRole: Partial<Record<SidebarRole, string>>;
   allowedRoles: SidebarRole[];
 }
 
@@ -26,36 +24,58 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    path: '/dashboard',
     icon: 'dashboard',
     allowedRoles: ['STUDENT', 'COORDINATOR', 'ADMIN', 'SUPERVISOR', 'TEACHING_ASSISTANT'],
+    pathByRole: {
+      STUDENT: '/student/dashboard',
+      COORDINATOR: '/coordinator/dashboard',
+      ADMIN: '/admin/dashboard',
+      SUPERVISOR: '/supervisor/dashboard',
+      TEACHING_ASSISTANT: '/ta/dashboard',
+    },
   },
   {
     id: 'applications',
     label: 'Applications',
-    path: '/applications',
     icon: 'applications',
     allowedRoles: ['STUDENT', 'COORDINATOR', 'TEACHING_ASSISTANT'],
+    pathByRole: {
+      STUDENT: '/student/applications',
+      COORDINATOR: '/coordinator/applications',
+      TEACHING_ASSISTANT: '/ta/applications',
+    },
   },
   {
     id: 'documents',
     label: 'Documents',
-    path: '/documents',
     icon: 'documents',
     allowedRoles: ['STUDENT', 'COORDINATOR', 'ADMIN'],
+    pathByRole: {
+      STUDENT: '/student/documents',
+      COORDINATOR: '/coordinator/documents',
+      ADMIN: '/admin/documents',
+    },
   },
   {
     id: 'history',
     label: 'History',
-    path: '/history',
     icon: 'history',
     allowedRoles: ['STUDENT'],
+    pathByRole: {
+      STUDENT: '/student/history',
+    },
   },
   {
     id: 'faq',
     label: 'S.S.S',
-    path: '/faq',
     icon: 'faq',
     allowedRoles: ['STUDENT', 'COORDINATOR', 'ADMIN', 'SUPERVISOR', 'TEACHING_ASSISTANT'],
+    pathByRole: {
+      STUDENT: '/student/faq',
+      COORDINATOR: '/coordinator/faq',
+      ADMIN: '/admin/faq',
+      SUPERVISOR: '/supervisor/faq',
+      TEACHING_ASSISTANT: '/ta/faq',
+    },
   },
 ];

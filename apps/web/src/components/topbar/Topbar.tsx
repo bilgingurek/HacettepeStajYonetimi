@@ -24,6 +24,7 @@ interface TopbarProps {
   showLogoInsteadOfSearch?: boolean;
   hacettepeLogoSrc?: string;
   user?: MockUser | null;
+  onLogout?: () => void;
 }
 
 const mockStudentUser: MockUser = {
@@ -56,6 +57,7 @@ export const Topbar = ({
   showLogoInsteadOfSearch = false,
   hacettepeLogoSrc = "/hacettepe-logo.png",
   user = null,
+  onLogout,
 }: TopbarProps) => {
   const { t } = useTranslation("common");
   const { themeMode, toggleTheme } = useTheme();
@@ -196,6 +198,7 @@ export const Topbar = ({
               {/* Log out */}
               <button
                 type="button"
+                onClick={onLogout}
                 className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-body-sm text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
               >
                 <LogOut size={16} />
