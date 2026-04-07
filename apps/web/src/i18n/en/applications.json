@@ -1,0 +1,39 @@
+{
+  "internshipApplications": "Internship Applications",
+  "progressTitle": "Application Progress",
+  "stepLabel": "Step {{current}} of {{total}}",
+  "steps": {
+    "selection": "Selection",
+    "documents": "Documents",
+    "review": "Review"
+  },
+  "courseSelection": {
+    "pageTitle": "Course Selection",
+    "nextStep": "Next: Document Upload",
+    "sectionTitle": "Internship Course Selection",
+    "importantTitle": "Important",
+    "importantText": "Select the course you intend to complete this academic cycle. Your internship period will be finalized based on the documents provided in the next step.",
+    "bbm325Title": "BBM 325",
+    "bbm325Subtitle": "Summer Internship I",
+    "bbm425Title": "BBM 425",
+    "bbm425Subtitle": "Summer Internship II"
+  },
+  "courseStatus": {
+    "completed": "Completed",
+    "completedHint": "You have already completed this course."
+  },
+  "supportCard": {
+    "title": "Need assistance?",
+    "description": "Your Academic Curator is available for a 1-on-1 consultation if you have questions about course eligibility.",
+    "cta": "Schedule Meeting"
+  },
+  "placeholders": {
+    "uploadDesc": "(Placeholder) Internship report upload step will be implemented next.",
+    "reviewDesc": "(Placeholder) Review step will be implemented after document upload."
+  },
+  "errors": {
+    "selectCourse": "Please select a course to continue.",
+    "notEligibleTitle": "Not eligible for internship",
+    "notEligibleText": "Your academic status does not meet the internship eligibility requirements. Please contact your coordinator for details."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "internshipApplications": "Staj Başvuruları",
+  "progressTitle": "Başvuru İlerlemesi",
+  "stepLabel": "Adım {{current}} / {{total}}",
+  "steps": {
+    "selection": "Seçim",
+    "documents": "Belgeler",
+    "review": "İnceleme"
+  },
+  "courseSelection": {
+    "pageTitle": "Ders Seçimi",
+    "nextStep": "Sonraki: Belge Yükleme",
+    "sectionTitle": "Staj Dersi Seçimi",
+    "importantTitle": "Önemli",
+    "importantText": "Bu akademik dönemde almayı planladığınız staj dersini seçin. Staj döneminiz, bir sonraki adımda yükleyeceğiniz şirket kabul yazısına göre netleştirilecektir.",
+    "bbm325Title": "BBM 325",
+    "bbm325Subtitle": "Yaz Stajı I",
+    "bbm425Title": "BBM 425",
+    "bbm425Subtitle": "Yaz Stajı II"
+  },
+  "courseStatus": {
+    "completed": "Tamamlandı",
+    "completedHint": "Bu dersi daha önce tamamladınız."
+  },
+  "supportCard": {
+    "title": "Yardıma mı ihtiyacınız var?",
+    "description": "Ders uygunluğu ile ilgili sorularınız varsa Academic Curator 1’e 1 görüşme için yanınızda.",
+    "cta": "Görüşme Planla"
+  },
+  "placeholders": {
+    "uploadDesc": "(Yer tutucu) Staj raporu yükleme adımı bir sonraki aşamada geliştirilecek.",
+    "reviewDesc": "(Yer tutucu) İnceleme adımı belge yüklemeden sonra geliştirilecek."
+  },
+  "errors": {
+    "selectCourse": "Devam etmek için lütfen bir ders seçin.",
+    "notEligibleTitle": "Staj için uygun değilsiniz",
+    "notEligibleText": "Akademik durumunuz staj uygunluk koşullarını karşılamıyor. Detaylar için lütfen koordinatörünüzle iletişime geçin."
+  }
+}
+

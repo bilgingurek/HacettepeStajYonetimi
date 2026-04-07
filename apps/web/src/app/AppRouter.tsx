@@ -19,6 +19,11 @@ import { SupervisorDashboardPage } from '../pages/dashboard/SupervisorDashboardP
 import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
 import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
 
+import { StudentApplicationsLayout } from '../pages/applications/student/StudentApplicationsLayout';
+import { StudentInternshipCourseSelectionPage } from '../pages/applications/student/StudentInternshipCourseSelectionPage';
+import { StudentInternshipReportUploadPage } from '../pages/applications/student/StudentInternshipReportUploadPage';
+import { StudentInternshipReviewPage } from '../pages/applications/student/StudentInternshipReviewPage';
+
 export function AppRouter() {
     return (
         <Routes>
@@ -47,6 +52,18 @@ export function AppRouter() {
                         </RoleProtectedRoute>
                     }
                 />
+                <Route
+                    path="/student/applications"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <StudentApplicationsLayout />
+                        </RoleProtectedRoute>
+                    }
+                >
+                    <Route index element={<StudentInternshipCourseSelectionPage />} />
+                    <Route path="report-upload" element={<StudentInternshipReportUploadPage />} />
+                    <Route path="review" element={<StudentInternshipReviewPage />} />
+                </Route>
                 <Route
                     path="/coordinator/dashboard"
                     element={
