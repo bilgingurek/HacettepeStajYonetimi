@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, BookText } from 'lucide-react';
+import { createOrGetDraft, getInternshipOverview, type CourseCode } from '../../../services/internshipApplications';
 
-type CourseKey = 'BBM325' | 'BBM425';
+type CourseKey = CourseCode;
 
 const COURSE_META: Record<CourseKey, { titleKey: string; subtitleKey: string; ects: number; Icon: typeof BookOpen }> = {
   BBM325: {
@@ -27,36 +28,45 @@ export function StudentInternshipCourseSelectionPage() {
   const [selectedCourse, setSelectedCourse] = useState<CourseKey | null>(null);
   const [showError, setShowError] = useState(false);
   const [showEligibilityError, setShowEligibilityError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [overview, setOverview] = useState<{
+    eligible: boolean;
+    completed: Set<CourseKey>;
+  } | null>(null);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
 
-  // Until backend wiring is added, we gate eligibility & completions via localStorage.
-  const isEligible = localStorage.getItem('internshipApplications.isEligible') !== 'false';
+  useEffect(() => {
+    if (overview || overviewError) return;
 
-  const completedCourses = (() => {
-    const raw = localStorage.getItem('internshipApplications.completedCourses');
-    if (!raw) return new Set<CourseKey>();
-    try {
-      const parsed = JSON.parse(raw) as unknown;
-      if (!Array.isArray(parsed)) return new Set<CourseKey>();
-      const allowed: CourseKey[] = parsed.filter((v) => v === 'BBM325' || v === 'BBM425');
-      return new Set<CourseKey>(allowed);
-    } catch {
-      return new Set<CourseKey>();
-    }
-  })();
+    getInternshipOverview()
+      .then((data) => {
+        setOverview({
+          eligible: data.mandatoryEligibilityStatus === 'ELIGIBLE',
+          completed: new Set<CourseKey>(data.completedCourses),
+        });
+      })
+      .catch((e) => setOverviewError(String(e?.message ?? 'serverError')));
+  }, [overview, overviewError]);
 
   function selectAndContinue(course: CourseKey) {
-    if (!isEligible) {
+    if (!overview?.eligible) {
       setShowEligibilityError(true);
       return;
     }
-    if (completedCourses.has(course)) {
+    if (overview.completed.has(course)) {
       return;
     }
 
     setSelectedCourse(course);
     setShowError(false);
-    localStorage.setItem('internshipApplications.selectedCourse', course);
-    navigate('/student/applications/report-upload');
+    setIsSubmitting(true);
+    createOrGetDraft(course)
+      .then((draft) => {
+        localStorage.setItem('internshipApplications.activeInternshipId', String(draft.internshipId));
+        navigate('/student/applications/report-upload');
+      })
+      .catch(() => setShowEligibilityError(true))
+      .finally(() => setIsSubmitting(false));
   }
 
   return (
@@ -94,7 +104,7 @@ export function StudentInternshipCourseSelectionPage() {
           </span>
         </div>
 
-        {(showEligibilityError || !isEligible) && (
+        {showEligibilityError && (
           <div className="mt-6 rounded-card bg-danger-subtle p-card-padding">
             <p className="text-body-sm font-semibold text-text-primary">
               {t('applications:errors.notEligibleTitle')}
@@ -124,7 +134,9 @@ export function StudentInternshipCourseSelectionPage() {
               {(Object.keys(COURSE_META) as CourseKey[]).map((key) => {
                 const { Icon, titleKey, subtitleKey } = COURSE_META[key];
                 const isSelected = selectedCourse === key;
-                const isCompleted = completedCourses.has(key);
+                const isCompleted = overview?.completed.has(key) ?? false;
+                const isEligible = overview?.eligible ?? false;
+                const isDisabled = !isEligible || isCompleted || isSubmitting;
 
                 return (
                   <button
@@ -140,11 +152,11 @@ export function StudentInternshipCourseSelectionPage() {
                       if (isCompleted) return;
                       selectAndContinue(key);
                     }}
-                    disabled={!isEligible || isCompleted}
+                    disabled={isDisabled}
                     className={[
                       'group flex w-full items-center justify-between gap-4 rounded-card bg-card p-card-padding text-left shadow-card transition-all',
                       'focus-visible:outline-none focus-visible:shadow-focus',
-                      (!isEligible || isCompleted) ? 'opacity-70' : '',
+                      isDisabled ? 'opacity-70' : '',
                       isSelected ? 'bg-primary-subtle' : 'hover:shadow-md',
                     ].join(' ')}
                   >
@@ -205,6 +217,14 @@ export function StudentInternshipCourseSelectionPage() {
               <div className="mt-4 rounded-card bg-danger-subtle p-4">
                 <p className="text-body-sm text-text-primary">
                   {t('applications:errors.selectCourse')}
+                </p>
+              </div>
+            )}
+
+            {overviewError && (
+              <div className="mt-4 rounded-card bg-danger-subtle p-4">
+                <p className="text-body-sm text-text-primary">
+                  {t(`applications:errors.${overviewError}`, overviewError)}
                 </p>
               </div>
             )}

@@ -22,6 +22,55 @@
     "completed": "Tamamlandı",
     "completedHint": "Bu dersi daha önce tamamladınız."
   },
+  "reportUpload": {
+    "stepLabel": "Rapor Yükleme",
+    "pageTitle": "Staj Raporu Yükleme",
+    "subtitle": "Lütfen değerlendirme için final staj raporunuzu yükleyin. Gerekli tüm imza ve eklerin tek bir PDF dosyasında olduğundan emin olun.",
+    "internshipInfoTitle": "Staj Bilgileri",
+    "internshipInfoSubtitle": "Staj detaylarınızı resmi kayıtlarınızla birebir uyumlu şekilde doldurun.",
+    "fields": {
+      "title": "Staj Başlığı",
+      "startDate": "Başlangıç Tarihi",
+      "endDate": "Bitiş Tarihi",
+      "workingDays": "Çalışma Günü"
+    },
+    "cards": {
+      "report": {
+        "title": "Staj Raporu",
+        "desc": "Staj deneyiminizi ve çıktılarınızı özetleyen kapsamlı final raporu.",
+        "button": "Rapor Yükle"
+      },
+      "result": {
+        "title": "Staj Sonuç Belgesi",
+        "desc": "İlgili taraflarca imzalanmış sonuç/değerlendirme belgesi (varsa).",
+        "button": "Sonuç Belgesi Yükle"
+      }
+    },
+    "status": {
+      "missing": "Eksik",
+      "uploaded": "Yüklendi",
+      "fileLabel": "Dosya: {{name}}"
+    },
+    "dropzone": {
+      "hint": "Yüklemek için tıklayın veya sürükleyip bırakın",
+      "pdfOnly": "Sadece PDF, en fazla 20MB"
+    },
+    "disclaimer": {
+      "title": "Belge Doğruluğu Taahhüdü",
+      "text": "Bu belgeleri yükleyerek sağladığım tüm bilgilerin doğru ve bana ait resmi kayıtları temsil ettiğini beyan ederim. Sahte veya yanıltıcı belge sunmanın staj programından derhal çıkarılmaya ve üniversite tarafından disiplin işlemlerine yol açabileceğini anlıyorum.",
+      "accept": "Bu şartları okudum ve kabul ediyorum.",
+      "englishConfirm": "Staj raporumun İngilizce yazıldığını onaylıyorum."
+    },
+    "actions": {
+      "previous": "Önceki Adım",
+      "saveProgress": "İlerlemeyi Kaydet",
+      "next": "Onayla ve İncelemeye Gönder"
+    },
+    "deadline": {
+      "passedTitle": "Yükleme süresi geçti",
+      "passedText": "Son tarih geçtiği için belge yükleme devre dışı."
+    }
+  },
   "supportCard": {
     "title": "Yardıma mı ihtiyacınız var?",
     "description": "Ders uygunluğu ile ilgili sorularınız varsa Academic Curator 1’e 1 görüşme için yanınızda.",
@@ -34,7 +83,11 @@
   "errors": {
     "selectCourse": "Devam etmek için lütfen bir ders seçin.",
     "notEligibleTitle": "Staj için uygun değilsiniz",
-    "notEligibleText": "Akademik durumunuz staj uygunluk koşullarını karşılamıyor. Detaylar için lütfen koordinatörünüzle iletişime geçin."
+    "notEligibleText": "Akademik durumunuz staj uygunluk koşullarını karşılamıyor. Detaylar için lütfen koordinatörünüzle iletişime geçin.",
+    "internshipNotFound": "Aktif staj taslağı bulunamadı. Lütfen önce ders seçimi yapın."
+    ,"workingDaysMin20": "Çalışma günü en az 20 olmalıdır.",
+    "invalidDateRange": "Başlangıç tarihi bitiş tarihinden sonra olamaz.",
+    "internshipDetailsIncomplete": "Göndermeden önce tüm staj bilgilerini doldurun."
   }
 }
 

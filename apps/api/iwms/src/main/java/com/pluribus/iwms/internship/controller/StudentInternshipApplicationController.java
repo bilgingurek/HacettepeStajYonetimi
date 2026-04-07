@@ -1,0 +1,74 @@
+package com.pluribus.iwms.internship.controller;
+
+import com.pluribus.iwms.internship.domain.CourseCode;
+import com.pluribus.iwms.internship.domain.InternshipDocumentType;
+import com.pluribus.iwms.internship.dto.*;
+import com.pluribus.iwms.internship.service.StudentInternshipApplicationService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/api/student/internship-applications")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('STUDENT')")
+public class StudentInternshipApplicationController {
+
+    private final StudentInternshipApplicationService service;
+
+    @GetMapping("/overview")
+    public ResponseEntity<StudentInternshipOverviewResponse> overview(
+            @AuthenticationPrincipal String email
+    ) {
+        return ResponseEntity.ok(service.overview(email));
+    }
+
+    @PostMapping("/draft")
+    public ResponseEntity<InternshipDraftResponse> createOrGetDraft(
+            @AuthenticationPrincipal String email,
+            @RequestParam CourseCode courseCode
+    ) {
+        return ResponseEntity.ok(service.createOrGetDraft(email, courseCode));
+    }
+
+    @GetMapping("/{internshipId}")
+    public ResponseEntity<InternshipDetailsResponse> details(
+            @AuthenticationPrincipal String email,
+            @PathVariable Long internshipId
+    ) {
+        return ResponseEntity.ok(service.details(email, internshipId));
+    }
+
+    @PutMapping("/{internshipId}")
+    public ResponseEntity<InternshipDetailsResponse> updateDetails(
+            @AuthenticationPrincipal String email,
+            @PathVariable Long internshipId,
+            @Valid @RequestBody UpdateInternshipDetailsRequest req
+    ) {
+        return ResponseEntity.ok(service.updateDetails(email, internshipId, req));
+    }
+
+    @PostMapping("/{internshipId}/documents/{type}")
+    public ResponseEntity<InternshipDetailsResponse> uploadDocument(
+            @AuthenticationPrincipal String email,
+            @PathVariable Long internshipId,
+            @PathVariable InternshipDocumentType type,
+            @RequestPart("file") MultipartFile file
+    ) {
+        return ResponseEntity.ok(service.uploadDocument(email, internshipId, type, file));
+    }
+
+    @PostMapping("/{internshipId}/submit")
+    public ResponseEntity<InternshipDetailsResponse> submit(
+            @AuthenticationPrincipal String email,
+            @PathVariable Long internshipId,
+            @Valid @RequestBody SubmitDocumentsRequest req
+    ) {
+        return ResponseEntity.ok(service.submitDocuments(email, internshipId, req));
+    }
+}
+

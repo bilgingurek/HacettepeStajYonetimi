@@ -22,6 +22,55 @@
     "completed": "Completed",
     "completedHint": "You have already completed this course."
   },
+  "reportUpload": {
+    "stepLabel": "Report Upload",
+    "pageTitle": "Internship Report Upload",
+    "subtitle": "Please upload your final internship report for review. Ensure all required signatures and attachments are included in a single PDF file.",
+    "internshipInfoTitle": "Internship Information",
+    "internshipInfoSubtitle": "Fill in your internship details exactly as they appear in your official records.",
+    "fields": {
+      "title": "Internship Title",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "workingDays": "Working Days"
+    },
+    "cards": {
+      "report": {
+        "title": "Internship Report",
+        "desc": "Final comprehensive report summarizing your internship experience and outcomes.",
+        "button": "Upload Report"
+      },
+      "result": {
+        "title": "Internship Result Document",
+        "desc": "Result/assessment document signed by relevant parties (if applicable).",
+        "button": "Upload Result Document"
+      }
+    },
+    "status": {
+      "missing": "Missing",
+      "uploaded": "Uploaded",
+      "fileLabel": "File: {{name}}"
+    },
+    "dropzone": {
+      "hint": "Click to upload or drag and drop",
+      "pdfOnly": "PDF only, up to 20MB"
+    },
+    "disclaimer": {
+      "title": "Document Authenticity Disclaimer",
+      "text": "By uploading these documents, I certify that all information provided is true, accurate, and represents my original records. I understand that submitting fraudulent documentation will lead to immediate disqualification from the internship program and potential disciplinary action by the university board.",
+      "accept": "I acknowledge and agree to these terms.",
+      "englishConfirm": "I confirm my internship report is written in English."
+    },
+    "actions": {
+      "previous": "Previous Step",
+      "saveProgress": "Save Progress",
+      "next": "Approve and Send for Review"
+    },
+    "deadline": {
+      "passedTitle": "Upload deadline has passed",
+      "passedText": "Document upload is disabled because the deadline has passed."
+    }
+  },
   "supportCard": {
     "title": "Need assistance?",
     "description": "Your Academic Curator is available for a 1-on-1 consultation if you have questions about course eligibility.",
@@ -34,6 +83,10 @@
   "errors": {
     "selectCourse": "Please select a course to continue.",
     "notEligibleTitle": "Not eligible for internship",
-    "notEligibleText": "Your academic status does not meet the internship eligibility requirements. Please contact your coordinator for details."
+    "notEligibleText": "Your academic status does not meet the internship eligibility requirements. Please contact your coordinator for details.",
+    "internshipNotFound": "No active internship draft was found. Please select your course first."
+    ,"workingDaysMin20": "Working days must be at least 20.",
+    "invalidDateRange": "Start date cannot be after end date.",
+    "internshipDetailsIncomplete": "Please fill in all internship information before submission."
   }
 }
