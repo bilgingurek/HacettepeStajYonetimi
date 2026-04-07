@@ -8,9 +8,12 @@ import com.pluribus.iwms.auth.domain.UserRole;
 import com.pluribus.iwms.auth.repository.RoleRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.auth.repository.UserRoleRepository;
+import com.pluribus.iwms.coordinator.dto.CreateStudentRequest;
+import com.pluribus.iwms.coordinator.dto.CreateStudentResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportErrorItem;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportRow;
+import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
 import com.pluribus.iwms.student.domain.MandatoryInternshipEligibilityStatus;
 import com.pluribus.iwms.student.domain.StudentProfile;
 import com.pluribus.iwms.student.repository.StudentProfileRepository;
@@ -76,6 +79,65 @@ public class StudentImportService {
                 rows.size(), inserted, updated);
 
         return StudentImportResultResponse.success(rows.size(), inserted, updated);
+    }
+
+    // ─── Single Student Creation ───────────────────────────────────────────────
+
+    @Transactional
+    public CreateStudentResponse createStudent(CreateStudentRequest req) {
+        // Duplicate email check
+        if (userRepository.findByEmail(req.getEmail()).isPresent()) {
+            throw new DuplicateStudentException("email",
+                    "A user with email '" + req.getEmail() + "' already exists");
+        }
+
+        // Duplicate student-number check
+        if (studentProfileRepository.findByStudentNumber(req.getStudentNumber()).isPresent()) {
+            throw new DuplicateStudentException("studentNumber",
+                    "Student number '" + req.getStudentNumber() + "' is already in use");
+        }
+
+        Role studentRole = roleRepository.findByName(RoleName.STUDENT)
+                .orElseThrow(() -> new IllegalStateException(
+                        "STUDENT role is not seeded in the database."));
+
+        User user = User.builder()
+                .email(req.getEmail())
+                .firstName(req.getFirstName())
+                .lastName(req.getLastName())
+                .accountStatus(AccountStatus.PENDING)
+                .enabled(true)
+                .build();
+
+        user = userRepository.save(user);
+        ensureStudentRole(user, studentRole);
+
+        StudentProfile profile = StudentProfile.builder()
+                .user(user)
+                .studentNumber(req.getStudentNumber())
+                .department(req.getDepartment())
+                .classYear(req.getClassYear())
+                .programType(blankToNull(req.getProgramType()))
+                .mandatoryInternshipEligibilityStatus(
+                        MandatoryInternshipEligibilityStatus.valueOf(
+                                req.getMandatoryInternshipEligibilityStatus().trim().toUpperCase()
+                        )
+                )
+                .build();
+
+        studentProfileRepository.save(profile);
+
+        log.info("Single student created: userId={}, email={}, studentNumber={}",
+                user.getId(), user.getEmail(), req.getStudentNumber());
+
+        return CreateStudentResponse.builder()
+                .userId(user.getId())
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .studentNumber(req.getStudentNumber())
+                .message("Student account created successfully")
+                .build();
     }
 
     private List<StudentImportErrorItem> checkEmailConflicts(List<StudentImportRow> rows) {

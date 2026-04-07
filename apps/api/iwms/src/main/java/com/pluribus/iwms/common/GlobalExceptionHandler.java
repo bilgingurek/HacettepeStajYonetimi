@@ -5,6 +5,7 @@ import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
 import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
+import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -49,6 +50,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleAccountNotActive(AccountNotActiveException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateStudentException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateStudent(DuplicateStudentException ex) {
+        Map<String, String> fieldErrors = new HashMap<>();
+        fieldErrors.put(ex.getField(), ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(ex.getMessage(), fieldErrors));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

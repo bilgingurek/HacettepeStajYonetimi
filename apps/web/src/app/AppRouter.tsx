@@ -18,6 +18,8 @@ import { CoordinatorDashboardPage } from '../pages/dashboard/CoordinatorDashboar
 import { SupervisorDashboardPage } from '../pages/dashboard/SupervisorDashboardPage';
 import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
 import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
+import { AdminStudentImportPage } from '../pages/dashboard/AdminStudentImportPage';
+import { CoordinatorStudentImportPage } from '../pages/dashboard/CoordinatorStudentImportPage';
 
 export function AppRouter() {
     return (
@@ -76,6 +78,22 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['TEACHING_ASSISTANT']}>
                             <TADashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/student-import"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminStudentImportPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/student-import"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <CoordinatorStudentImportPage />
                         </RoleProtectedRoute>
                     }
                 />
