@@ -1,5 +1,18 @@
 package com.pluribus.iwms.auth.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.pluribus.iwms.auth.domain.AccountStatus;
 import com.pluribus.iwms.auth.domain.PasswordResetToken;
 import com.pluribus.iwms.auth.domain.User;
@@ -9,6 +22,7 @@ import com.pluribus.iwms.auth.dto.request.SetPasswordRequest;
 import com.pluribus.iwms.auth.dto.response.AuthResponse;
 import com.pluribus.iwms.auth.dto.response.MessageResponse;
 import com.pluribus.iwms.auth.exception.AccountNotActiveException;
+import com.pluribus.iwms.auth.exception.AccountSuspendedException;
 import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
 import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
@@ -17,20 +31,9 @@ import com.pluribus.iwms.auth.mapper.UserMapper;
 import com.pluribus.iwms.auth.repository.PasswordResetTokenRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.auth.security.JwtTokenProvider;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 
 @Slf4j
 @Service
@@ -50,30 +53,86 @@ public class AuthService {
     // Step 1 — user enters email
     @Transactional
     public MessageResponse initiateLogin(InitiateLoginRequest request) {
-        userRepository.findByEmail(request.getEmail()).ifPresent(user -> {
-            if (!user.isEnabled()) return;
+        var optionalUser = userRepository.findByEmail(request.getEmail());
 
-            tokenRepository.invalidateAllByUserId(user.getId());
+        if (optionalUser.isEmpty()) {
+            // Anti-enumeration — never reveal whether email exists
+            return new MessageResponse("If this email is registered, you will receive a link shortly.");
+        }
 
-            String rawToken = generateSecureToken();
-            String tokenHash = hashToken(rawToken);
+        User user = optionalUser.get();
 
-            PasswordResetToken token = PasswordResetToken.builder()
-                    .user(user)
-                    .tokenHash(tokenHash)
-                    .expiresAt(Instant.now().plusSeconds(tokenExpirationMinutes * 60L))
-                    .build();
+        if (!user.isEnabled()) {
+            // SUSPENDED — don't reveal status
+            return new MessageResponse("If this email is registered, you will receive a link shortly.");
+        }
 
-            tokenRepository.save(token);
-            emailService.sendActivationEmail(user.getEmail(), rawToken);
+        if (user.getAccountStatus() == AccountStatus.ACTIVE) {
+            // Already activated — guide them to login
+            return new MessageResponse("You already have an account. Please log in.");
+        }
 
-            log.info("Login initiation email sent to {}", user.getEmail());
-        });
+        // PENDING — send activation email
+        tokenRepository.invalidateAllByUserId(user.getId());
 
-        return new MessageResponse("If this email is registered, you will receive a link shortly");
+        String rawToken = generateSecureToken();
+        String tokenHash = hashToken(rawToken);
+
+        PasswordResetToken token = PasswordResetToken.builder()
+                .user(user)
+                .tokenHash(tokenHash)
+                .expiresAt(Instant.now().plusSeconds(tokenExpirationMinutes * 60L))
+                .build();
+
+        tokenRepository.save(token);
+        emailService.sendActivationEmail(user.getEmail(), rawToken);
+
+        log.info("Activation email sent to {}", user.getEmail());
+        return new MessageResponse("Activation link sent. Please check your email.");
+
     }
 
-    // Step 2 — frontend verifies token before showing set-password form
+    // Forgot password — ACTIVE user requests a password reset
+    @Transactional
+    public MessageResponse forgotPassword(InitiateLoginRequest request) {
+        var optionalUser = userRepository.findByEmail(request.getEmail());
+
+        if (optionalUser.isEmpty()) {
+            return new MessageResponse("If this email is registered, you will receive a link shortly.");
+        }
+
+        User user = optionalUser.get();
+
+        if (!user.isEnabled()) {
+            return new MessageResponse("If this email is registered, you will receive a link shortly.");
+        }
+
+        if (user.getAccountStatus() == AccountStatus.PENDING) {
+            // Not activated yet — guide them to use activation flow
+            return new MessageResponse("Your account is not activated yet. Please use the activation link sent to your email.");
+        }
+
+        // ACTIVE — send password reset email
+        tokenRepository.invalidateAllByUserId(user.getId());
+
+        String rawToken = generateSecureToken();
+        String tokenHash = hashToken(rawToken);
+
+        PasswordResetToken token = PasswordResetToken.builder()
+                .user(user)
+                .tokenHash(tokenHash)
+                .expiresAt(Instant.now().plusSeconds(tokenExpirationMinutes * 60L))
+                .build();
+
+        tokenRepository.save(token);
+        emailService.sendPasswordResetEmail(user.getEmail(), rawToken);
+
+        log.info("Password reset email sent to {}", user.getEmail());
+
+        return new MessageResponse("Password reset link sent. Please check your email.");
+    }
+
+    // verify token - frontend verifies token before showing set-password form
     @Transactional(readOnly = true)
     public MessageResponse verifyToken(String rawToken) {
         String tokenHash = hashToken(rawToken);
@@ -88,7 +147,7 @@ public class AuthService {
         return new MessageResponse("Token is valid");
     }
 
-    // Step 3 — user sets their password
+    // set password — user sets their password - works for both activation and reset
     @Transactional
     public MessageResponse setPassword(SetPasswordRequest request) {
         if (!request.getPassword().equals(request.getPasswordConfirm())) {
@@ -117,11 +176,19 @@ public class AuthService {
         return new MessageResponse("Password set successfully. You can now log in.");
     }
 
-    // Step 4 — normal login
+    // normal login
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmailWithRoles(request.getEmail())
                 .orElseThrow(InvalidCredentialsException::new);
+
+        if (user.getAccountStatus() == AccountStatus.SUSPENDED) {
+            throw new AccountSuspendedException();
+        }
+
+        if (user.getAccountStatus() == AccountStatus.PENDING) {
+            throw new AccountNotActiveException();
+        }
 
         if (!user.hasSetPassword()) {
             throw new PendingSetupException();
@@ -143,7 +210,7 @@ public class AuthService {
         return userMapper.toAuthResponse(user, token);
     }
 
-    // Step 5 — rehydrate auth state from token
+    // Me — rehydrate auth state from token
     @Transactional(readOnly = true)
     public AuthResponse me(String email) {
         User user = userRepository.findByEmailWithRoles(email)
