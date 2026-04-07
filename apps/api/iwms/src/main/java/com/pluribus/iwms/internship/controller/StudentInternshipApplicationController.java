@@ -6,6 +6,7 @@ import com.pluribus.iwms.internship.dto.*;
 import com.pluribus.iwms.internship.service.StudentInternshipApplicationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -60,6 +61,24 @@ public class StudentInternshipApplicationController {
             @RequestPart("file") MultipartFile file
     ) {
         return ResponseEntity.ok(service.uploadDocument(email, internshipId, type, file));
+    }
+
+    @GetMapping("/{internshipId}/documents/{type}/download")
+    public ResponseEntity<Resource> downloadDocument(
+            @AuthenticationPrincipal String email,
+            @PathVariable Long internshipId,
+            @PathVariable InternshipDocumentType type
+    ) {
+        return service.downloadDocument(email, internshipId, type);
+    }
+
+    @DeleteMapping("/{internshipId}/documents/{type}")
+    public ResponseEntity<InternshipDetailsResponse> deleteDocument(
+            @AuthenticationPrincipal String email,
+            @PathVariable Long internshipId,
+            @PathVariable InternshipDocumentType type
+    ) {
+        return ResponseEntity.ok(service.deleteDocument(email, internshipId, type));
     }
 
     @PostMapping("/{internshipId}/submit")

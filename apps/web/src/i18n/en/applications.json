@@ -49,7 +49,9 @@
     "status": {
       "missing": "Missing",
       "uploaded": "Uploaded",
-      "fileLabel": "File: {{name}}"
+      "fileLabel": "File: {{name}}",
+      "viewFile": "View",
+      "deleteFile": "Delete"
     },
     "dropzone": {
       "hint": "Click to upload or drag and drop",
@@ -84,8 +86,8 @@
     "selectCourse": "Please select a course to continue.",
     "notEligibleTitle": "Not eligible for internship",
     "notEligibleText": "Your academic status does not meet the internship eligibility requirements. Please contact your coordinator for details.",
-    "internshipNotFound": "No active internship draft was found. Please select your course first."
-    ,"workingDaysMin20": "Working days must be at least 20.",
+    "internshipNotFound": "No active internship draft was found. Please select your course first.",
+    "workingDaysMin20": "Working days must be at least 20.",
     "invalidDateRange": "Start date cannot be after end date.",
     "internshipDetailsIncomplete": "Please fill in all internship information before submission."
   }

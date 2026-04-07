@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Upload, Check, AlertTriangle } from 'lucide-react';
+import { FileText, Upload, Check, AlertTriangle, Trash2 } from 'lucide-react';
 import { InputField } from '../../../components/InputField';
 import { Button } from '../../../components/Button';
 import {
@@ -9,6 +9,8 @@ import {
   submitInternshipDocuments,
   updateInternshipDetails,
   uploadInternshipDocument,
+  openInternshipDocument,
+  deleteInternshipDocument,
   type InternshipDetailsResponse,
 } from '../../../services/internshipApplications';
 
@@ -311,9 +313,30 @@ export function StudentInternshipReportUploadPage() {
             </span>
           </div>
           {data?.reportUploaded && data.reportFileName && (
-            <p className="mt-3 text-caption text-text-secondary">
-              {t('applications:reportUpload.status.fileLabel', { name: data.reportFileName })}
-            </p>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="text-caption text-text-secondary truncate">
+                {t('applications:reportUpload.status.fileLabel', { name: data.reportFileName })}
+              </p>
+              <div className="flex shrink-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => internshipId && void openInternshipDocument(internshipId, 'REPORT')}
+                  className="text-caption font-semibold text-primary hover:underline"
+                >
+                  {t('applications:reportUpload.status.viewFile')}
+                </button>
+                {!data.deadlinePassed && (
+                  <button
+                    type="button"
+                    onClick={() => internshipId && deleteInternshipDocument(internshipId, 'REPORT').then(setData)}
+                    className="text-danger hover:text-danger/80"
+                    title={t('applications:reportUpload.status.deleteFile')}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
           )}
 
           <div
@@ -386,9 +409,30 @@ export function StudentInternshipReportUploadPage() {
             </span>
           </div>
           {data?.resultUploaded && data.resultFileName && (
-            <p className="mt-3 text-caption text-text-secondary">
-              {t('applications:reportUpload.status.fileLabel', { name: data.resultFileName })}
-            </p>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="text-caption text-text-secondary truncate">
+                {t('applications:reportUpload.status.fileLabel', { name: data.resultFileName })}
+              </p>
+              <div className="flex shrink-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => internshipId && void openInternshipDocument(internshipId, 'RESULT')}
+                  className="text-caption font-semibold text-primary hover:underline"
+                >
+                  {t('applications:reportUpload.status.viewFile')}
+                </button>
+                {!data.deadlinePassed && (
+                  <button
+                    type="button"
+                    onClick={() => internshipId && deleteInternshipDocument(internshipId, 'RESULT').then(setData)}
+                    className="text-danger hover:text-danger/80"
+                    title={t('applications:reportUpload.status.deleteFile')}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
           )}
 
           <div

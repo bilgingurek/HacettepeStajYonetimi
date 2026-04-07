@@ -49,7 +49,9 @@
     "status": {
       "missing": "Eksik",
       "uploaded": "Yüklendi",
-      "fileLabel": "Dosya: {{name}}"
+      "fileLabel": "Dosya: {{name}}",
+      "viewFile": "Görüntüle",
+      "deleteFile": "Sil"
     },
     "dropzone": {
       "hint": "Yüklemek için tıklayın veya sürükleyip bırakın",

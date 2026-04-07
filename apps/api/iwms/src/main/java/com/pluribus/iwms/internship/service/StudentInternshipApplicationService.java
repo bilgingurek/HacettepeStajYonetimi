@@ -8,12 +8,18 @@ import com.pluribus.iwms.internship.repository.InternshipRepository;
 import com.pluribus.iwms.internship.repository.StudentProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -181,6 +187,55 @@ public class StudentInternshipApplicationService {
         doc.setFileSizeBytes(file.getSize());
         doc.setStoragePath(target.toString());
         internshipDocumentRepository.save(doc);
+
+        return details(email, internshipId);
+    }
+
+    @Transactional(readOnly = true)
+    public ResponseEntity<Resource> downloadDocument(String email, Long internshipId, InternshipDocumentType type) {
+        StudentProfile profile = requireStudentProfile(email);
+        requireOwnedInternship(profile.getId(), internshipId);
+
+        InternshipDocument doc = internshipDocumentRepository
+                .findByInternshipIdAndDocumentType(internshipId, type)
+                .orElseThrow(() -> new IllegalStateException("documentNotFound"));
+
+        Path filePath = Path.of(doc.getStoragePath());
+        Resource resource;
+        try {
+            resource = new UrlResource(filePath.toUri());
+        } catch (MalformedURLException e) {
+            throw new RuntimeException("fileReadFailed", e);
+        }
+
+        if (!resource.exists() || !resource.isReadable()) {
+            throw new IllegalStateException("fileNotReadable");
+        }
+
+        String filename = doc.getOriginalFilename();
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.inline().filename(filename).build().toString())
+                .body(resource);
+    }
+
+    @Transactional
+    public InternshipDetailsResponse deleteDocument(String email, Long internshipId, InternshipDocumentType type) {
+        StudentProfile profile = requireStudentProfile(email);
+        requireOwnedInternship(profile.getId(), internshipId);
+
+        InternshipDocument doc = internshipDocumentRepository
+                .findByInternshipIdAndDocumentType(internshipId, type)
+                .orElseThrow(() -> new IllegalStateException("documentNotFound"));
+
+        // Delete the physical file silently (ignore if already missing)
+        try {
+            Files.deleteIfExists(Path.of(doc.getStoragePath()));
+        } catch (IOException ignored) {}
+
+        internshipDocumentRepository.delete(doc);
 
         return details(email, internshipId);
     }

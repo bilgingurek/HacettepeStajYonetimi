@@ -119,3 +119,40 @@ export async function submitInternshipDocuments(internshipId: number, data: {
   return res.json();
 }
 
+export function getDocumentViewUrl(internshipId: number, type: 'REPORT' | 'RESULT'): string {
+  return `${API_BASE_URL}/api/student/internship-applications/${internshipId}/documents/${type}/download`;
+}
+
+export async function openInternshipDocument(internshipId: number, type: 'REPORT' | 'RESULT'): Promise<void> {
+  // Open the window BEFORE the async operation to avoid popup blockers
+  const newTab = window.open('', '_blank');
+  if (!newTab) return; // Popup was blocked
+
+  try {
+    const res = await fetch(getDocumentViewUrl(internshipId, type), {
+      headers: { ...getAuthHeader() },
+    });
+    if (!res.ok) {
+      newTab.close();
+      throw new Error((await res.json().catch(() => ({})))?.message ?? 'serverError');
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    newTab.location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  } catch (e) {
+    newTab.close();
+    throw e;
+  }
+}
+
+export async function deleteInternshipDocument(internshipId: number, type: 'REPORT' | 'RESULT'): Promise<InternshipDetailsResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/student/internship-applications/${internshipId}/documents/${type}`, {
+    method: 'DELETE',
+    headers: { ...getAuthHeader() },
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message ?? 'serverError');
+  return res.json();
+}
+
+

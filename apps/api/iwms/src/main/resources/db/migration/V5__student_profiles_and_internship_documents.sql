@@ -1,18 +1,5 @@
--- Seed minimal student profiles for existing seeded users
-INSERT INTO student_profiles (user_id, student_number, department, class_year, program_type, mandatory_internship_eligibility_status)
-SELECT u.id, '2024-8812', 'Computer Science', 3, 'BSc', 'ELIGIBLE'
-FROM users u
-WHERE u.email = 'student1@cs.edu'
-ON CONFLICT (user_id) DO NOTHING;
-
-INSERT INTO student_profiles (user_id, student_number, department, class_year, program_type, mandatory_internship_eligibility_status)
-SELECT u.id, '2024-8820', 'Computer Science', 2, 'BSc', 'NOT_ELIGIBLE'
-FROM users u
-WHERE u.email = 'student2@cs.edu'
-ON CONFLICT (user_id) DO NOTHING;
-
 -- Internship document storage
-CREATE TABLE internship_documents (
+CREATE TABLE IF NOT EXISTS internship_documents (
     id BIGSERIAL NOT NULL,
     internship_id BIGINT NOT NULL,
     document_type VARCHAR(30) NOT NULL,
@@ -30,6 +17,5 @@ CREATE TABLE internship_documents (
 );
 
 -- One latest document per type (replace on re-upload)
-CREATE UNIQUE INDEX uq_internship_documents_internship_type
+CREATE UNIQUE INDEX IF NOT EXISTS uq_internship_documents_internship_type
     ON internship_documents (internship_id, document_type);
-
