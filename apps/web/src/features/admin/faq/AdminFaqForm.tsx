@@ -115,37 +115,8 @@ export function AdminFaqForm({
     <form onSubmit={handleSubmit(onFormSubmit)} noValidate>
       <div className="space-y-6">
 
-        {/* Visibility toggle */}
-        <div className="bg-card rounded-card border border-border shadow-card p-card-padding">
-          <div className="flex flex-col gap-form-label-gap">
-            <span className="text-label text-text-primary font-sans">{t('admin:faq.visibility')}</span>
-            <div className="flex p-1 bg-bg-subtle rounded-control border border-border w-fit">
-              <button
-                type="button"
-                onClick={() => setValue('isActive', true)}
-                className={[
-                  'px-5 py-2 rounded text-body-sm font-semibold transition-colors duration-150',
-                  isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
-                ].join(' ')}
-              >
-                {t('admin:faq.visibilityPublic')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setValue('isActive', false)}
-                className={[
-                  'px-5 py-2 rounded text-body-sm font-semibold transition-colors duration-150',
-                  !isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
-                ].join(' ')}
-              >
-                {t('admin:faq.visibilityInternal')}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* EN + TR columns */}
-        <div className="flex items-center justify-center">
+        {/* Action bar: auto-translate + visibility toggle */}
+        <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={handleAutoTranslate}
@@ -155,41 +126,72 @@ export function AdminFaqForm({
             <Languages size={16} />
             {isTranslating ? t('admin:faq.translating') : t('admin:faq.autoTranslate')}
           </button>
+
+          <div className="flex items-center gap-3">
+            <span className="text-body-sm text-text-muted font-sans">{t('admin:faq.visibility')}</span>
+            <div className="flex p-0.5 bg-bg-subtle rounded-full border border-border">
+              <button
+                type="button"
+                onClick={() => setValue('isActive', true)}
+                className={[
+                  'px-3 py-1 rounded-full text-body-sm font-semibold transition-colors duration-150',
+                  isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
+                ].join(' ')}
+              >
+                {t('admin:faq.visibilityPublic')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setValue('isActive', false)}
+                className={[
+                  'px-3 py-1 rounded-full text-body-sm font-semibold transition-colors duration-150',
+                  !isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
+                ].join(' ')}
+              >
+                {t('admin:faq.visibilityInternal')}
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
-          {/* English */}
-          <div className="bg-card rounded-card border border-border shadow-card p-card-padding space-y-5">
+        {/* Unified bilingual card */}
+        <div className="bg-card rounded-card border border-border shadow-card p-card-padding space-y-6">
+          {/* Column headers */}
+          <div className="grid grid-cols-2 gap-6">
             <div className="flex items-center gap-2 pb-2 border-b border-border">
-              <span className="text-micro font-semibold uppercase tracking-widest text-text-muted">🇬🇧</span>
+              <span>🇬🇧</span>
               <span className="text-h4 text-text-primary">{t('admin:faq.langEn')}</span>
             </div>
+            <div className="flex items-center gap-2 pb-2 border-b border-border">
+              <span>🇹🇷</span>
+              <span className="text-h4 text-text-primary">{t('admin:faq.langTr')}</span>
+            </div>
+          </div>
+
+          {/* Question row */}
+          <div className="grid grid-cols-2 gap-6">
             <InputField
               label={t('admin:faq.question')}
               placeholder={t('admin:faq.questionPlaceholder')}
               error={errors.question?.message}
               {...register('question')}
             />
+            <InputField
+              label={t('admin:faq.questionTr')}
+              placeholder={t('admin:faq.questionTrPlaceholder')}
+              error={errors.questionTr?.message}
+              {...register('questionTr')}
+            />
+          </div>
+
+          {/* Answer row */}
+          <div className="grid grid-cols-2 gap-6">
             <TextareaField
               label={t('admin:faq.answer')}
               placeholder={t('admin:faq.answerPlaceholder')}
               error={errors.answer?.message}
               rows={8}
               {...register('answer')}
-            />
-          </div>
-
-          {/* Turkish */}
-          <div className="bg-card rounded-card border border-border shadow-card p-card-padding space-y-5">
-            <div className="flex items-center gap-2 pb-2 border-b border-border">
-              <span className="text-micro font-semibold uppercase tracking-widest text-text-muted">🇹🇷</span>
-              <span className="text-h4 text-text-primary">{t('admin:faq.langTr')}</span>
-            </div>
-            <InputField
-              label={t('admin:faq.questionTr')}
-              placeholder={t('admin:faq.questionTrPlaceholder')}
-              error={errors.questionTr?.message}
-              {...register('questionTr')}
             />
             <TextareaField
               label={t('admin:faq.answerTr')}

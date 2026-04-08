@@ -21,6 +21,7 @@ import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
 import { AdminFaqListPage } from '../pages/admin/AdminFaqListPage';
 import { AdminFaqNewPage } from '../pages/admin/AdminFaqNewPage';
 import { AdminFaqEditPage } from '../pages/admin/AdminFaqEditPage';
+import { StudentFaqPage } from '../pages/student/StudentFaqPage';
 
 export function AppRouter() {
     return (
@@ -71,6 +72,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/student/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <StudentFaqPage />
                         </RoleProtectedRoute>
                     }
                 />

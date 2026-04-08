@@ -40,7 +40,6 @@ export function AdminFaqListPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-h1 text-text-primary">{t('admin:faq.title')}</h1>
-          <p className="mt-1 text-body-sm text-text-secondary">{t('admin:faq.subtitle')}</p>
         </div>
         <Button onClick={() => navigate('/admin/faq/new')}>
           {t('admin:faq.newEntry')}
