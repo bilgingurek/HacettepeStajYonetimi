@@ -11,7 +11,6 @@ import com.pluribus.iwms.auth.repository.UserRoleRepository;
 import org.mockito.quality.Strictness;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportRow;
-import com.pluribus.iwms.student.domain.MandatoryInternshipEligibilityStatus;
 import com.pluribus.iwms.student.domain.StudentProfile;
 import com.pluribus.iwms.student.repository.StudentProfileRepository;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,7 +1,7 @@
 package com.pluribus.iwms.internship.controller;
 
-import com.pluribus.iwms.internship.domain.CourseCode;
-import com.pluribus.iwms.internship.domain.InternshipDocumentType;
+import com.pluribus.iwms.internship.domain.enums.CourseCode;
+import com.pluribus.iwms.internship.domain.enums.InternshipDocumentType;
 import com.pluribus.iwms.internship.dto.*;
 import com.pluribus.iwms.internship.service.StudentInternshipApplicationService;
 import jakarta.validation.Valid;

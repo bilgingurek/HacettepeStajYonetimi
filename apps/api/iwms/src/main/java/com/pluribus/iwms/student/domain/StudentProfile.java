@@ -1,19 +1,8 @@
 package com.pluribus.iwms.student.domain;
 
 import com.pluribus.iwms.auth.domain.User;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
+import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -35,40 +24,43 @@ public class StudentProfile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "student_number", nullable = false, unique = true)
     private String studentNumber;
 
     @Column(nullable = false)
     private String department;
 
-    @Column(nullable = false)
+    @Column(name = "class_year", nullable = false)
     private Integer classYear;
 
-    @Column
+    @Column(name = "program_type")
     private String programType;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private MandatoryInternshipEligibilityStatus mandatoryInternshipEligibilityStatus;
+    @Column(name = "mandatory_internship_eligibility_status", nullable = false)
+    @Builder.Default
+    private MandatoryInternshipEligibilityStatus mandatoryInternshipEligibilityStatus = MandatoryInternshipEligibilityStatus.NOT_ELIGIBLE;
 
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
     @PrePersist
-    protected void onCreate() {
-        this.createdAt = Instant.now();
-        this.updatedAt = Instant.now();
+    void onCreate() {
+        Instant now = Instant.now();
+        this.createdAt = now;
+        this.updatedAt = now;
     }
 
     @PreUpdate
-    protected void onUpdate() {
+    void onUpdate() {
         this.updatedAt = Instant.now();
     }
 }
+

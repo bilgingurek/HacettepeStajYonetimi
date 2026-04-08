@@ -2,10 +2,12 @@ package com.pluribus.iwms.internship.service;
 
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.internship.domain.*;
+import com.pluribus.iwms.internship.domain.enums.*;
 import com.pluribus.iwms.internship.dto.*;
 import com.pluribus.iwms.internship.repository.InternshipDocumentRepository;
 import com.pluribus.iwms.internship.repository.InternshipRepository;
-import com.pluribus.iwms.internship.repository.StudentProfileRepository;
+import com.pluribus.iwms.student.domain.StudentProfile;
+import com.pluribus.iwms.student.repository.StudentProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;

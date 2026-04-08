@@ -1,5 +1,6 @@
 package com.pluribus.iwms.internship.domain;
 
+import com.pluribus.iwms.internship.domain.enums.InternshipDocumentType;
 import jakarta.persistence.*;
 import lombok.*;
 

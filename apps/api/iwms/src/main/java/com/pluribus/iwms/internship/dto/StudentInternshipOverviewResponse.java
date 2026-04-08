@@ -1,7 +1,7 @@
 package com.pluribus.iwms.internship.dto;
 
-import com.pluribus.iwms.internship.domain.CourseCode;
-import com.pluribus.iwms.internship.domain.MandatoryInternshipEligibilityStatus;
+import com.pluribus.iwms.internship.domain.enums.CourseCode;
+import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
 import lombok.Builder;
 
 import java.util.Set;

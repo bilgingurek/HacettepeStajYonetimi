@@ -1,8 +1,8 @@
 package com.pluribus.iwms.internship.repository;
 
-import com.pluribus.iwms.internship.domain.CourseCode;
+import com.pluribus.iwms.internship.domain.enums.CourseCode;
 import com.pluribus.iwms.internship.domain.Internship;
-import com.pluribus.iwms.internship.domain.InternshipStatus;
+import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

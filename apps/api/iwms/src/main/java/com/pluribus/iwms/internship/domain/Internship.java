@@ -1,5 +1,9 @@
 package com.pluribus.iwms.internship.domain;
 
+import com.pluribus.iwms.internship.domain.enums.CourseCode;
+import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
+import com.pluribus.iwms.internship.domain.enums.InternshipType;
+import com.pluribus.iwms.student.domain.StudentProfile;
 import jakarta.persistence.*;
 import lombok.*;
 

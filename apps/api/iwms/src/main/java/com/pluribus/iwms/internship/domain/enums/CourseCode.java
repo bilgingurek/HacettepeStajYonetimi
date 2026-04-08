@@ -1,4 +1,4 @@
-package com.pluribus.iwms.internship.domain;
+package com.pluribus.iwms.internship.domain.enums;
 
 public enum CourseCode {
     BBM325,

@@ -1,7 +1,7 @@
 package com.pluribus.iwms.internship.repository;
 
 import com.pluribus.iwms.internship.domain.InternshipDocument;
-import com.pluribus.iwms.internship.domain.InternshipDocumentType;
+import com.pluribus.iwms.internship.domain.enums.InternshipDocumentType;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
