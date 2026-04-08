@@ -13,4 +13,12 @@
   "support": "Destek",
   "supportDesc": "Staj sürecinizde yardıma mı ihtiyacınız var?",
   "contactAdvisor": "Danışmanla İletişim"
+  ,
+  "sidebar": {
+    "dashboard": "Panel",
+    "applications": "Başvurular",
+    "documents": "Belgeler",
+    "history": "Geçmiş",
+    "faq": "S.S.S"
+  }
 }

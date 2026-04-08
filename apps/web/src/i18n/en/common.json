@@ -13,4 +13,12 @@
   "support": "Support",
   "supportDesc": "Need help with your internship process?",
   "contactAdvisor": "Contact Advisor"
+  ,
+  "sidebar": {
+    "dashboard": "Dashboard",
+    "applications": "Applications",
+    "documents": "Documents",
+    "history": "History",
+    "faq": "FAQ"
+  }
 }

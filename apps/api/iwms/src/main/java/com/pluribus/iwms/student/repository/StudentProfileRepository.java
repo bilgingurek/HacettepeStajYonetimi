@@ -11,4 +11,6 @@ public interface StudentProfileRepository extends JpaRepository<StudentProfile, 
     Optional<StudentProfile> findByStudentNumber(String studentNumber);
 
     Optional<StudentProfile> findByUser(User user);
+
+    Optional<StudentProfile> findByUserId(Long userId);
 }

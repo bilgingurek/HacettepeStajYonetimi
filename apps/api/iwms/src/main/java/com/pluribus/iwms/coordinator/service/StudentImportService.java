@@ -14,7 +14,7 @@ import com.pluribus.iwms.coordinator.dto.StudentImportErrorItem;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportRow;
 import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
-import com.pluribus.iwms.student.domain.MandatoryInternshipEligibilityStatus;
+import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
 import com.pluribus.iwms.student.domain.StudentProfile;
 import com.pluribus.iwms.student.repository.StudentProfileRepository;
 import lombok.RequiredArgsConstructor;

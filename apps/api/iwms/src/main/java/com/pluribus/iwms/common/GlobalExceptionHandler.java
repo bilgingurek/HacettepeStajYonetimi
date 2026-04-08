@@ -66,6 +66,22 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException ex) {
+        String msg = ex.getMessage() != null ? ex.getMessage() : "invalidState";
+
+        HttpStatus status = switch (msg) {
+            case "forbidden" -> HttpStatus.FORBIDDEN;
+            case "notEligible" -> HttpStatus.FORBIDDEN;
+            case "studentProfileMissing" -> HttpStatus.FORBIDDEN;
+            case "courseAlreadyCompleted" -> HttpStatus.CONFLICT;
+            case "internshipNotFound" -> HttpStatus.NOT_FOUND;
+            default -> HttpStatus.BAD_REQUEST;
+        };
+
+        return ResponseEntity.status(status).body(new ErrorResponse(msg));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();

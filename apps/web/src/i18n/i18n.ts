@@ -7,12 +7,14 @@ import enCommon from './en/common.json';
 import enAuth from './en/auth.json';
 import enDashboard from './en/dashboard.json';
 import enStudentImport from './en/studentImport.json';
+import enApplications from './en/applications.json';
 
 // ─── Turkish Resources ────────────────────────────────────────────────────────
 import trCommon from './tr/common.json';
 import trAuth from './tr/auth.json';
 import trDashboard from './tr/dashboard.json';
 import trStudentImport from './tr/studentImport.json';
+import trApplications from './tr/applications.json';
 
 // ─── i18n Configuration ───────────────────────────────────────────────────────
 
@@ -29,12 +31,14 @@ i18n
                 auth: enAuth,
                 dashboard: enDashboard,
                 studentImport: enStudentImport,
+                applications: enApplications,
             },
             tr: {
                 common: trCommon,
                 auth: trAuth,
                 dashboard: trDashboard,
                 studentImport: trStudentImport,
+                applications: trApplications,
             },
         },
         // Fallback when a translation key is missing
@@ -49,7 +53,7 @@ i18n
         },
         // Namespace separator: 'auth.login' → namespace 'auth', key 'login'
         defaultNS: 'common',
-        ns: ['common', 'auth', 'dashboard', 'studentImport'],
+        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport'],
         interpolation: {
             // React already escapes values — no need for i18next to double-escape
             escapeValue: false,
