@@ -14,6 +14,7 @@ import { AkademisyenLoginPage } from '../pages/AkademisyenLoginPage';
 import { TALoginPage } from '../pages/TALoginPage';
 
 import { StudentDashboardPage } from '../pages/dashboard/StudentDashboardPage';
+import { AdvertisementsPage } from '../pages/student/AdvertisementsPage';
 import { CoordinatorDashboardPage } from '../pages/dashboard/CoordinatorDashboardPage';
 import { SupervisorDashboardPage } from '../pages/dashboard/SupervisorDashboardPage';
 import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
@@ -44,6 +45,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['STUDENT']}>
                             <StudentDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/student/advertisements"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <AdvertisementsPage />
                         </RoleProtectedRoute>
                     }
                 />
