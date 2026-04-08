@@ -6,6 +6,7 @@ import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
+import com.pluribus.iwms.faq.exception.FaqNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -24,6 +25,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(FaqNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleFaqNotFound(FaqNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }

@@ -25,6 +25,10 @@ import { StudentApplicationsLayout } from '../pages/applications/student/Student
 import { StudentInternshipCourseSelectionPage } from '../pages/applications/student/StudentInternshipCourseSelectionPage';
 import { StudentInternshipReportUploadPage } from '../pages/applications/student/StudentInternshipReportUploadPage';
 import { StudentInternshipReviewPage } from '../pages/applications/student/StudentInternshipReviewPage';
+import { AdminFaqListPage } from '../pages/admin/AdminFaqListPage';
+import { AdminFaqNewPage } from '../pages/admin/AdminFaqNewPage';
+import { AdminFaqEditPage } from '../pages/admin/AdminFaqEditPage';
+import { StudentFaqPage } from '../pages/student/StudentFaqPage';
 
 export function AppRouter() {
     return (
@@ -87,6 +91,38 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/student/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <StudentFaqPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminFaqListPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/faq/new"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminFaqNewPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/faq/:id/edit"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminFaqEditPage />
                         </RoleProtectedRoute>
                     }
                 />
