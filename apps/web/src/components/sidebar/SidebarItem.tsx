@@ -1,5 +1,3 @@
-// apps/web/src/components/sidebar/SidebarItem.tsx
-
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -7,6 +5,7 @@ import {
   FolderOpen,
   History,
   HelpCircle,
+  Users,
 } from 'lucide-react';
 import type { SidebarIconKey } from './sidebar.config';
 
@@ -22,6 +21,7 @@ const iconMap = {
   documents: FolderOpen,
   history: History,
   faq: HelpCircle,
+  users: Users,
 };
 
 export const SidebarItem = ({ label, path, icon }: SidebarItemProps) => {
