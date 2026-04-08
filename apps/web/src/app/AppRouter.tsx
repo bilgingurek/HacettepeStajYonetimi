@@ -18,6 +18,8 @@ import { CoordinatorDashboardPage } from '../pages/dashboard/CoordinatorDashboar
 import { SupervisorDashboardPage } from '../pages/dashboard/SupervisorDashboardPage';
 import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
 import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
+import { CreateNotificationPage } from '../pages/notifications/CreateNotificationPage';
+import { StudentNotificationsPage } from '../pages/notifications/StudentNotificationsPage';
 
 export function AppRouter() {
     return (
@@ -48,10 +50,26 @@ export function AppRouter() {
                     }
                 />
                 <Route
+                    path="/student/notifications"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <StudentNotificationsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
                     path="/coordinator/dashboard"
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
                             <CoordinatorDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/notifications/create"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <CreateNotificationPage role="COORDINATOR" />
                         </RoleProtectedRoute>
                     }
                 />
@@ -68,6 +86,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/notifications/create"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <CreateNotificationPage role="ADMIN" />
                         </RoleProtectedRoute>
                     }
                 />

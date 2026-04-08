@@ -17,5 +17,75 @@
     "ADMIN": "Admin",
     "SUPERVISOR": "Supervisor",
     "TEACHING_ASSISTANT": "Teaching Assistant"
+  },
+  "notifications": {
+    "page": {
+      "title": "Create Notification",
+      "subtitle": "Select a student and send a direct announcement using the shared notification flow."
+    },
+    "cta": {
+      "title": "Need to send a student announcement?",
+      "description": "Open the notification creation page to choose a recipient and deliver a direct message.",
+      "button": "Create Notification"
+    },
+    "roles": {
+      "ADMIN": "Admin Broadcast",
+      "COORDINATOR": "Coordinator Notice"
+    },
+    "form": {
+      "title": "Create Student Notification",
+      "subtitle": "Send a direct announcement to a selected student from the dashboard.",
+      "recipientLabel": "Recipient student",
+      "recipientPlaceholder": "Select a student",
+      "recipientLoading": "Loading students...",
+      "recipientRequired": "Please select a student.",
+      "recipientError": "Student list could not be loaded right now.",
+      "subjectLabel": "Notification title",
+      "subjectPlaceholder": "For example: Missing internship document",
+      "titleRequired": "Please enter a title.",
+      "titleTooLong": "Title must be at most 150 characters.",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Explain what the student should do next.",
+      "messageRequired": "Please enter a message.",
+      "messageTooLong": "Message must be at most 5000 characters.",
+      "submit": "Send notification",
+      "success": "Notification sent successfully.",
+      "error": "Notification could not be sent right now."
+    },
+    "panel": {
+      "recipientCountTitle": "Available recipients",
+      "recipientCountDesc": "Students that can receive dashboard notifications right now.",
+      "recipientCountValue": "student accounts",
+      "tipTitle": "Sending tip",
+      "tipBody": "Use short, action-oriented titles so students can quickly understand what needs attention."
+    },
+    "studentPage": {
+      "title": "Notification Center",
+      "subtitle": "Open and read the announcements sent to you from here.",
+      "read": "Read",
+      "unread": "Unread",
+      "emptySelection": "Select a notification from the list to view its details.",
+      "fromLabel": "Sent by: {{email}}"
+    }
+  },
+  "admin": {
+    "title": "Admin Dashboard",
+    "subtitle": "Manage users, approvals and system-wide student announcements.",
+    "userManagementTitle": "User Management",
+    "userManagementDesc": "Create, edit, disable or inspect platform users.",
+    "companyApprovalsTitle": "Company Approvals",
+    "companyApprovalsDesc": "Approve or reject company registrations here.",
+    "auditLogsTitle": "Audit Logs",
+    "auditLogsDesc": "Review important system actions and traceability logs."
+  },
+  "coordinator": {
+    "title": "Coordinator Dashboard",
+    "subtitle": "Review internship workflows and communicate directly with students when needed.",
+    "pendingReviewsTitle": "Pending Reviews",
+    "pendingReviewsDesc": "Internships awaiting coordinator review will appear here.",
+    "ruleValidationTitle": "Rule Validation Summary",
+    "ruleValidationDesc": "Failed rules, warnings and approval blockers will be listed here.",
+    "submissionDeadlinesTitle": "Submission Deadlines",
+    "submissionDeadlinesDesc": "Manage active academic periods and important deadlines."
   }
 }

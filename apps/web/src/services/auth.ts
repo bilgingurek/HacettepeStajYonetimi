@@ -36,11 +36,15 @@ export async function initiateLogin(email: string): Promise<void> {
   if (!res.ok) throw new Error('serverError');
 }
 
-export async function setPassword(token: string, password: string): Promise<void> {
+export async function setPassword(
+  token: string,
+  password: string,
+  passwordConfirm: string,
+): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/api/auth/set-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, password }),
+    body: JSON.stringify({ token, password, passwordConfirm }),
   });
   if (res.status === 400) throw new Error('invalidToken');
   if (!res.ok) throw new Error('serverError');

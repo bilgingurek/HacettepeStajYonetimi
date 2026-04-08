@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
   ChevronDown,
@@ -10,7 +10,11 @@ import {
   User,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../design-system";
+import { listMyNotifications } from "../../services/notifications";
+import type { StudentNotification } from "../../types/notification";
+import type { SidebarRole } from "../sidebar/sidebar.config";
 
 type MockUser = {
   fullName: string;
@@ -24,6 +28,8 @@ interface TopbarProps {
   showLogoInsteadOfSearch?: boolean;
   hacettepeLogoSrc?: string;
   user?: MockUser | null;
+  authToken?: string | null;
+  currentRole?: SidebarRole;
   onLogout?: () => void;
 }
 
@@ -57,20 +63,31 @@ export const Topbar = ({
   showLogoInsteadOfSearch = false,
   hacettepeLogoSrc = "/hacettepe-logo.png",
   user = null,
+  authToken = null,
+  currentRole,
   onLogout,
 }: TopbarProps) => {
   const { t } = useTranslation("common");
+  const navigate = useNavigate();
+  const location = useLocation();
   const { themeMode, toggleTheme } = useTheme();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const currentUser = useMockUser ? mockStudentUser : user;
+  const isStudentView = currentRole === "STUDENT";
+  const unreadCount = useMemo(
+    () => notifications.filter((notification) => !notification.read).length,
+    [notifications],
+  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (!dropdownRef.current) return;
+      const target = event.target as Node;
+      const clickedProfile = dropdownRef.current?.contains(target) ?? false;
 
-      if (!dropdownRef.current.contains(event.target as Node)) {
+      if (!clickedProfile) {
         setIsDropdownOpen(false);
       }
     };
@@ -80,6 +97,47 @@ export const Topbar = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isStudentView || !authToken) {
+      return;
+    }
+
+    let isCancelled = false;
+    const loadNotifications = () => {
+      listMyNotifications(authToken)
+        .then((data) => {
+          if (isCancelled) {
+            return;
+          }
+
+          setNotifications(data);
+        })
+        .catch(() => {
+          if (isCancelled) {
+            return;
+          }
+
+          setNotifications([]);
+        });
+    };
+
+    const handleNotificationsUpdated = () => {
+      loadNotifications();
+    };
+
+    loadNotifications();
+    window.addEventListener("iwms-notifications-updated", handleNotificationsUpdated);
+
+    return () => {
+      isCancelled = true;
+      window.removeEventListener("iwms-notifications-updated", handleNotificationsUpdated);
+    };
+  }, [authToken, isStudentView, location.pathname]);
+
+  const hasNotifications = notifications.length > 0;
+  const notificationDotClass =
+    unreadCount > 0 ? "bg-danger" : "bg-primary";
 
   return (
     <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
@@ -120,20 +178,29 @@ export const Topbar = ({
 
       {/* Right */}
       <div className="flex items-center gap-3 md:gap-5">
-        {/* Notification */}
-        <button
-          type="button"
-          aria-label={t("notifications")}
-          className="flex h-8 w-8 items-center justify-center text-text-muted transition-colors hover:text-text-primary"
-        >
-          <Bell size={16} />
-        </button>
+        {isStudentView && (
+          <button
+            type="button"
+            aria-label={t("notifications")}
+            onClick={() => navigate("/student/notifications")}
+            className="relative flex h-8 w-8 items-center justify-center text-text-muted transition-colors hover:text-text-primary"
+          >
+            <Bell size={16} />
+            {hasNotifications && (
+              <span
+                className={`absolute right-0 top-0 inline-flex h-2.5 w-2.5 rounded-full ${notificationDotClass}`}
+              />
+            )}
+          </button>
+        )}
 
         {/* Profile summary + dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
             type="button"
-            onClick={() => setIsDropdownOpen((prev) => !prev)}
+            onClick={() => {
+              setIsDropdownOpen((prev) => !prev);
+            }}
             className="flex items-center gap-2 rounded-control px-2 py-1.5 transition-colors hover:bg-surface"
           >
             <div className="hidden text-right leading-tight sm:block">

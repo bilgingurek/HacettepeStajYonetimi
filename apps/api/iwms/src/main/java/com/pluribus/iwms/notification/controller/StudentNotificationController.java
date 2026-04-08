@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.pluribus.iwms.notification.dto.request.CreateStudentNotificationRequest;
+import com.pluribus.iwms.notification.dto.response.NotificationRecipientResponse;
 import com.pluribus.iwms.notification.dto.response.StudentNotificationResponse;
 import com.pluribus.iwms.notification.service.StudentNotificationService;
 
@@ -33,6 +34,12 @@ public class StudentNotificationController {
             @Valid @RequestBody CreateStudentNotificationRequest request,
             @AuthenticationPrincipal String email) {
         return ResponseEntity.ok(studentNotificationService.createNotification(request, email));
+    }
+
+    @GetMapping("/recipients/students")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
+    public ResponseEntity<List<NotificationRecipientResponse>> getStudentRecipients() {
+        return ResponseEntity.ok(studentNotificationService.getStudentRecipients());
     }
 
     @GetMapping("/me")

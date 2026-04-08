@@ -1,0 +1,73 @@
+import { API_BASE_URL } from "./api";
+import type {
+  CreateStudentNotificationRequest,
+  NotificationRecipient,
+  StudentNotification,
+} from "../types/notification";
+
+export async function listMyNotifications(
+  token: string,
+): Promise<StudentNotification[]> {
+  const res = await fetch(`${API_BASE_URL}/api/notifications/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    throw new Error("notificationsFetchFailed");
+  }
+
+  return res.json();
+}
+
+export async function listStudentNotificationRecipients(
+  token: string,
+): Promise<NotificationRecipient[]> {
+  const res = await fetch(`${API_BASE_URL}/api/notifications/recipients/students`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    throw new Error("notificationRecipientsFetchFailed");
+  }
+
+  return res.json();
+}
+
+export async function createStudentNotification(
+  token: string,
+  payload: CreateStudentNotificationRequest,
+): Promise<StudentNotification> {
+  const res = await fetch(`${API_BASE_URL}/api/notifications`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    throw new Error("notificationCreateFailed");
+  }
+
+  return res.json();
+}
+
+export async function markNotificationAsRead(
+  token: string,
+  notificationId: number,
+): Promise<StudentNotification> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/notifications/${notificationId}/read`,
+    {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error("notificationMarkReadFailed");
+  }
+
+  return res.json();
+}

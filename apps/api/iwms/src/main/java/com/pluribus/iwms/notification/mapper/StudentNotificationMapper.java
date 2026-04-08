@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import com.pluribus.iwms.auth.domain.User;
 import com.pluribus.iwms.notification.domain.StudentNotification;
 import com.pluribus.iwms.notification.dto.request.CreateStudentNotificationRequest;
+import com.pluribus.iwms.notification.dto.response.NotificationRecipientResponse;
 import com.pluribus.iwms.notification.dto.response.StudentNotificationResponse;
 
 @Component
@@ -35,6 +36,14 @@ public class StudentNotificationMapper {
                 .readAt(notification.getReadAt())
                 .createdAt(notification.getCreatedAt())
                 .updatedAt(notification.getUpdatedAt())
+                .build();
+    }
+
+    public NotificationRecipientResponse toRecipientResponse(User user) {
+        return NotificationRecipientResponse.builder()
+                .userId(user.getId())
+                .email(user.getEmail())
+                .displayName(user.getFirstName() + " " + user.getLastName())
                 .build();
     }
 }

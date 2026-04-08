@@ -3,6 +3,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
+  BellRing,
   FileText,
   FolderOpen,
   History,
@@ -18,6 +19,7 @@ interface SidebarItemProps {
 
 const iconMap = {
   dashboard: LayoutDashboard,
+  notifications: BellRing,
   applications: FileText,
   documents: FolderOpen,
   history: History,

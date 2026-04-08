@@ -11,6 +11,7 @@ import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.notification.domain.StudentNotification;
 import com.pluribus.iwms.notification.dto.request.CreateStudentNotificationRequest;
+import com.pluribus.iwms.notification.dto.response.NotificationRecipientResponse;
 import com.pluribus.iwms.notification.dto.response.StudentNotificationResponse;
 import com.pluribus.iwms.notification.exception.NotificationNotFoundException;
 import com.pluribus.iwms.notification.mapper.StudentNotificationMapper;
@@ -51,6 +52,13 @@ public class StudentNotificationService {
 
         return notificationRepository.findAllForRecipient(student.getId()).stream()
                 .map(notificationMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<NotificationRecipientResponse> getStudentRecipients() {
+        return userRepository.findAllByRoleName(RoleName.STUDENT).stream()
+                .map(notificationMapper::toRecipientResponse)
                 .toList();
     }
 

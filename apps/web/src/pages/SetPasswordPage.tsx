@@ -42,7 +42,7 @@ export function SetPasswordPage() {
   async function onSubmit(data: FormData) {
     setServerError(null);
     try {
-      await setPasswordApi(token, data.password);
+      await setPasswordApi(token, data.password, data.passwordConfirm);
       setDone(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'serverError';
