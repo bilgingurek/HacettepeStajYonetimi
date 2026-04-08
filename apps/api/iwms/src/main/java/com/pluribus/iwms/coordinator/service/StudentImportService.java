@@ -1,0 +1,243 @@
+package com.pluribus.iwms.coordinator.service;
+
+import com.pluribus.iwms.auth.domain.AccountStatus;
+import com.pluribus.iwms.auth.domain.Role;
+import com.pluribus.iwms.auth.domain.RoleName;
+import com.pluribus.iwms.auth.domain.User;
+import com.pluribus.iwms.auth.domain.UserRole;
+import com.pluribus.iwms.auth.repository.RoleRepository;
+import com.pluribus.iwms.auth.repository.UserRepository;
+import com.pluribus.iwms.auth.repository.UserRoleRepository;
+import com.pluribus.iwms.coordinator.dto.CreateStudentRequest;
+import com.pluribus.iwms.coordinator.dto.CreateStudentResponse;
+import com.pluribus.iwms.coordinator.dto.StudentImportErrorItem;
+import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
+import com.pluribus.iwms.coordinator.dto.StudentImportRow;
+import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
+import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
+import com.pluribus.iwms.student.domain.StudentProfile;
+import com.pluribus.iwms.student.repository.StudentProfileRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class StudentImportService {
+
+    private final ExcelStudentParser parser;
+    private final StudentImportValidationService validationService;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final StudentProfileRepository studentProfileRepository;
+
+    @Transactional
+    public StudentImportResultResponse importStudents(MultipartFile file) {
+        List<StudentImportRow> rows = parser.parse(file);
+
+        List<StudentImportErrorItem> validationErrors = validationService.validate(rows);
+        if (!validationErrors.isEmpty()) {
+            return StudentImportResultResponse.failure(rows.size(), validationErrors);
+        }
+
+        Role studentRole = roleRepository.findByName(RoleName.STUDENT)
+                .orElseThrow(() -> new IllegalStateException(
+                        "STUDENT role is not seeded in the database. " +
+                                "Ensure V1 migration has run before using the import endpoint."
+                ));
+
+        List<StudentImportErrorItem> conflictErrors = checkEmailConflicts(rows);
+        if (!conflictErrors.isEmpty()) {
+            return StudentImportResultResponse.failure(rows.size(), conflictErrors);
+        }
+
+        int inserted = 0;
+        int updated = 0;
+
+        for (StudentImportRow row : rows) {
+            Optional<StudentProfile> existingProfile =
+                    studentProfileRepository.findByStudentNumber(row.getStudentNumber());
+
+            if (existingProfile.isPresent()) {
+                updateStudentAndProfile(existingProfile.get(), row, studentRole);
+                updated++;
+            } else {
+                createStudentAndProfile(row, studentRole);
+                inserted++;
+            }
+        }
+
+        log.info("Student import complete: totalRows={}, inserted={}, updated={}",
+                rows.size(), inserted, updated);
+
+        return StudentImportResultResponse.success(rows.size(), inserted, updated);
+    }
+
+    // ─── Single Student Creation ───────────────────────────────────────────────
+
+    @Transactional
+    public CreateStudentResponse createStudent(CreateStudentRequest req) {
+        // Duplicate email check
+        if (userRepository.findByEmail(req.getEmail()).isPresent()) {
+            throw new DuplicateStudentException("email",
+                    "A user with email '" + req.getEmail() + "' already exists");
+        }
+
+        // Duplicate student-number check
+        if (studentProfileRepository.findByStudentNumber(req.getStudentNumber()).isPresent()) {
+            throw new DuplicateStudentException("studentNumber",
+                    "Student number '" + req.getStudentNumber() + "' is already in use");
+        }
+
+        Role studentRole = roleRepository.findByName(RoleName.STUDENT)
+                .orElseThrow(() -> new IllegalStateException(
+                        "STUDENT role is not seeded in the database."));
+
+        User user = User.builder()
+                .email(req.getEmail())
+                .firstName(req.getFirstName())
+                .lastName(req.getLastName())
+                .accountStatus(AccountStatus.PENDING)
+                .enabled(true)
+                .build();
+
+        user = userRepository.save(user);
+        ensureStudentRole(user, studentRole);
+
+        StudentProfile profile = StudentProfile.builder()
+                .user(user)
+                .studentNumber(req.getStudentNumber())
+                .department(req.getDepartment())
+                .classYear(req.getClassYear())
+                .programType(blankToNull(req.getProgramType()))
+                .mandatoryInternshipEligibilityStatus(
+                        MandatoryInternshipEligibilityStatus.valueOf(
+                                req.getMandatoryInternshipEligibilityStatus().trim().toUpperCase()
+                        )
+                )
+                .build();
+
+        studentProfileRepository.save(profile);
+
+        log.info("Single student created: userId={}, email={}, studentNumber={}",
+                user.getId(), user.getEmail(), req.getStudentNumber());
+
+        return CreateStudentResponse.builder()
+                .userId(user.getId())
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .studentNumber(req.getStudentNumber())
+                .message("Student account created successfully")
+                .build();
+    }
+
+    private List<StudentImportErrorItem> checkEmailConflicts(List<StudentImportRow> rows) {
+        List<StudentImportErrorItem> errors = new ArrayList<>();
+
+        for (StudentImportRow row : rows) {
+            Optional<User> existingUser = userRepository.findByEmail(row.getEmail());
+            if (existingUser.isEmpty()) {
+                continue;
+            }
+
+            User user = existingUser.get();
+            Optional<StudentProfile> existingProfile = studentProfileRepository.findByUser(user);
+
+            if (existingProfile.isEmpty()) {
+                errors.add(new StudentImportErrorItem(
+                        row.getRowNumber(),
+                        "email",
+                        "Email '" + row.getEmail() + "' belongs to an existing non-student user"
+                ));
+                continue;
+            }
+
+            String existingStudentNumber = existingProfile.get().getStudentNumber();
+            if (!existingStudentNumber.equals(row.getStudentNumber())) {
+                errors.add(new StudentImportErrorItem(
+                        row.getRowNumber(),
+                        "email",
+                        "Email '" + row.getEmail() + "' is already assigned to student '" +
+                                existingStudentNumber + "'"
+                ));
+            }
+        }
+
+        return errors;
+    }
+
+    private void createStudentAndProfile(StudentImportRow row, Role studentRole) {
+        User user = User.builder()
+                .email(row.getEmail())
+                .firstName(row.getFirstName())
+                .lastName(row.getLastName())
+                .accountStatus(AccountStatus.PENDING)
+                .enabled(true)
+                .build();
+
+        user = userRepository.save(user);
+
+        ensureStudentRole(user, studentRole);
+
+        StudentProfile profile = StudentProfile.builder()
+                .user(user)
+                .studentNumber(row.getStudentNumber())
+                .department(row.getDepartment())
+                .classYear(Integer.parseInt(row.getClassYear().trim()))
+                .programType(blankToNull(row.getProgramType()))
+                .mandatoryInternshipEligibilityStatus(parseEligibilityStatus(
+                        row.getMandatoryInternshipEligibilityStatus()
+                ))
+                .build();
+
+        studentProfileRepository.save(profile);
+    }
+
+    private void updateStudentAndProfile(StudentProfile profile, StudentImportRow row, Role studentRole) {
+        User user = profile.getUser();
+        user.setFirstName(row.getFirstName());
+        user.setLastName(row.getLastName());
+        user.setEmail(row.getEmail());
+
+        userRepository.save(user);
+
+        ensureStudentRole(user, studentRole);
+
+        profile.setDepartment(row.getDepartment());
+        profile.setClassYear(Integer.parseInt(row.getClassYear().trim()));
+        profile.setProgramType(blankToNull(row.getProgramType()));
+        profile.setMandatoryInternshipEligibilityStatus(
+                parseEligibilityStatus(row.getMandatoryInternshipEligibilityStatus())
+        );
+
+        studentProfileRepository.save(profile);
+    }
+
+    private void ensureStudentRole(User user, Role studentRole) {
+        boolean exists = userRoleRepository.existsByUserIdAndRoleId(user.getId(), studentRole.getId());
+        if (!exists) {
+            UserRole userRole = UserRole.builder()
+                    .user(user)
+                    .role(studentRole)
+                    .build();
+            userRoleRepository.save(userRole);
+        }
+    }
+
+    private MandatoryInternshipEligibilityStatus parseEligibilityStatus(String rawValue) {
+        return MandatoryInternshipEligibilityStatus.valueOf(rawValue.trim().toUpperCase());
+    }
+
+    private String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
+    }
+}

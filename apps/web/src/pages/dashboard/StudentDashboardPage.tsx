@@ -1,6 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../../services/api';
-import { useEffect, useState } from 'react';
 
 export function StudentDashboardPage() {
     const { t } = useTranslation(['common', 'dashboard']);
@@ -66,6 +66,7 @@ export function StudentDashboardPage() {
                     </div>
                 </div>
             </div>
+
         </div>
     );
 }

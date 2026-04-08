@@ -8,6 +8,7 @@ import {
   History,
   HelpCircle,
   Megaphone,
+  Users,
 } from 'lucide-react';
 import type { SidebarIconKey } from './sidebar.config';
 
@@ -24,6 +25,7 @@ const iconMap = {
   history: History,
   faq: HelpCircle,
   advertisements: Megaphone,
+  users: Users,
 };
 
 export const SidebarItem = ({ label, path, icon }: SidebarItemProps) => {
