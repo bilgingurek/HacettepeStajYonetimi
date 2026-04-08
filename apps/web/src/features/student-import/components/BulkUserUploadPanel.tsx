@@ -131,7 +131,7 @@ export function BulkUserUploadPanel() {
 
             {/* ── Success ─────────────────────────────────────────────────────── */}
             {status === 'success' && (
-                <div className="flex items-center gap-3 rounded-card border border-success-subtle bg-success-subtle p-4">
+                <div className="flex items-start gap-3 rounded-card border border-success-subtle bg-success-subtle p-4">
                     <CheckCircle size={18} className="mt-0.5 shrink-0 text-success" strokeWidth={2} />
                     <div className="flex-1">
                         <p className="text-body-sm font-semibold text-text-primary">
@@ -261,7 +261,7 @@ export function BulkUserUploadPanel() {
 
             {/* ── Generic server error ─────────────────────────────────────────── */}
             {status === 'error' && serverError && validationErrors.length === 0 && (
-                <div className="flex items-center gap-3 rounded-card border border-danger-subtle bg-danger-subtle p-4">
+                <div className="flex items-start gap-3 rounded-card border border-danger-subtle bg-danger-subtle p-4">
                     <AlertCircle size={16} className="mt-0.5 shrink-0 text-danger" strokeWidth={2} />
                     <p className="text-body-sm text-danger">{serverError}</p>
                 </div>
@@ -271,9 +271,9 @@ export function BulkUserUploadPanel() {
             <p className="text-caption text-text-muted">{t('upload.templateHint')}</p>
 
             {/* ── Actions ─────────────────────────────────────────────────────── */}
-            <div className="flex items-center gap-3">
+            <div className="flex w-full items-center gap-3">
                 {status === 'success' ? (
-                    <Button type="button" variant="secondary" onClick={handleReset}>
+                    <Button type="button" variant="secondary" fullWidth onClick={handleReset}>
                         {t('upload.changeFile')}
                     </Button>
                 ) : (
@@ -282,6 +282,7 @@ export function BulkUserUploadPanel() {
                             id="upload-submit-btn"
                             type="button"
                             variant="primary"
+                            fullWidth
                             loading={status === 'loading'}
                             disabled={!selectedFile || status === 'loading'}
                             onClick={handleUpload}
@@ -289,7 +290,7 @@ export function BulkUserUploadPanel() {
                             {status === 'loading' ? t('upload.importing') : t('upload.importFile')}
                         </Button>
                         {selectedFile && status !== 'loading' && (
-                            <Button type="button" variant="secondary" onClick={handleRemoveFile}>
+                            <Button type="button" variant="secondary" fullWidth onClick={handleRemoveFile}>
                                 {t('upload.changeFile')}
                             </Button>
                         )}
