@@ -15,6 +15,7 @@ import { useTheme } from "../../design-system";
 import { listMyNotifications } from "../../services/notifications";
 import type { StudentNotification } from "../../types/notification";
 import type { SidebarRole } from "../sidebar/sidebar.config";
+import { LanguageSwitcher } from "../LanguageSwitcher";
 
 type MockUser = {
   fullName: string;
@@ -193,6 +194,17 @@ export const Topbar = ({
             )}
           </button>
         )}
+        {/* Language switcher */}
+        <LanguageSwitcher />
+
+        {/* Notification */}
+        <button
+          type="button"
+          aria-label={t("notifications")}
+          className="flex h-8 w-8 items-center justify-center text-text-muted transition-colors hover:text-text-primary"
+        >
+          <Bell size={16} />
+        </button>
 
         {/* Profile summary + dropdown */}
         <div className="relative" ref={dropdownRef}>
