@@ -10,7 +10,8 @@ export type SidebarIconKey =
     | 'applications'
     | 'documents'
     | 'history'
-    | 'faq';
+    | 'faq'
+    | 'users';
 
 export interface SidebarItemConfig {
   id: string;
@@ -32,6 +33,24 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
       ADMIN: '/admin/dashboard',
       SUPERVISOR: '/supervisor/dashboard',
       TEACHING_ASSISTANT: '/ta/dashboard',
+    },
+  },
+  {
+    id: 'admin-user-management',
+    label: 'User Management',
+    icon: 'users',
+    allowedRoles: ['ADMIN'],
+    pathByRole: {
+      ADMIN: '/admin/student-import',
+    },
+  },
+  {
+    id: 'student-import',
+    label: 'Student Import',
+    icon: 'users',
+    allowedRoles: ['COORDINATOR'],
+    pathByRole: {
+      COORDINATOR: '/coordinator/student-import',
     },
   },
   {

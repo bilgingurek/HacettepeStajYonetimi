@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: iwms-api
 
@@ -57,5 +59,7 @@ app:
   base-url: ${APP_BASE_URL:http://localhost:3000}
   token-expiration-minutes: ${APP_TOKEN_EXPIRATION_MINUTES:30}
   dev-mode: ${APP_DEV_MODE:false}
+  documents-deadline-enforced: ${APP_DOCUMENTS_DEADLINE_ENFORCED:false}
+  documents-deadline-days-after-end: ${APP_DOCUMENTS_DEADLINE_DAYS_AFTER_END:30}
   mail:
     from: ${APP_MAIL_FROM:noreply@hacettepe.edu.tr}

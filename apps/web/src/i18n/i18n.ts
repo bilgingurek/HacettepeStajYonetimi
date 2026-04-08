@@ -6,12 +6,16 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import enCommon from './en/common.json';
 import enAuth from './en/auth.json';
 import enDashboard from './en/dashboard.json';
+import enStudentImport from './en/studentImport.json';
+import enApplications from './en/applications.json';
 import enAdmin from './en/admin.json';
 
 // ─── Turkish Resources ────────────────────────────────────────────────────────
 import trCommon from './tr/common.json';
 import trAuth from './tr/auth.json';
 import trDashboard from './tr/dashboard.json';
+import trStudentImport from './tr/studentImport.json';
+import trApplications from './tr/applications.json';
 import trAdmin from './tr/admin.json';
 
 // ─── i18n Configuration ───────────────────────────────────────────────────────
@@ -28,12 +32,16 @@ i18n
                 common: enCommon,
                 auth: enAuth,
                 dashboard: enDashboard,
+                studentImport: enStudentImport,
+                applications: enApplications,
                 admin: enAdmin,
             },
             tr: {
                 common: trCommon,
                 auth: trAuth,
                 dashboard: trDashboard,
+                studentImport: trStudentImport,
+                applications: trApplications,
                 admin: trAdmin,
             },
         },
@@ -49,7 +57,7 @@ i18n
         },
         // Namespace separator: 'auth.login' → namespace 'auth', key 'login'
         defaultNS: 'common',
-        ns: ['common', 'auth', 'dashboard', 'admin'],
+        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin'],
         interpolation: {
             // React already escapes values — no need for i18next to double-escape
             escapeValue: false,
