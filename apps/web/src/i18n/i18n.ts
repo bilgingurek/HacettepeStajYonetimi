@@ -6,11 +6,13 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import enCommon from './en/common.json';
 import enAuth from './en/auth.json';
 import enDashboard from './en/dashboard.json';
+import enAdmin from './en/admin.json';
 
 // ─── Turkish Resources ────────────────────────────────────────────────────────
 import trCommon from './tr/common.json';
 import trAuth from './tr/auth.json';
 import trDashboard from './tr/dashboard.json';
+import trAdmin from './tr/admin.json';
 
 // ─── i18n Configuration ───────────────────────────────────────────────────────
 
@@ -26,11 +28,13 @@ i18n
                 common: enCommon,
                 auth: enAuth,
                 dashboard: enDashboard,
+                admin: enAdmin,
             },
             tr: {
                 common: trCommon,
                 auth: trAuth,
                 dashboard: trDashboard,
+                admin: trAdmin,
             },
         },
         // Fallback when a translation key is missing
@@ -45,7 +49,7 @@ i18n
         },
         // Namespace separator: 'auth.login' → namespace 'auth', key 'login'
         defaultNS: 'common',
-        ns: ['common', 'auth', 'dashboard'],
+        ns: ['common', 'auth', 'dashboard', 'admin'],
         interpolation: {
             // React already escapes values — no need for i18next to double-escape
             escapeValue: false,

@@ -18,6 +18,9 @@ import { CoordinatorDashboardPage } from '../pages/dashboard/CoordinatorDashboar
 import { SupervisorDashboardPage } from '../pages/dashboard/SupervisorDashboardPage';
 import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
 import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
+import { AdminFaqListPage } from '../pages/admin/AdminFaqListPage';
+import { AdminFaqNewPage } from '../pages/admin/AdminFaqNewPage';
+import { AdminFaqEditPage } from '../pages/admin/AdminFaqEditPage';
 
 export function AppRouter() {
     return (
@@ -68,6 +71,30 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminFaqListPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/faq/new"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminFaqNewPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/faq/:id/edit"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminFaqEditPage />
                         </RoleProtectedRoute>
                     }
                 />

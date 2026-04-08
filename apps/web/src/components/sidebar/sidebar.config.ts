@@ -71,7 +71,7 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     icon: 'faq',
     allowedRoles: ['STUDENT', 'COORDINATOR', 'ADMIN', 'SUPERVISOR', 'TEACHING_ASSISTANT'],
     pathByRole: {
-      STUDENT: '/student/faq',
+      STUDENT: '/student/dashboard#faq-section',
       COORDINATOR: '/coordinator/faq',
       ADMIN: '/admin/faq',
       SUPERVISOR: '/supervisor/faq',
