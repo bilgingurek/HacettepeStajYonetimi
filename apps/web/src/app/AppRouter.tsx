@@ -29,6 +29,8 @@ import { StudentInternshipReviewPage } from '../pages/applications/student/Stude
 import { AdminFaqListPage } from '../pages/admin/AdminFaqListPage';
 import { AdminFaqNewPage } from '../pages/admin/AdminFaqNewPage';
 import { AdminFaqEditPage } from '../pages/admin/AdminFaqEditPage';
+import { AdminAnnouncementsPage } from '../pages/admin/AdminAnnouncementsPage';
+import { AdminAnnouncementNewPage } from '../pages/admin/AdminAnnouncementNewPage';
 import { StudentFaqPage } from '../pages/student/StudentFaqPage';
 
 export function AppRouter() {
@@ -148,6 +150,22 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminStudentImportPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/advertisements"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminAnnouncementsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/advertisements/new"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminAnnouncementNewPage />
                         </RoleProtectedRoute>
                     }
                 />

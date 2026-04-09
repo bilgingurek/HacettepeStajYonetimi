@@ -19,6 +19,9 @@
     "applications": "Applications",
     "documents": "Documents",
     "history": "History",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "advertisements": "Announcements",
+    "admin-user-management": "User Management",
+    "student-import": "Student Import"
   }
 }

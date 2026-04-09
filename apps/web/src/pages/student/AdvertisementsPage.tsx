@@ -16,6 +16,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
+import { useAuth } from '../../features/auth/useAuth';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -35,6 +36,8 @@ interface Announcement {
   status: StatusType;
   deadline: string;
   icon: InternshipIconType;
+  content?: string;
+  rawDeadline?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -168,16 +171,19 @@ function StatCard({ label, value, icon, iconBg, badge, sub }: StatCardProps) {
 // ---------------------------------------------------------------------------
 
 export function AdvertisementsPage() {
+  const { token } = useAuth();
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
   const [announcements, setAnnouncements] = useState<Announcement[]>(MOCK_ANNOUNCEMENTS);
   const [currentPage, setCurrentPage] = useState(1);
+  const [selected, setSelected] = useState<Announcement | null>(null);
   const totalPages = 3;
   const totalCount = 32;
 
   // Attempt to load real data from the API (falls back to mock on error)
   useEffect(() => {
+    if (!token) return;
     fetch(`${API_BASE_URL}/api/internship-announcements`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('token') ?? ''}` },
+      headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
         if (!res.ok) throw new Error('Unauthorized or no data');
@@ -205,11 +211,13 @@ export function AdvertisementsPage() {
               })
             : '—',
           icon: (['code', 'chart', 'design'] as InternshipIconType[])[idx % 3],
+          content: (item as unknown as { content?: string }).content ?? '',
+          rawDeadline: item.applicationDeadline ?? undefined,
         }));
         setAnnouncements(mapped);
       })
       .catch(() => { /* silently keep mock data */ });
-  }, []);
+  }, [token]);
 
   const filtered = activeTab === 'All'
     ? announcements
@@ -336,9 +344,13 @@ export function AdvertisementsPage() {
                       <div className="flex items-center gap-3">
                         <InternshipIcon type={item.icon} />
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-primary hover:underline cursor-pointer">
+                          <button
+                            type="button"
+                            onClick={() => setSelected(item)}
+                            className="bg-transparent border-none p-0 text-sm font-semibold text-primary hover:underline cursor-pointer text-left"
+                          >
                             {item.title}
-                          </p>
+                          </button>
                           <p className="text-xs text-text-muted">{item.department}</p>
                         </div>
                       </div>
@@ -371,24 +383,10 @@ export function AdvertisementsPage() {
                         <button
                           type="button"
                           aria-label="View"
+                          onClick={() => setSelected(item)}
                           className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text-primary"
                         >
                           <Eye size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="More options"
-                          className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text-primary"
-                        >
-                          {/* list/edit icon using three horizontal lines */}
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="8" y1="6" x2="21" y2="6" />
-                            <line x1="8" y1="12" x2="21" y2="12" />
-                            <line x1="8" y1="18" x2="21" y2="18" />
-                            <line x1="3" y1="6" x2="3.01" y2="6" />
-                            <line x1="3" y1="12" x2="3.01" y2="12" />
-                            <line x1="3" y1="18" x2="3.01" y2="18" />
-                          </svg>
                         </button>
                       </div>
                     </td>
@@ -489,6 +487,82 @@ export function AdvertisementsPage() {
           </div>
         </div>
       </footer>
+
+      {/* ── Announcement Detail Modal ── */}
+      {selected && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="relative w-full max-w-lg rounded-xl border border-border bg-card shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal header */}
+            <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <InternshipIcon type={selected.icon} />
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold text-text-primary leading-snug">
+                    {selected.title}
+                  </h2>
+                  <p className="text-xs text-text-muted mt-0.5">{selected.company}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close"
+                className="shrink-0 flex h-7 w-7 items-center justify-center rounded-md text-text-muted hover:bg-surface hover:text-text-primary transition-colors bg-transparent border-none cursor-pointer"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Modal body */}
+            <div className="px-6 py-5 space-y-4">
+              {/* Meta row */}
+              <div className="flex flex-wrap gap-3">
+                <StatusBadge status={selected.status} />
+                {selected.deadline !== '—' && (
+                  <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                    <AlarmClock size={13} />
+                    Deadline: {selected.deadline}
+                  </span>
+                )}
+              </div>
+
+              {/* Content */}
+              {selected.content ? (
+                <div className="rounded-lg bg-surface border border-border px-4 py-3">
+                  <p className="text-body-sm font-medium text-text-muted uppercase tracking-wide mb-2">
+                    Description
+                  </p>
+                  <p className="text-sm text-text-primary whitespace-pre-wrap leading-relaxed">
+                    {selected.content}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-text-muted italic">No description available.</p>
+              )}
+            </div>
+
+            {/* Modal footer */}
+            <div className="flex justify-end border-t border-border px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="h-9 px-4 rounded-control text-sm font-medium bg-surface text-text-primary border border-border hover:bg-card-hover transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
