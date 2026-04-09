@@ -12,7 +12,8 @@ export type SidebarIconKey =
     | 'documents'
     | 'history'
     | 'faq'
-    | 'users';
+    | 'users'
+    | 'advertisements';
 
 export interface SidebarItemConfig {
   id: string;
@@ -102,6 +103,16 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     allowedRoles: ['STUDENT'],
     pathByRole: {
       STUDENT: '/student/history',
+    },
+  },
+  {
+    id: 'advertisements',
+    label: 'Advertisements',
+    icon: 'advertisements',
+    allowedRoles: ['STUDENT', 'ADMIN'],
+    pathByRole: {
+      STUDENT: '/student/advertisements',
+      ADMIN: '/admin/advertisements',
     },
   },
   {

@@ -26,6 +26,9 @@
     "applications": "Başvurular",
     "documents": "Belgeler",
     "history": "Geçmiş",
-    "faq": "S.S.S"
+    "faq": "S.S.S",
+    "advertisements": "Duyurular",
+    "admin-user-management": "Kullanıcı Yönetimi",
+    "student-import": "Öğrenci Aktar"
   }
 }
