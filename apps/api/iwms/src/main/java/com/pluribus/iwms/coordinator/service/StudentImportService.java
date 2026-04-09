@@ -223,17 +223,13 @@ public class StudentImportService {
     }
 
     private void ensureStudentRole(User user, Role studentRole) {
-        boolean exists = user.getUserRoles().stream()
-                .anyMatch(ur -> ur.getRole().getName() == RoleName.STUDENT);
-
+        boolean exists = userRoleRepository.existsByUserIdAndRoleId(user.getId(), studentRole.getId());
         if (!exists) {
             UserRole userRole = UserRole.builder()
                     .user(user)
                     .role(studentRole)
                     .build();
-
             userRoleRepository.save(userRole);
-            user.getUserRoles().add(userRole);
         }
     }
 
