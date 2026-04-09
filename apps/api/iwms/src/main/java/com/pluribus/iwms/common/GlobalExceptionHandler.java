@@ -20,7 +20,7 @@ import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
-import com.pluribus.iwms.student.exception.DuplicateStudentException;
+import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
