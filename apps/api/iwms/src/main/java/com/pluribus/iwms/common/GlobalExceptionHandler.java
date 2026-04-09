@@ -6,6 +6,8 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,12 +19,20 @@ import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
+import com.pluribus.iwms.faq.exception.FaqNotFoundException;
+import com.pluribus.iwms.student.exception.DuplicateStudentException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(FaqNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleFaqNotFound(FaqNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }
@@ -57,10 +67,34 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
+    @ExceptionHandler(DuplicateStudentException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateStudent(DuplicateStudentException ex) {
+        Map<String, String> fieldErrors = new HashMap<>();
+        fieldErrors.put(ex.getField(), ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(ex.getMessage(), fieldErrors));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException ex) {
+        String msg = ex.getMessage() != null ? ex.getMessage() : "invalidState";
+
+        HttpStatus status = switch (msg) {
+            case "forbidden" -> HttpStatus.FORBIDDEN;
+            case "notEligible" -> HttpStatus.FORBIDDEN;
+            case "studentProfileMissing" -> HttpStatus.FORBIDDEN;
+            case "courseAlreadyCompleted" -> HttpStatus.CONFLICT;
+            case "internshipNotFound" -> HttpStatus.NOT_FOUND;
+            default -> HttpStatus.BAD_REQUEST;
+        };
+
+        return ResponseEntity.status(status).body(new ErrorResponse(msg));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -71,6 +105,18 @@ public class GlobalExceptionHandler {
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse("Validation failed", fieldErrors));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public void handleAccessDenied(AccessDeniedException ex) throws AccessDeniedException {
+        // Re-throw so Spring Security's ExceptionTranslationFilter handles it (→ 403)
+        throw ex;
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public void handleAuthentication(AuthenticationException ex) throws AuthenticationException {
+        // Re-throw so Spring Security's ExceptionTranslationFilter handles it (→ 401)
+        throw ex;
     }
 
     @ExceptionHandler(Exception.class)

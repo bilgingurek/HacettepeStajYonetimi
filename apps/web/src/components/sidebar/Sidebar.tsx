@@ -1,6 +1,7 @@
 import { SIDEBAR_CONFIG, type SidebarRole } from './sidebar.config';
 import { SidebarItem } from './SidebarItem';
 import { SidebarSupportCard } from './SidebarSupportCard';
+import { useTranslation } from 'react-i18next';
 
 interface SidebarProps {
     currentUserRole?: SidebarRole;
@@ -9,6 +10,7 @@ interface SidebarProps {
 export const Sidebar = ({
                             currentUserRole = 'STUDENT',
                         }: SidebarProps) => {
+    const { t } = useTranslation('common');
     const visibleItems = SIDEBAR_CONFIG.filter((item) =>
         item.allowedRoles.includes(currentUserRole)
     );
@@ -37,8 +39,7 @@ export const Sidebar = ({
 
                         return (
                             <SidebarItem
-                                key={item.id}
-                                label={item.label}
+                                label={t(`sidebar.${item.id}`, item.label)}
                                 path={path}
                                 icon={item.icon}
                             />

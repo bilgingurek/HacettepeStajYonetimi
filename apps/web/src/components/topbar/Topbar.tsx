@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../../design-system";
+import { LanguageSwitcher } from "../LanguageSwitcher";
 
 type MockUser = {
   fullName: string;
@@ -120,6 +121,9 @@ export const Topbar = ({
 
       {/* Right */}
       <div className="flex items-center gap-3 md:gap-5">
+        {/* Language switcher */}
+        <LanguageSwitcher />
+
         {/* Notification */}
         <button
           type="button"
