@@ -19,8 +19,9 @@ import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
-import com.pluribus.iwms.faq.exception.FaqNotFoundException;
 import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
+import com.pluribus.iwms.faq.exception.FaqNotFoundException;
+import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -64,6 +65,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccountSuspendedException.class)
     public ResponseEntity<ErrorResponse> handleAccountSuspended(AccountSuspendedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(ex.getMessage()));
+
+    }
+    @ExceptionHandler(AnnouncementNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleAnnouncementNotFound(AnnouncementNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 

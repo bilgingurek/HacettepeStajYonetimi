@@ -31,14 +31,12 @@ export function StudentImportHeader({ viewerRole, onAddNewUser }: StudentImportH
 
     const isAdmin = viewerRole === 'ADMIN';
     const title = isAdmin ? t('adminTitle') : t('title');
-    const subtitle = isAdmin ? t('adminSubtitle') : t('subtitle');
     const buttonLabel = isAdmin ? t('adminAddNewUser') : t('addNewUser');
 
     return (
         <div className="flex items-start justify-between gap-4">
             <div>
                 <h1 className="text-h1 text-text-primary">{title}</h1>
-                <p className="mt-1 text-body-sm text-text-secondary">{subtitle}</p>
             </div>
 
             <Button

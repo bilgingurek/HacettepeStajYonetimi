@@ -1,3 +1,5 @@
+// apps/web/src/components/sidebar/SidebarItem.tsx
+
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -5,6 +7,7 @@ import {
   FolderOpen,
   History,
   HelpCircle,
+  Megaphone,
   Users,
 } from 'lucide-react';
 import type { SidebarIconKey } from './sidebar.config';
@@ -21,6 +24,7 @@ const iconMap = {
   documents: FolderOpen,
   history: History,
   faq: HelpCircle,
+  advertisements: Megaphone,
   users: Users,
 };
 
@@ -32,9 +36,9 @@ export const SidebarItem = ({ label, path, icon }: SidebarItemProps) => {
       to={path}
       className={({ isActive }) =>
         [
-          'group flex items-center gap-3 rounded-control px-3 py-2.5 transition-colors',
+          'group flex items-center gap-3 rounded-control px-3 py-2.5 transition-colors relative',
           isActive
-            ? 'bg-primary-subtle text-primary font-medium'
+            ? 'bg-primary-subtle text-primary font-medium before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-5 before:w-0.5 before:rounded-full before:bg-primary'
             : 'text-text-secondary hover:bg-card hover:text-text-primary',
         ].join(' ')
       }
