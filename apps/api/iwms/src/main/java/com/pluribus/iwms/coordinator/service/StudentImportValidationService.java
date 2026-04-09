@@ -26,7 +26,7 @@ public class StudentImportValidationService {
             Set.of("ELIGIBLE", "NOT_ELIGIBLE", "BLOCKED");
 
     private static final int CLASS_YEAR_MIN = 1;
-    private static final int CLASS_YEAR_MAX = 7;
+    private static final int CLASS_YEAR_MAX = 10;
 
     public List<StudentImportErrorItem> validate(List<StudentImportRow> rows) {
         List<StudentImportErrorItem> errors = new ArrayList<>();

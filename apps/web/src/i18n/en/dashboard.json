@@ -17,5 +17,103 @@
     "ADMIN": "Admin",
     "SUPERVISOR": "Supervisor",
     "TEACHING_ASSISTANT": "Teaching Assistant"
+  },
+  "notifications": {
+    "page": {
+      "title": "Create Notification",
+      "subtitle": ""
+    },
+    "cta": {
+      "title": "Need to send a student notification?",
+      "description": "Open the notification creation page to choose a recipient and deliver a direct message.",
+      "button": "Create Notification"
+    },
+    "roles": {
+      "ADMIN": "Admin Notification",
+      "COORDINATOR": "Coordinator Notification"
+    },
+    "form": {
+      "title": "Create Student Notification",
+      "editTitle": "Edit Notification",
+      "subtitle": "",
+      "recipientLabel": "Recipient student",
+      "recipientPlaceholder": "Select a student",
+      "allRecipientsOption": "All students",
+      "recipientLoading": "Loading students...",
+      "recipientRequired": "Please select a student.",
+      "recipientError": "Student list could not be loaded right now.",
+      "subjectLabel": "Notification title",
+      "subjectPlaceholder": "For example: Missing internship document",
+      "titleRequired": "Please enter a title.",
+      "titleTooLong": "Title must be at most 150 characters.",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Explain what the student should do next.",
+      "messageRequired": "Please enter a message.",
+      "messageTooLong": "Message must be at most 5000 characters.",
+      "submit": "Send notification",
+      "success": "Notification sent successfully.",
+      "error": "Notification could not be sent right now."
+    },
+    "panel": {
+      "recipientCountTitle": "Available recipients",
+      "recipientCountDesc": "Students that can receive dashboard notifications right now.",
+      "recipientCountValue": "student accounts",
+      "tipTitle": "Sending tip",
+      "tipBody": "Use short, action-oriented titles so students can quickly understand what needs attention."
+    },
+    "sort": {
+      "label": "Sort",
+      "newest": "Newest",
+      "oldest": "Oldest"
+    },
+    "manage": {
+      "title": "Sent Notifications",
+      "subtitle": "",
+      "loading": "Loading sent notifications...",
+      "empty": "No notifications have been sent yet.",
+      "edit": "Edit",
+      "editing": "Editing",
+      "saveChanges": "Save changes",
+      "delete": "Delete",
+      "deleted": "Notification deleted.",
+      "updated": "Notification updated.",
+      "updateError": "The notification could not be updated right now.",
+      "deleteError": "The notification could not be deleted right now.",
+      "loadError": "Sent notifications could not be loaded right now.",
+      "deleteConfirm": "Are you sure you want to delete this notification?",
+      "allRecipients": "All students",
+      "recipientCount_one": "{{count}} student",
+      "recipientCount_other": "{{count}} students",
+      "recipientLabel": "Recipient: {{recipient}}",
+      "updatedAtLabel": "Updated: {{value}}",
+      "editModeHint": "Recipient changes are disabled while editing. You are editing the notification for {{recipient}}."
+    },
+    "studentPage": {
+      "title": "Notification Center",
+      "subtitle": "Open and read the notifications sent to you from here.",
+      "read": "Read",
+      "unread": "Unread",
+      "fromLabel": "Sent by: {{email}}"
+    }
+  },
+  "admin": {
+    "title": "Admin Dashboard",
+    "subtitle": "Manage users, approvals and system-wide student notifications.",
+    "userManagementTitle": "User Management",
+    "userManagementDesc": "Create, edit, disable or inspect platform users.",
+    "companyApprovalsTitle": "Company Approvals",
+    "companyApprovalsDesc": "Approve or reject company registrations here.",
+    "auditLogsTitle": "Audit Logs",
+    "auditLogsDesc": "Review important system actions and traceability logs."
+  },
+  "coordinator": {
+    "title": "Coordinator Dashboard",
+    "subtitle": "Review internship workflows and communicate directly with students when needed.",
+    "pendingReviewsTitle": "Pending Reviews",
+    "pendingReviewsDesc": "Internships awaiting coordinator review will appear here.",
+    "ruleValidationTitle": "Rule Validation Summary",
+    "ruleValidationDesc": "Failed rules, warnings and approval blockers will be listed here.",
+    "submissionDeadlinesTitle": "Submission Deadlines",
+    "submissionDeadlinesDesc": "Manage active academic periods and important deadlines."
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
   ChevronDown,
@@ -10,7 +10,11 @@ import {
   User,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../design-system";
+import { listMyNotifications } from "../../services/notifications";
+import type { StudentNotification } from "../../types/notification";
+import type { SidebarRole } from "../sidebar/sidebar.config";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 
 type MockUser = {
@@ -25,6 +29,8 @@ interface TopbarProps {
   showLogoInsteadOfSearch?: boolean;
   hacettepeLogoSrc?: string;
   user?: MockUser | null;
+  authToken?: string | null;
+  currentRole?: SidebarRole;
   onLogout?: () => void;
 }
 
@@ -58,21 +64,40 @@ export const Topbar = ({
   showLogoInsteadOfSearch = false,
   hacettepeLogoSrc = "/hacettepe-logo.png",
   user = null,
+  authToken = null,
+  currentRole,
   onLogout,
 }: TopbarProps) => {
   const { t } = useTranslation("common");
+  const navigate = useNavigate();
+  const location = useLocation();
   const { themeMode, toggleTheme } = useTheme();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const notificationsRef = useRef<HTMLDivElement | null>(null);
+  const notificationsCloseTimeoutRef = useRef<number | null>(null);
 
   const currentUser = useMockUser ? mockStudentUser : user;
+  const isStudentView = currentRole === "STUDENT";
+  const unreadCount = useMemo(
+    () => notifications.filter((notification) => !notification.read).length,
+    [notifications],
+  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (!dropdownRef.current) return;
+      const target = event.target as Node;
+      const clickedProfile = dropdownRef.current?.contains(target) ?? false;
+      const clickedNotifications = notificationsRef.current?.contains(target) ?? false;
 
-      if (!dropdownRef.current.contains(event.target as Node)) {
+      if (!clickedProfile) {
         setIsDropdownOpen(false);
+      }
+
+      if (!clickedNotifications) {
+        setIsNotificationsOpen(false);
       }
     };
 
@@ -81,6 +106,97 @@ export const Topbar = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (notificationsCloseTimeoutRef.current) {
+        window.clearTimeout(notificationsCloseTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isStudentView || !authToken) {
+      return;
+    }
+
+    let isCancelled = false;
+    const loadNotifications = () => {
+      listMyNotifications(authToken)
+        .then((data) => {
+          if (isCancelled) {
+            return;
+          }
+
+          setNotifications(data);
+        })
+        .catch(() => {
+          if (isCancelled) {
+            return;
+          }
+
+          setNotifications([]);
+        });
+    };
+
+    const handleNotificationsUpdated = () => {
+      loadNotifications();
+    };
+
+    loadNotifications();
+    window.addEventListener("iwms-notifications-updated", handleNotificationsUpdated);
+
+    return () => {
+      isCancelled = true;
+      window.removeEventListener("iwms-notifications-updated", handleNotificationsUpdated);
+    };
+  }, [authToken, isStudentView, location.pathname]);
+
+  const hasNotifications = notifications.length > 0;
+  const notificationDotClass =
+    unreadCount > 0 ? "bg-danger" : "bg-primary";
+
+  const formatNotificationDate = (value: string) => {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "";
+    }
+
+    return new Intl.DateTimeFormat("tr-TR", {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(date);
+  };
+
+  const clearNotificationsCloseTimer = () => {
+    if (notificationsCloseTimeoutRef.current) {
+      window.clearTimeout(notificationsCloseTimeoutRef.current);
+      notificationsCloseTimeoutRef.current = null;
+    }
+  };
+
+  const openNotificationsPanel = () => {
+    clearNotificationsCloseTimer();
+    setIsNotificationsOpen(true);
+  };
+
+  const scheduleNotificationsClose = () => {
+    clearNotificationsCloseTimer();
+    notificationsCloseTimeoutRef.current = window.setTimeout(() => {
+      setIsNotificationsOpen(false);
+    }, 120);
+  };
+
+  const handleNotificationClick = (notificationId: number) => {
+    setIsNotificationsOpen(false);
+    navigate("/student/notifications", {
+      state: {
+        selectedNotificationId: notificationId,
+        markAsReadOnOpen: true,
+      },
+    });
+  };
 
   return (
     <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
@@ -121,23 +237,93 @@ export const Topbar = ({
 
       {/* Right */}
       <div className="flex items-center gap-3 md:gap-5">
+        {isStudentView && (
+          <div
+            className="relative"
+            ref={notificationsRef}
+            onMouseEnter={openNotificationsPanel}
+            onMouseLeave={scheduleNotificationsClose}
+          >
+            <button
+              type="button"
+              aria-label={t("notifications")}
+              onClick={() => navigate("/student/notifications")}
+              className="relative flex h-8 w-8 items-center justify-center text-text-muted transition-colors hover:text-text-primary"
+            >
+              <Bell size={16} />
+              {hasNotifications && (
+                <span
+                  className={`absolute right-0 top-0 inline-flex h-2.5 w-2.5 rounded-full ${notificationDotClass}`}
+                />
+              )}
+            </button>
+
+            {isNotificationsOpen && (
+              <div className="absolute right-0 top-11 z-50 w-[360px] rounded-card border border-border bg-card p-2 shadow-card">
+                <div className="flex items-center justify-between px-3 py-2">
+                  <div>
+                    <p className="text-body-sm text-text-primary">{t("notifications")}</p>
+                    <p className="text-caption text-text-muted">
+                      {t("notificationsUnreadCount", { count: unreadCount })}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="my-1 h-px bg-border" />
+
+                <div className="max-h-80 overflow-y-auto pr-1">
+                  {!hasNotifications ? (
+                    <div className="rounded-control px-3 py-6 text-center text-body-sm text-text-secondary">
+                      {t("notificationsEmpty")}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {notifications.map((notification) => (
+                        <button
+                          key={notification.id}
+                          type="button"
+                          onClick={() => handleNotificationClick(notification.id)}
+                          className="rounded-control border border-border bg-surface px-3 py-3 text-left transition-colors hover:bg-card-hover"
+                        >
+                          <div className="flex items-start gap-3">
+                            <span
+                              className={`mt-1 inline-flex h-2.5 w-2.5 rounded-full ${
+                                notification.read ? "bg-primary" : "bg-danger"
+                              }`}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="truncate text-body-sm text-text-primary">
+                                  {notification.title}
+                                </p>
+                                <span className="shrink-0 text-micro text-text-muted">
+                                  {formatNotificationDate(notification.createdAt)}
+                                </span>
+                              </div>
+                              <p className="mt-1 line-clamp-2 text-body-sm text-text-secondary">
+                                {notification.message}
+                              </p>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         {/* Language switcher */}
         <LanguageSwitcher />
-
-        {/* Notification */}
-        <button
-          type="button"
-          aria-label={t("notifications")}
-          className="flex h-8 w-8 items-center justify-center text-text-muted transition-colors hover:text-text-primary"
-        >
-          <Bell size={16} />
-        </button>
 
         {/* Profile summary + dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
             type="button"
-            onClick={() => setIsDropdownOpen((prev) => !prev)}
+            onClick={() => {
+              setIsDropdownOpen((prev) => !prev);
+            }}
             className="flex items-center gap-2 rounded-control px-2 py-1.5 transition-colors hover:bg-surface"
           >
             <div className="hidden text-right leading-tight sm:block">
