@@ -56,6 +56,7 @@ interface NotificationDispatchSummary {
 export function NotificationComposer({ role }: NotificationComposerProps) {
   const { t, i18n } = useTranslation(["dashboard", "common"]);
   const { token } = useAuth();
+  const canSendToAll = role === "ADMIN" || role === "COORDINATOR";
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [recipients, setRecipients] = useState<NotificationRecipient[]>([]);
   const [createdNotifications, setCreatedNotifications] = useState<StudentNotification[]>([]);
@@ -151,7 +152,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
       label: `${recipient.displayName} (${recipient.email})`,
     }));
 
-    if (role === "ADMIN") {
+    if (canSendToAll) {
       return [
         {
           value: ALL_RECIPIENTS_VALUE,
@@ -162,7 +163,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
     }
 
     return baseOptions;
-  }, [recipients, role, t]);
+  }, [canSendToAll, recipients, t]);
 
   const dispatchSummaries = useMemo<NotificationDispatchSummary[]>(() => {
     const recipientIdSet = new Set(recipients.map((recipient) => recipient.userId));
@@ -206,7 +207,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
     return Array.from(summaries.values())
       .map((summary) => {
         const isAllRecipients =
-          role === "ADMIN" &&
+          canSendToAll &&
           recipients.length > 0 &&
           summary.recipientIds.length === recipients.length &&
           summary.recipientIds.every((recipientId) => recipientIdSet.has(recipientId));
@@ -224,7 +225,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
           new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime();
         return sortOrder === "newest" ? delta : -delta;
       });
-  }, [createdNotifications, recipients, role, sortOrder]);
+  }, [canSendToAll, createdNotifications, recipients, sortOrder]);
 
   const editingSummary = useMemo(
     () =>
@@ -338,7 +339,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
         });
       } else {
         const sendToAll =
-          role === "ADMIN" && data.recipientSelection === ALL_RECIPIENTS_VALUE;
+          canSendToAll && data.recipientSelection === ALL_RECIPIENTS_VALUE;
 
         await createStudentNotification(token, {
           recipientUserId: sendToAll

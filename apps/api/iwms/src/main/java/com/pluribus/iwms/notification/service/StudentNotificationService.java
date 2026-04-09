@@ -131,8 +131,8 @@ public class StudentNotificationService {
 
     private List<User> resolveRecipients(CreateStudentNotificationRequest request, User creator) {
         if (request.isSendToAll()) {
-            if (!hasRole(creator, RoleName.ADMIN)) {
-                throw new IllegalArgumentException("Only admins can send notifications to all students");
+            if (!canSendToAllStudents(creator)) {
+                throw new IllegalArgumentException("Only admins and coordinators can send notifications to all students");
             }
 
             List<User> students = userRepository.findAllByRoleName(RoleName.STUDENT);
@@ -162,5 +162,9 @@ public class StudentNotificationService {
     private boolean hasRole(User user, RoleName roleName) {
         return user.getUserRoles().stream()
                 .anyMatch(userRole -> userRole.getRole().getName() == roleName);
+    }
+
+    private boolean canSendToAllStudents(User user) {
+        return hasRole(user, RoleName.ADMIN) || hasRole(user, RoleName.COORDINATOR);
     }
 }
