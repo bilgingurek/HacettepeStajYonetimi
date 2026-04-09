@@ -440,54 +440,6 @@ export function AdvertisementsPage() {
         </div>
       </div>
 
-      {/* ── Support Banner ── */}
-      <div className="mb-6 flex items-center justify-between gap-4 rounded-xl bg-[#1e1b6e] px-6 py-5">
-        <div className="flex items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
-            <Headphones size={22} className="text-white" />
-          </div>
-          <div>
-            <p className="font-semibold text-white">Need assistance with your portal?</p>
-            <p className="mt-0.5 text-sm text-indigo-200">
-              Our support team is available Mon-Fri, 9AM-5PM for all institutional queries.
-            </p>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            className="rounded-lg border border-white/40 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10"
-          >
-            Contact Support
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#1e1b6e] transition-colors hover:bg-indigo-50"
-          >
-            <BookOpen size={14} />
-            Documentation
-          </button>
-        </div>
-      </div>
-
-      {/* ── Page Footer ── */}
-      <footer className="border-t border-border py-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
-          <span>© 2023 ACADEMIC CURATOR - INSTITUTION ADMIN PANEL</span>
-          <div className="flex items-center gap-4">
-            <Link to="/privacy" className="hover:text-text-primary transition-colors uppercase tracking-wide">
-              Privacy Policy
-            </Link>
-            <Link to="/terms" className="hover:text-text-primary transition-colors uppercase tracking-wide">
-              Terms of Service
-            </Link>
-            <a href="#" className="hover:text-text-primary transition-colors uppercase tracking-wide">
-              Accessibility
-            </a>
-          </div>
-        </div>
-      </footer>
-
       {/* ── Announcement Detail Modal ── */}
       {selected && (
         <div
