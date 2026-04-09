@@ -53,23 +53,30 @@ public class AuthService {
     @Value("${app.token-expiration-minutes}")
     private int tokenExpirationMinutes;
 
+
+    @Value("${app.dev-mode:true}")
+    private boolean devMode;
+
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
     // Step 1 — user enters email
     @Transactional
     public MessageResponse initiateLogin(InitiateLoginRequest request) {
         var optionalUser = userRepository.findByEmail(request.getEmail());
-
+        log.info("Initiating login for email={}", request.getEmail());
         if (optionalUser.isEmpty()) {
             // Anti-enumeration — never reveal whether email exists
             return new MessageResponse("If this email is registered, you will receive a link shortly.");
         }
 
         User user = optionalUser.get();
-
+        log.info("User found for email={}, accountStatus={}", user.getEmail(), user.getAccountStatus());
         if (!user.isEnabled()) {
             // SUSPENDED — don't reveal status
             return new MessageResponse("If this email is registered, you will receive a link shortly.");
         }
-
+        log.info("User is enabled for email={}", user.getEmail());
         if (user.getAccountStatus() == AccountStatus.ACTIVE) {
             // Already activated — guide them to login
             return new MessageResponse("You already have an account. Please log in.");
@@ -88,9 +95,18 @@ public class AuthService {
                 .build();
 
         tokenRepository.save(token);
-        emailService.sendActivationEmail(user.getEmail(), rawToken);
 
-        log.info("Activation email sent to {}", user.getEmail());
+        if (devMode) {
+            log.info("=================================================");
+            log.info("DEV MODE — activation link for {}", user.getEmail());
+            log.info("Token: {}", rawToken);
+            log.info("Link : {}/set-password?token={}", frontendUrl, rawToken);
+            log.info("=================================================");
+        } else {
+            emailService.sendActivationEmail(user.getEmail(), rawToken);
+            log.info("Activation email sent to {}", user.getEmail());
+        }
+
         return new MessageResponse("Activation link sent. Please check your email.");
 
     }
@@ -98,9 +114,11 @@ public class AuthService {
     // Forgot password — ACTIVE user requests a password reset
     @Transactional
     public MessageResponse forgotPassword(InitiateLoginRequest request) {
+        log.info("Auth forgot-password requested for email={}", request.getEmail());
         var optionalUser = userRepository.findByEmail(request.getEmail());
 
         if (optionalUser.isEmpty()) {
+            log.warn("Forgot-password requested for unknown email={}", request.getEmail());
             return new MessageResponse("If this email is registered, you will receive a link shortly.");
         }
 
@@ -111,8 +129,9 @@ public class AuthService {
         }
 
         if (user.getAccountStatus() == AccountStatus.PENDING) {
-            // Not activated yet — guide them to use activation flow
-            return new MessageResponse("Your account is not activated yet. Please use the activation link sent to your email.");
+            // Not activated yet — do not treat as normal forgot-password flow
+            log.warn("Forgot-password attempted for pending account email={}", request.getEmail());
+            throw new AccountNotActiveException();
         }
 
         // ACTIVE — send password reset email
@@ -128,9 +147,17 @@ public class AuthService {
                 .build();
 
         tokenRepository.save(token);
-        emailService.sendPasswordResetEmail(user.getEmail(), rawToken);
 
-        log.info("Password reset email sent to {}", user.getEmail());
+        if (devMode) {
+            log.info("=================================================");
+            log.info("DEV MODE — password reset link for {}", user.getEmail());
+            log.info("Token: {}", rawToken);
+            log.info("Link : {}/set-password?token={}", "http://localhost:5173", rawToken);
+            log.info("=================================================");
+        } else {
+            emailService.sendPasswordResetEmail(user.getEmail(), rawToken);
+            log.info("Password reset email sent to {}", user.getEmail());
+        }
 
         return new MessageResponse("Password reset link sent. Please check your email.");
     }
@@ -138,6 +165,7 @@ public class AuthService {
     // verify token - frontend verifies token before showing set-password form
     @Transactional(readOnly = true)
     public MessageResponse verifyToken(String rawToken) {
+        log.info("Auth token verification requested");
         String tokenHash = hashToken(rawToken);
 
         PasswordResetToken token = tokenRepository.findByTokenHash(tokenHash)
@@ -153,7 +181,9 @@ public class AuthService {
     // set password — user sets their password - works for both activation and reset
     @Transactional
     public MessageResponse setPassword(SetPasswordRequest request) {
+        log.info("Auth set password requested for token");
         if (!request.getPassword().equals(request.getPasswordConfirm())) {
+            log.warn("Set-password failed because passwords do not match");
             throw new IllegalArgumentException("Passwords do not match");
         }
 
@@ -182,6 +212,7 @@ public class AuthService {
     // normal login
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
+        log.info("Auth login attempt for email={}", request.getEmail());
         User user = userRepository.findByEmailWithRoles(request.getEmail())
                 .orElseThrow(InvalidCredentialsException::new);
 
@@ -216,6 +247,7 @@ public class AuthService {
     // Me — rehydrate auth state from token
     @Transactional(readOnly = true)
     public AuthResponse me(String email) {
+        log.info("Auth me request for email={}", email);
         User user = userRepository.findByEmailWithRoles(email)
                 .orElseThrow(() -> new UserNotFoundException(email));
 
@@ -243,6 +275,7 @@ public class AuthService {
 
     @Transactional
     public MessageResponse logout(String token) {
+        log.info("Auth logout requested");
         // Token'ın içindeki son kullanma tarihini al
         Instant expiry = jwtTokenProvider.extractExpiration(token).toInstant();
         

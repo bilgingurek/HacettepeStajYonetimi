@@ -44,7 +44,8 @@ public class SecurityConfig {
                     "/api/auth/initiate",
                     "/api/auth/forgot-password",
                     "/api/auth/verify",
-                    "/api/auth/set-password"
+                    "/api/auth/set-password",
+                    "/api/auth/supervisor/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )

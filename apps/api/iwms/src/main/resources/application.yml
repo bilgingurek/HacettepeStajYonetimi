@@ -57,6 +57,7 @@ jwt:
 
 app:
   base-url: ${APP_BASE_URL:http://localhost:3000}
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:5173}
   token-expiration-minutes: ${APP_TOKEN_EXPIRATION_MINUTES:30}
   dev-mode: ${APP_DEV_MODE:false}
   documents-deadline-enforced: ${APP_DOCUMENTS_DEADLINE_ENFORCED:false}

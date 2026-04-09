@@ -15,18 +15,22 @@ import com.pluribus.iwms.auth.dto.response.AuthResponse;
 import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
+import com.pluribus.iwms.auth.mapper.UserMapper;
 import com.pluribus.iwms.auth.repository.SupervisorAccessCodeRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.auth.security.JwtTokenProvider;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SupervisorAuthService {
 
     private final SupervisorAccessCodeRepository accessRepository;
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final EmailService emailService;
@@ -37,7 +41,7 @@ public class SupervisorAuthService {
      */
     @Transactional
     public void handleCodeRequest(String email) {
-        System.out.println("Supervisor code request received for email: " + email);
+        log.info("Supervisor code request received for email={}", email);
         // 1. Koordinatör onaylı bir kayıt var mı?
         SupervisorAccessCode accessCode = accessRepository.findBySupervisorEmail(email)
                 .orElseThrow(() -> new InvalidCredentialsException("No approved access found for this email."));
@@ -66,6 +70,7 @@ public class SupervisorAuthService {
     }
 
     private void generateNewOTP(SupervisorAccessCode accessCode, String email) {
+        log.info("Generating new supervisor OTP for email={}", email);
         // 6 haneli yeni kod
         String rawCode = String.format("%06d", new SecureRandom().nextInt(999999));
         
@@ -80,6 +85,7 @@ public class SupervisorAuthService {
 
         // Mail gönder
         emailService.sendSupervisorAccessEmail(email, rawCode);
+        log.info("Supervisor OTP sent for email={}", email);
     }
 
     /**
@@ -87,6 +93,7 @@ public class SupervisorAuthService {
      */
     @Transactional
     public AuthResponse login(SupervisorLoginRequest request) {
+        log.info("Supervisor login attempt for email={}", request.getEmail());
         String email = request.getEmail();
         String code = request.getVerificationCode();
 
@@ -95,6 +102,7 @@ public class SupervisorAuthService {
 
         // 3 Aylık genel süre dolmuş mu? (Login anında tekrar kontrol)
         if (access.getAccessExpiresAt() != null && access.getAccessExpiresAt().isBefore(Instant.now())) {
+            log.warn("Supervisor access expired for email={}", email);
             throw new InvalidTokenException("Your access period has ended.");
         }
 
@@ -105,11 +113,12 @@ public class SupervisorAuthService {
 
         // Kod doğru mu?
         if (!passwordEncoder.matches(code, access.getVerificationCodeHash())) {
+            log.warn("Supervisor invalid OTP attempt for email={}", email);
             throw new InvalidCredentialsException("Invalid code.");
         }
 
-        // Kullanıcıyı bul
-        User user = userRepository.findByEmail(email)
+        // Kullanıcıyı bul (rollerle birlikte yükle)
+        User user = userRepository.findByEmailWithRoles(email)
                 .orElseThrow(() -> new UserNotFoundException(email));
 
         // Kodu "kullanıldı" olarak işaretle
@@ -117,13 +126,10 @@ public class SupervisorAuthService {
         accessRepository.save(access);
 
         // JWT üret
-        String token = jwtTokenProvider.generateToken(user.getId(), user.getEmail(), "SUPERVISOR");
+        String rolesString = userMapper.toRolesString(user);
+        String token = jwtTokenProvider.generateToken(user.getId(), user.getEmail(), rolesString);
 
-        return AuthResponse.builder()
-                .userId(user.getId())
-                .email(user.getEmail())
-                .displayName(user.getFirstName() + " " + user.getLastName())
-                .token(token)
-                .build();
+        log.info("Supervisor login success for email={}", email);
+        return userMapper.toAuthResponse(user, token);
     }
 }
