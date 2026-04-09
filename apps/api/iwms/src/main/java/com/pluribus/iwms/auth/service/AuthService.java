@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pluribus.iwms.auth.domain.AccountStatus;
+import com.pluribus.iwms.auth.domain.BlacklistedToken;
 import com.pluribus.iwms.auth.domain.PasswordResetToken;
 import com.pluribus.iwms.auth.domain.User;
 import com.pluribus.iwms.auth.dto.request.InitiateLoginRequest;
@@ -24,10 +25,11 @@ import com.pluribus.iwms.auth.dto.response.MessageResponse;
 import com.pluribus.iwms.auth.exception.AccountNotActiveException;
 import com.pluribus.iwms.auth.exception.AccountSuspendedException;
 import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
-import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
+import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.auth.mapper.UserMapper;
+import com.pluribus.iwms.auth.repository.BlacklistedTokenRepository;
 import com.pluribus.iwms.auth.repository.PasswordResetTokenRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.auth.security.JwtTokenProvider;
@@ -46,6 +48,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final UserMapper userMapper;
+    private final BlacklistedTokenRepository blacklistedTokenRepository;
 
     @Value("${app.token-expiration-minutes}")
     private int tokenExpirationMinutes;
@@ -236,5 +239,21 @@ public class AuthService {
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("SHA-256 not available", e);
         }
+    }
+
+    @Transactional
+    public MessageResponse logout(String token) {
+        // Token'ın içindeki son kullanma tarihini al
+        Instant expiry = jwtTokenProvider.extractExpiration(token).toInstant();
+        
+        BlacklistedToken blacklistedToken = BlacklistedToken.builder()
+                .token(token)
+                .expiryDate(expiry)
+                .build();
+                
+        blacklistedTokenRepository.save(blacklistedToken);
+        
+        log.info("Token blacklisted successfully");
+        return new MessageResponse("Logged out successfully");
     }
 }

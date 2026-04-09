@@ -1,11 +1,9 @@
 package com.pluribus.iwms.common;
 
-import com.pluribus.iwms.auth.exception.AccountNotActiveException;
-import com.pluribus.iwms.auth.exception.AccountSuspendedException;
-import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
-import com.pluribus.iwms.auth.exception.PendingSetupException;
-import com.pluribus.iwms.auth.exception.InvalidTokenException;
-import com.pluribus.iwms.auth.exception.UserNotFoundException;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -13,9 +11,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
+import com.pluribus.iwms.auth.exception.AccountNotActiveException;
+import com.pluribus.iwms.auth.exception.AccountSuspendedException;
+import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
+import com.pluribus.iwms.auth.exception.InvalidTokenException;
+import com.pluribus.iwms.auth.exception.PendingSetupException;
+import com.pluribus.iwms.auth.exception.UserNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -34,7 +35,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ErrorResponse> handleInvalidToken(InvalidTokenException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
