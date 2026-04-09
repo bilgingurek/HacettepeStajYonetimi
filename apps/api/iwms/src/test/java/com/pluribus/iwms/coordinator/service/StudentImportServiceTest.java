@@ -8,6 +8,7 @@ import com.pluribus.iwms.auth.domain.UserRole;
 import com.pluribus.iwms.auth.repository.RoleRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.auth.repository.UserRoleRepository;
+import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
 import org.mockito.quality.Strictness;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportRow;
