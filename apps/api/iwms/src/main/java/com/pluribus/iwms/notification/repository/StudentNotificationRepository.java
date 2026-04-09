@@ -32,4 +32,27 @@ public interface StudentNotificationRepository extends JpaRepository<StudentNoti
     Optional<StudentNotification> findForRecipientById(
             @Param("notificationId") Long notificationId,
             @Param("recipientId") Long recipientId);
+
+    @Query("""
+            SELECT sn
+            FROM StudentNotification sn
+            JOIN FETCH sn.recipientUser
+            JOIN FETCH sn.createdBy
+            WHERE sn.createdBy.id = :creatorId
+            ORDER BY sn.createdAt DESC, sn.id DESC
+            """)
+    List<StudentNotification> findAllCreatedBy(@Param("creatorId") Long creatorId);
+
+    @Query("""
+            SELECT sn
+            FROM StudentNotification sn
+            JOIN FETCH sn.recipientUser
+            JOIN FETCH sn.createdBy
+            WHERE sn.dispatchGroupId = :dispatchGroupId
+              AND sn.createdBy.id = :creatorId
+            ORDER BY sn.createdAt DESC, sn.id DESC
+            """)
+    List<StudentNotification> findAllForDispatchGroupAndCreator(
+            @Param("dispatchGroupId") String dispatchGroupId,
+            @Param("creatorId") Long creatorId);
 }

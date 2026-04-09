@@ -23,6 +23,8 @@
   ,
   "sidebar": {
     "dashboard": "Dashboard",
+    "student-notifications": "Notifications",
+    "notifications": "Create Notification",
     "applications": "Applications",
     "documents": "Documents",
     "history": "History",

@@ -10,10 +10,13 @@ import lombok.Getter;
 public class StudentNotificationResponse {
 
     private Long id;
+    private String dispatchGroupId;
     private Long recipientUserId;
     private String recipientUserEmail;
+    private String recipientUserDisplayName;
     private Long creatorUserId;
     private String creatorUserEmail;
+    private String creatorUserDisplayName;
     private String title;
     private String message;
     private boolean read;

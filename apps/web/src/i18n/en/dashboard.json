@@ -21,22 +21,24 @@
   "notifications": {
     "page": {
       "title": "Create Notification",
-      "subtitle": "Select a student and send a direct announcement using the shared notification flow."
+      "subtitle": ""
     },
     "cta": {
-      "title": "Need to send a student announcement?",
+      "title": "Need to send a student notification?",
       "description": "Open the notification creation page to choose a recipient and deliver a direct message.",
       "button": "Create Notification"
     },
     "roles": {
-      "ADMIN": "Admin Broadcast",
-      "COORDINATOR": "Coordinator Notice"
+      "ADMIN": "Admin Notification",
+      "COORDINATOR": "Coordinator Notification"
     },
     "form": {
       "title": "Create Student Notification",
-      "subtitle": "Send a direct announcement to a selected student from the dashboard.",
+      "editTitle": "Edit Notification",
+      "subtitle": "",
       "recipientLabel": "Recipient student",
       "recipientPlaceholder": "Select a student",
+      "allRecipientsOption": "All students",
       "recipientLoading": "Loading students...",
       "recipientRequired": "Please select a student.",
       "recipientError": "Student list could not be loaded right now.",
@@ -59,18 +61,44 @@
       "tipTitle": "Sending tip",
       "tipBody": "Use short, action-oriented titles so students can quickly understand what needs attention."
     },
+    "sort": {
+      "label": "Sort",
+      "newest": "Newest",
+      "oldest": "Oldest"
+    },
+    "manage": {
+      "title": "Sent Notifications",
+      "subtitle": "",
+      "loading": "Loading sent notifications...",
+      "empty": "No notifications have been sent yet.",
+      "edit": "Edit",
+      "editing": "Editing",
+      "saveChanges": "Save changes",
+      "delete": "Delete",
+      "deleted": "Notification deleted.",
+      "updated": "Notification updated.",
+      "updateError": "The notification could not be updated right now.",
+      "deleteError": "The notification could not be deleted right now.",
+      "loadError": "Sent notifications could not be loaded right now.",
+      "deleteConfirm": "Are you sure you want to delete this notification?",
+      "allRecipients": "All students",
+      "recipientCount_one": "{{count}} student",
+      "recipientCount_other": "{{count}} students",
+      "recipientLabel": "Recipient: {{recipient}}",
+      "updatedAtLabel": "Updated: {{value}}",
+      "editModeHint": "Recipient changes are disabled while editing. You are editing the notification for {{recipient}}."
+    },
     "studentPage": {
       "title": "Notification Center",
-      "subtitle": "Open and read the announcements sent to you from here.",
+      "subtitle": "Open and read the notifications sent to you from here.",
       "read": "Read",
       "unread": "Unread",
-      "emptySelection": "Select a notification from the list to view its details.",
       "fromLabel": "Sent by: {{email}}"
     }
   },
   "admin": {
     "title": "Admin Dashboard",
-    "subtitle": "Manage users, approvals and system-wide student announcements.",
+    "subtitle": "Manage users, approvals and system-wide student notifications.",
     "userManagementTitle": "User Management",
     "userManagementDesc": "Create, edit, disable or inspect platform users.",
     "companyApprovalsTitle": "Company Approvals",

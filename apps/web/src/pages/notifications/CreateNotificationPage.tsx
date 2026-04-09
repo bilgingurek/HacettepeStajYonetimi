@@ -7,6 +7,7 @@ interface CreateNotificationPageProps {
 
 export function CreateNotificationPage({ role }: CreateNotificationPageProps) {
   const { t } = useTranslation("dashboard");
+  const subtitle = t("notifications.page.subtitle");
 
   return (
     <div className="flex flex-col gap-section-gap">
@@ -14,9 +15,11 @@ export function CreateNotificationPage({ role }: CreateNotificationPageProps) {
         <h1 className="text-h1 text-text-primary">
           {t("notifications.page.title")}
         </h1>
-        <p className="mt-1 text-body-sm text-text-secondary">
-          {t("notifications.page.subtitle")}
-        </p>
+        {subtitle ? (
+          <p className="mt-1 text-body-sm text-text-secondary">
+            {subtitle}
+          </p>
+        ) : null}
       </section>
 
       <NotificationComposer role={role} />

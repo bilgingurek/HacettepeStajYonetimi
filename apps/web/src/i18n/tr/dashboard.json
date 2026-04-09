@@ -20,27 +20,29 @@
   },
   "notifications": {
     "page": {
-      "title": "Duyuru Oluştur",
-      "subtitle": "Bir öğrenci seçin ve ortak bildirim akışı üzerinden doğrudan duyuru gönderin."
+      "title": "Bildirim Oluştur",
+      "subtitle": ""
     },
     "cta": {
-      "title": "Bir öğrenciye duyuru göndermeniz mi gerekiyor?",
-      "description": "Alıcı seçip doğrudan mesaj göndermek için duyuru oluşturma sayfasını açın.",
-      "button": "Duyuru Oluştur"
+      "title": "Bir öğrenciye bildirim göndermeniz mi gerekiyor?",
+      "description": "Alıcı seçip doğrudan mesaj göndermek için bildirim oluşturma sayfasını açın.",
+      "button": "Bildirim Oluştur"
     },
     "roles": {
-      "ADMIN": "Yönetici Duyurusu",
-      "COORDINATOR": "Koordinatör Duyurusu"
+      "ADMIN": "Yönetici Bildirimi",
+      "COORDINATOR": "Koordinatör Bildirimi"
     },
     "form": {
-      "title": "Öğrenciye Duyuru Gönder",
-      "subtitle": "Panelden seçili öğrenciye doğrudan bir bildirim gönderin.",
+      "title": "Öğrenciye Bildirim Gönder",
+      "editTitle": "Bildirimi Düzenle",
+      "subtitle": "",
       "recipientLabel": "Alıcı öğrenci",
       "recipientPlaceholder": "Bir öğrenci seçin",
+      "allRecipientsOption": "Hepsi",
       "recipientLoading": "Öğrenciler yükleniyor...",
       "recipientRequired": "Lütfen bir öğrenci seçin.",
       "recipientError": "Öğrenci listesi şu anda yüklenemiyor.",
-      "subjectLabel": "Duyuru başlığı",
+      "subjectLabel": "Bildirim başlığı",
       "subjectPlaceholder": "Örnek: Eksik staj belgesi",
       "titleRequired": "Lütfen bir başlık girin.",
       "titleTooLong": "Başlık en fazla 150 karakter olabilir.",
@@ -48,9 +50,9 @@
       "messagePlaceholder": "Öğrencinin sonraki adımda ne yapması gerektiğini açıklayın.",
       "messageRequired": "Lütfen bir mesaj girin.",
       "messageTooLong": "Mesaj en fazla 5000 karakter olabilir.",
-      "submit": "Duyuru gönder",
-      "success": "Duyuru başarıyla gönderildi.",
-      "error": "Duyuru şu anda gönderilemiyor."
+      "submit": "Bildirim gönder",
+      "success": "Bildirim başarıyla gönderildi.",
+      "error": "Bildirim şu anda gönderilemiyor."
     },
     "panel": {
       "recipientCountTitle": "Ulaşılabilir öğrenciler",
@@ -59,18 +61,44 @@
       "tipTitle": "Gönderim ipucu",
       "tipBody": "Kısa ve aksiyon odaklı başlıklar kullanırsanız öğrenciler neye dikkat etmeleri gerektiğini daha hızlı anlar."
     },
+    "sort": {
+      "label": "Sırala",
+      "newest": "En yeni",
+      "oldest": "En eski"
+    },
+    "manage": {
+      "title": "Gönderilen Bildirimler",
+      "subtitle": "",
+      "loading": "Gönderilen bildirimler yükleniyor...",
+      "empty": "Henüz gönderilmiş bildirim yok.",
+      "edit": "Düzenle",
+      "editing": "Düzenleniyor",
+      "saveChanges": "Değişiklikleri kaydet",
+      "delete": "Sil",
+      "deleted": "Bildirim silindi.",
+      "updated": "Bildirim güncellendi.",
+      "updateError": "Bildirim güncellenemedi.",
+      "deleteError": "Bildirim silinemedi.",
+      "loadError": "Gönderilen bildirimler yüklenemiyor.",
+      "deleteConfirm": "Bu bildirimi silmek istediğinize emin misiniz?",
+      "allRecipients": "Tüm öğrenciler",
+      "recipientCount_one": "{{count}} öğrenci",
+      "recipientCount_other": "{{count}} öğrenci",
+      "recipientLabel": "Alıcı: {{recipient}}",
+      "updatedAtLabel": "Son güncelleme: {{value}}",
+      "editModeHint": "Düzenleme modunda alıcı değiştirilemez. Bu bildirim şu anda {{recipient}} için düzenleniyor."
+    },
     "studentPage": {
       "title": "Bildirim Merkezi",
-      "subtitle": "Size gönderilen duyuruları buradan açıp okuyabilirsiniz.",
+      "subtitle": "Size gönderilen bildirimleri buradan açıp okuyabilirsiniz.",
       "read": "Okundu",
       "unread": "Okunmadı",
-      "emptySelection": "Detayları görmek için soldaki listeden bir bildirim seçin.",
       "fromLabel": "Gönderen: {{email}}"
     }
   },
   "admin": {
     "title": "Admin Paneli",
-    "subtitle": "Kullanıcıları, onayları ve sistem genelindeki öğrenci duyurularını yönetin.",
+    "subtitle": "Kullanıcıları, onayları ve sistem genelindeki öğrenci bildirimlerini yönetin.",
     "userManagementTitle": "Kullanıcı Yönetimi",
     "userManagementDesc": "Platform kullanıcılarını oluşturun, düzenleyin veya inceleyin.",
     "companyApprovalsTitle": "Şirket Onayları",

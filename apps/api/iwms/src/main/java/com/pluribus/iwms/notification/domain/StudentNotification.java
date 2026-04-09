@@ -42,6 +42,9 @@ public class StudentNotification {
     @JoinColumn(name = "creator_user_id", nullable = false)
     private User createdBy;
 
+    @Column(name = "dispatch_group_id", nullable = false, length = 64)
+    private String dispatchGroupId;
+
     @Column(nullable = false, length = 150)
     private String title;
 
@@ -80,5 +83,10 @@ public class StudentNotification {
 
         this.read = true;
         this.readAt = Instant.now();
+    }
+
+    public void markAsUnread() {
+        this.read = false;
+        this.readAt = null;
     }
 }

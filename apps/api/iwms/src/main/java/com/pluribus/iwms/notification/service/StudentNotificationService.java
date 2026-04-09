@@ -1,6 +1,7 @@
 package com.pluribus.iwms.notification.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +12,7 @@ import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.notification.domain.StudentNotification;
 import com.pluribus.iwms.notification.dto.request.CreateStudentNotificationRequest;
+import com.pluribus.iwms.notification.dto.request.UpdateStudentNotificationRequest;
 import com.pluribus.iwms.notification.dto.response.NotificationRecipientResponse;
 import com.pluribus.iwms.notification.dto.response.StudentNotificationResponse;
 import com.pluribus.iwms.notification.exception.NotificationNotFoundException;
@@ -28,21 +30,32 @@ public class StudentNotificationService {
     private final StudentNotificationMapper notificationMapper;
 
     @Transactional
-    public StudentNotificationResponse createNotification(
+    public List<StudentNotificationResponse> createNotification(
             CreateStudentNotificationRequest request,
             String creatorEmail) {
         User creator = userRepository.findByEmailWithRoles(creatorEmail)
                 .orElseThrow(() -> new UserNotFoundException(creatorEmail));
 
-        User recipientUser = userRepository.findByIdWithRoles(request.getRecipientUserId())
-                .orElseThrow(() -> new UserNotFoundException(request.getRecipientUserId().toString()));
+        List<User> recipients = resolveRecipients(request, creator);
+        String dispatchGroupId = UUID.randomUUID().toString();
 
-        validateRecipientUser(recipientUser);
+        List<StudentNotification> notifications = recipients.stream()
+                .map(recipientUser -> notificationMapper.toEntity(request, creator, recipientUser, dispatchGroupId))
+                .toList();
 
-        StudentNotification notification = notificationMapper.toEntity(request, creator, recipientUser);
-        StudentNotification savedNotification = notificationRepository.save(notification);
+        return notificationRepository.saveAll(notifications).stream()
+                .map(notificationMapper::toResponse)
+                .toList();
+    }
 
-        return notificationMapper.toResponse(savedNotification);
+    @Transactional(readOnly = true)
+    public List<StudentNotificationResponse> getNotificationsCreatedBy(String creatorEmail) {
+        User creator = userRepository.findByEmailWithRoles(creatorEmail)
+                .orElseThrow(() -> new UserNotFoundException(creatorEmail));
+
+        return notificationRepository.findAllCreatedBy(creator.getId()).stream()
+                .map(notificationMapper::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -73,6 +86,71 @@ public class StudentNotificationService {
         notification.markAsRead();
 
         return notificationMapper.toResponse(notification);
+    }
+
+    @Transactional
+    public List<StudentNotificationResponse> updateDispatchGroup(
+            String dispatchGroupId,
+            UpdateStudentNotificationRequest request,
+            String creatorEmail) {
+        User creator = userRepository.findByEmailWithRoles(creatorEmail)
+                .orElseThrow(() -> new UserNotFoundException(creatorEmail));
+
+        List<StudentNotification> notifications = notificationRepository
+                .findAllForDispatchGroupAndCreator(dispatchGroupId, creator.getId());
+
+        if (notifications.isEmpty()) {
+            throw new NotificationNotFoundException(dispatchGroupId);
+        }
+
+        for (StudentNotification notification : notifications) {
+            notification.setTitle(request.getTitle().trim());
+            notification.setMessage(request.getMessage().trim());
+            notification.markAsUnread();
+        }
+
+        return notificationRepository.saveAll(notifications).stream()
+                .map(notificationMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public void deleteDispatchGroup(String dispatchGroupId, String creatorEmail) {
+        User creator = userRepository.findByEmailWithRoles(creatorEmail)
+                .orElseThrow(() -> new UserNotFoundException(creatorEmail));
+
+        List<StudentNotification> notifications = notificationRepository
+                .findAllForDispatchGroupAndCreator(dispatchGroupId, creator.getId());
+
+        if (notifications.isEmpty()) {
+            throw new NotificationNotFoundException(dispatchGroupId);
+        }
+
+        notificationRepository.deleteAll(notifications);
+    }
+
+    private List<User> resolveRecipients(CreateStudentNotificationRequest request, User creator) {
+        if (request.isSendToAll()) {
+            if (!hasRole(creator, RoleName.ADMIN)) {
+                throw new IllegalArgumentException("Only admins can send notifications to all students");
+            }
+
+            List<User> students = userRepository.findAllByRoleName(RoleName.STUDENT);
+            if (students.isEmpty()) {
+                throw new IllegalArgumentException("No student recipients found");
+            }
+            return students;
+        }
+
+        if (request.getRecipientUserId() == null) {
+            throw new IllegalArgumentException("Recipient user id is required");
+        }
+
+        User recipientUser = userRepository.findByIdWithRoles(request.getRecipientUserId())
+                .orElseThrow(() -> new UserNotFoundException(request.getRecipientUserId().toString()));
+
+        validateRecipientUser(recipientUser);
+        return List.of(recipientUser);
     }
 
     private void validateRecipientUser(User recipientUser) {

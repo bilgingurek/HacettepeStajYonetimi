@@ -23,6 +23,8 @@
   ,
   "sidebar": {
     "dashboard": "Panel",
+    "student-notifications": "Bildirimler",
+    "notifications": "Bildirim Oluştur",
     "applications": "Başvurular",
     "documents": "Belgeler",
     "history": "Geçmiş",

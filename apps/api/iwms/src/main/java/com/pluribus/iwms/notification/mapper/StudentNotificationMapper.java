@@ -14,10 +14,12 @@ public class StudentNotificationMapper {
     public StudentNotification toEntity(
             CreateStudentNotificationRequest request,
             User creator,
-            User recipientUser) {
+            User recipientUser,
+            String dispatchGroupId) {
         return StudentNotification.builder()
                 .createdBy(creator)
                 .recipientUser(recipientUser)
+                .dispatchGroupId(dispatchGroupId)
                 .title(request.getTitle().trim())
                 .message(request.getMessage().trim())
                 .build();
@@ -26,10 +28,13 @@ public class StudentNotificationMapper {
     public StudentNotificationResponse toResponse(StudentNotification notification) {
         return StudentNotificationResponse.builder()
                 .id(notification.getId())
+                .dispatchGroupId(notification.getDispatchGroupId())
                 .recipientUserId(notification.getRecipientUser().getId())
                 .recipientUserEmail(notification.getRecipientUser().getEmail())
+                .recipientUserDisplayName(buildDisplayName(notification.getRecipientUser()))
                 .creatorUserId(notification.getCreatedBy().getId())
                 .creatorUserEmail(notification.getCreatedBy().getEmail())
+                .creatorUserDisplayName(buildDisplayName(notification.getCreatedBy()))
                 .title(notification.getTitle())
                 .message(notification.getMessage())
                 .read(notification.isRead())
@@ -43,7 +48,11 @@ public class StudentNotificationMapper {
         return NotificationRecipientResponse.builder()
                 .userId(user.getId())
                 .email(user.getEmail())
-                .displayName(user.getFirstName() + " " + user.getLastName())
+                .displayName(buildDisplayName(user))
                 .build();
+    }
+
+    private String buildDisplayName(User user) {
+        return user.getFirstName() + " " + user.getLastName();
     }
 }

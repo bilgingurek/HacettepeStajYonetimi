@@ -3,6 +3,7 @@ import type {
   CreateStudentNotificationRequest,
   NotificationRecipient,
   StudentNotification,
+  UpdateStudentNotificationRequest,
 } from "../types/notification";
 
 export async function listMyNotifications(
@@ -36,7 +37,7 @@ export async function listStudentNotificationRecipients(
 export async function createStudentNotification(
   token: string,
   payload: CreateStudentNotificationRequest,
-): Promise<StudentNotification> {
+): Promise<StudentNotification[]> {
   const res = await fetch(`${API_BASE_URL}/api/notifications`, {
     method: "POST",
     headers: {
@@ -51,6 +52,61 @@ export async function createStudentNotification(
   }
 
   return res.json();
+}
+
+export async function listCreatedNotifications(
+  token: string,
+): Promise<StudentNotification[]> {
+  const res = await fetch(`${API_BASE_URL}/api/notifications/created`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    throw new Error("createdNotificationsFetchFailed");
+  }
+
+  return res.json();
+}
+
+export async function updateNotificationDispatch(
+  token: string,
+  dispatchGroupId: string,
+  payload: UpdateStudentNotificationRequest,
+): Promise<StudentNotification[]> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/notifications/dispatch/${dispatchGroupId}`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error("notificationUpdateFailed");
+  }
+
+  return res.json();
+}
+
+export async function deleteNotificationDispatch(
+  token: string,
+  dispatchGroupId: string,
+): Promise<void> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/notifications/dispatch/${dispatchGroupId}`,
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error("notificationDeleteFailed");
+  }
 }
 
 export async function markNotificationAsRead(
