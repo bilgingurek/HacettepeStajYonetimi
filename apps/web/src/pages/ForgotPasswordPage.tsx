@@ -31,12 +31,19 @@ export function ForgotPasswordPage(){
   async function onSubmit(data: FormData) {
     setServerError(null);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/auth/initiate`, {
+      const res = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: data.email }),
       });
-      if (!res.ok) throw new Error();
+      const body = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        console.log('Forgot-password failed:', res.status, body);
+        setServerError(body?.message || t('auth:serverError'));
+        return;
+      }
+
       setSent(true);
     } catch {
       setServerError(t('auth:serverError'));
@@ -67,7 +74,7 @@ export function ForgotPasswordPage(){
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-form-field-gap" noValidate>
             <InputField
-              label={t('auth:workEmail')}
+              label={t('auth:universityEmail')}
               type="email"
               placeholder="name@university.edu"
               error={errors.email?.message}

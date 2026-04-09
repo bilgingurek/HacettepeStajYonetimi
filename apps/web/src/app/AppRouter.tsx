@@ -10,8 +10,6 @@ import { TermsPage } from '../pages/TermsPage';
 import { PrivacyPage } from '../pages/PrivacyPage';
 import { ContactPage } from '../pages/ContactPage';
 import { HelpPage } from '../pages/HelpPage';
-import { AkademisyenLoginPage } from '../pages/AkademisyenLoginPage';
-import { TALoginPage } from '../pages/TALoginPage';
 
 import { StudentDashboardPage } from '../pages/dashboard/StudentDashboardPage';
 import { CoordinatorDashboardPage } from '../pages/dashboard/CoordinatorDashboardPage';
@@ -29,6 +27,7 @@ import { AdminFaqListPage } from '../pages/admin/AdminFaqListPage';
 import { AdminFaqNewPage } from '../pages/admin/AdminFaqNewPage';
 import { AdminFaqEditPage } from '../pages/admin/AdminFaqEditPage';
 import { StudentFaqPage } from '../pages/student/StudentFaqPage';
+import { RegisterPage } from '../pages/RegisterPage';
 
 export function AppRouter() {
     return (
@@ -36,8 +35,8 @@ export function AppRouter() {
             {/* Public / guest-only routes — authenticated users are redirected to their dashboard */}
             <Route element={<GuestRoute />}>
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/akademisyen-giris" element={<AkademisyenLoginPage />} />
-                <Route path="/ta-giris" element={<TALoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+
             </Route>
 
             {/* Truly public routes (accessible regardless of auth state) */}
