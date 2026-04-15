@@ -22,12 +22,20 @@ import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
 import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
+import com.pluribus.iwms.notification.exception.NotificationNotFoundException;
+
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(NotificationNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotificationNotFound(NotificationNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }

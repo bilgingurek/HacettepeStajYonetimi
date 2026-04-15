@@ -13,7 +13,7 @@ const roleLabelMap: Record<SidebarRole, string> = {
 };
 
 export function AppLayout() {
-    const { user, logout } = useAuth();
+    const { user, token, logout } = useAuth();
 
     const currentRole = (user?.roles?.[0] ?? 'STUDENT') as SidebarRole;
 
@@ -26,6 +26,8 @@ export function AppLayout() {
                     useMockUser={false}
                     showLogoInsteadOfSearch={true}
                     onLogout={logout}
+                    authToken={token}
+                    currentRole={currentRole}
                     user={
                         user
                             ? {

@@ -7,6 +7,7 @@ export type SidebarRole =
 
 export type SidebarIconKey =
     | 'dashboard'
+    | 'notifications'
     | 'applications'
     | 'documents'
     | 'history'
@@ -34,6 +35,25 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
       ADMIN: '/admin/dashboard',
       SUPERVISOR: '/supervisor/dashboard',
       TEACHING_ASSISTANT: '/ta/dashboard',
+    },
+  },
+  {
+    id: 'student-notifications',
+    label: 'Notifications',
+    icon: 'notifications',
+    allowedRoles: ['STUDENT'],
+    pathByRole: {
+      STUDENT: '/student/notifications',
+    },
+  },
+  {
+    id: 'notifications',
+    label: 'Create Notification',
+    icon: 'notifications',
+    allowedRoles: ['COORDINATOR', 'ADMIN'],
+    pathByRole: {
+      COORDINATOR: '/coordinator/notifications/create',
+      ADMIN: '/admin/notifications/create',
     },
   },
   {
