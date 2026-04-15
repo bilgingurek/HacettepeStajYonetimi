@@ -213,25 +213,31 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         log.info("Auth login attempt for email={}", request.getEmail());
+        System.out.println("Password hash in DB: " );
+
         User user = userRepository.findByEmailWithRoles(request.getEmail())
                 .orElseThrow(InvalidCredentialsException::new);
+        System.out.println("Password hash in DB: " + user.getPasswordHash());
 
         if (user.getAccountStatus() == AccountStatus.SUSPENDED) {
             throw new AccountSuspendedException();
         }
+        System.out.println("Password hash in DB: " + user.getPasswordHash());
 
         if (user.getAccountStatus() == AccountStatus.PENDING) {
             throw new AccountNotActiveException();
         }
+        System.out.println("Password hash in DB: " + user.getPasswordHash());
 
         if (!user.hasSetPassword()) {
             throw new PendingSetupException();
         }
+        System.out.println("Password hash in DB: " + user.getPasswordHash());
 
         if (!user.isActive()) {
             throw new AccountNotActiveException();
         }
-
+        System.out.println("Password hash in DB: " + user.getPasswordHash());
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             throw new InvalidCredentialsException();
         }
