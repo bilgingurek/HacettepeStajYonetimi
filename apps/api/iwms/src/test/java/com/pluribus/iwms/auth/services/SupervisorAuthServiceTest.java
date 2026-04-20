@@ -1,4 +1,4 @@
-package com.pluribus.iwms.auth.test_services;
+package com.pluribus.iwms.auth.services;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

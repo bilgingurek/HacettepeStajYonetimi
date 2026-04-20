@@ -1,4 +1,4 @@
-package com.pluribus.iwms.auth.test_services;
+package com.pluribus.iwms.auth.services;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
