@@ -79,7 +79,7 @@ export function SSOLoginPage()  {
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-form-field-gap" noValidate>
             <InputField
-              label={t('auth:workEmail')}
+              label={t('auth:universityEmail')}
               type="email"
               placeholder="name@hacettepe.edu.tr"
               error={errors.email?.message}

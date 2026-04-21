@@ -10,8 +10,6 @@ import { TermsPage } from '../pages/TermsPage';
 import { PrivacyPage } from '../pages/PrivacyPage';
 import { ContactPage } from '../pages/ContactPage';
 import { HelpPage } from '../pages/HelpPage';
-import { AkademisyenLoginPage } from '../pages/AkademisyenLoginPage';
-import { TALoginPage } from '../pages/TALoginPage';
 
 import { StudentDashboardPage } from '../pages/dashboard/StudentDashboardPage';
 import { AdvertisementsPage } from '../pages/student/AdvertisementsPage';
@@ -32,6 +30,9 @@ import { AdminFaqEditPage } from '../pages/admin/AdminFaqEditPage';
 import { AdminAnnouncementsPage } from '../pages/admin/AdminAnnouncementsPage';
 import { AdminAnnouncementNewPage } from '../pages/admin/AdminAnnouncementNewPage';
 import { StudentFaqPage } from '../pages/student/StudentFaqPage';
+import { RegisterPage } from '../pages/RegisterPage';
+import { CreateNotificationPage } from '../pages/notifications/CreateNotificationPage';
+import { StudentNotificationsPage } from '../pages/notifications/StudentNotificationsPage';
 
 export function AppRouter() {
     return (
@@ -39,8 +40,8 @@ export function AppRouter() {
             {/* Public / guest-only routes — authenticated users are redirected to their dashboard */}
             <Route element={<GuestRoute />}>
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/akademisyen-giris" element={<AkademisyenLoginPage />} />
-                <Route path="/ta-giris" element={<TALoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+
             </Route>
 
             {/* Truly public routes (accessible regardless of auth state) */}
@@ -58,6 +59,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['STUDENT']}>
                             <StudentDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/student/notifications"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <StudentNotificationsPage />
                         </RoleProtectedRoute>
                     }
                 />
@@ -90,6 +99,14 @@ export function AppRouter() {
                     }
                 />
                 <Route
+                    path="/coordinator/notifications/create"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <CreateNotificationPage role="COORDINATOR" />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
                     path="/supervisor/dashboard"
                     element={
                         <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
@@ -102,6 +119,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/notifications/create"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <CreateNotificationPage role="ADMIN" />
                         </RoleProtectedRoute>
                     }
                 />

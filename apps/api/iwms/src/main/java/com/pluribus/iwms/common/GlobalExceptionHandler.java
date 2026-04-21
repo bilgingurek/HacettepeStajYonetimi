@@ -1,13 +1,9 @@
 package com.pluribus.iwms.common;
 
-import com.pluribus.iwms.auth.exception.AccountNotActiveException;
-import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
-import com.pluribus.iwms.auth.exception.PendingSetupException;
-import com.pluribus.iwms.auth.exception.InvalidTokenException;
-import com.pluribus.iwms.auth.exception.UserNotFoundException;
-import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
-import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
-import com.pluribus.iwms.faq.exception.FaqNotFoundException;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -17,15 +13,29 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
+import com.pluribus.iwms.auth.exception.AccountNotActiveException;
+import com.pluribus.iwms.auth.exception.AccountSuspendedException;
+import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
+import com.pluribus.iwms.auth.exception.InvalidTokenException;
+import com.pluribus.iwms.auth.exception.PendingSetupException;
+import com.pluribus.iwms.auth.exception.UserNotFoundException;
+import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
+import com.pluribus.iwms.faq.exception.FaqNotFoundException;
+import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
+import com.pluribus.iwms.notification.exception.NotificationNotFoundException;
+
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(NotificationNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotificationNotFound(NotificationNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }
@@ -44,7 +54,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ErrorResponse> handleInvalidToken(InvalidTokenException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
@@ -60,6 +70,12 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
+    @ExceptionHandler(AccountSuspendedException.class)
+    public ResponseEntity<ErrorResponse> handleAccountSuspended(AccountSuspendedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(ex.getMessage()));
+
+    }
     @ExceptionHandler(AnnouncementNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleAnnouncementNotFound(AnnouncementNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)

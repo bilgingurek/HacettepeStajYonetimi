@@ -128,7 +128,7 @@ export function LoginForm() {
       noValidate
     >
       <InputField
-        label={t('auth:workEmail')}
+        label={t('auth:universityEmail')}
         type="email"
         placeholder="name@hacettepe.edu.tr"
         error={errors.email?.message}

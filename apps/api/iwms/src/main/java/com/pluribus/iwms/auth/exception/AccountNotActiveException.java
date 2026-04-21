@@ -3,6 +3,6 @@ package com.pluribus.iwms.auth.exception;
 public class AccountNotActiveException extends RuntimeException {
 
     public AccountNotActiveException() {
-        super("Account is not active. Please set your password first");
+        super("Your account is not activated yet. Please use the login page to request an activation link.");
     }
 }

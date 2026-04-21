@@ -1,7 +1,7 @@
 import { createContext, useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AuthUser, RoleName } from '../../types/auth';
-import { me } from '../../services/auth';
+import { me, logout as logoutApi } from '../../services/auth';
 
 const TOKEN_KEY = 'iwms_token';
 
@@ -45,6 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         localStorage.removeItem(TOKEN_KEY);
+        setToken(null);
+        setUser(null);
       })
       .finally(() => {
         setIsLoading(false);
@@ -57,11 +59,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(newUser);
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    if (token) {
+      try {
+        await logoutApi(token);
+      } catch (error) {
+        console.error('Error occurred while logging out:', error);
+      }
+    }
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
-  }, []);
+  }, [token]);
 
   return (
     <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>

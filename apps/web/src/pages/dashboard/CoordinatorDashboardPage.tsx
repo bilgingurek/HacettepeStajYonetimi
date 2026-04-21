@@ -1,35 +1,67 @@
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { Button } from "../../components/Button";
+
 export function CoordinatorDashboardPage() {
+    const { t } = useTranslation("dashboard");
+    const navigate = useNavigate();
+
     return (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-section-gap">
             <section>
-                <h1 className="text-h1 text-text-primary">Coordinator Dashboard</h1>
+                <h1 className="text-h1 text-text-primary">{t("coordinator.title")}</h1>
                 <p className="mt-1 text-body-sm text-text-secondary">
-                    Review internship workflows, deadlines, and compliance summaries.
+                    {t("coordinator.subtitle")}
                 </p>
             </section>
 
-            <div className="grid grid-cols-3 gap-6">
-                <div className="col-span-2 space-y-6">
+            <section className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <div className="flex flex-col gap-card-gap lg:flex-row lg:items-center lg:justify-between">
+                    <div className="max-w-[40rem]">
+                        <div className="inline-flex rounded-badge bg-primary-subtle px-control-padding-x py-control-padding-y text-micro text-primary">
+                            {t("notifications.roles.COORDINATOR")}
+                        </div>
+                        <h2 className="mt-3 text-h2 text-text-primary">
+                            {t("notifications.cta.title")}
+                        </h2>
+                        <p className="mt-2 text-body-sm text-text-secondary">
+                            {t("notifications.cta.description")}
+                        </p>
+                    </div>
+
+                    <div className="flex justify-start lg:justify-end">
+                        <Button
+                            type="button"
+                            onClick={() => navigate("/coordinator/notifications/create")}
+                        >
+                            {t("notifications.cta.button")}
+                        </Button>
+                    </div>
+                </div>
+            </section>
+
+            <div className="grid gap-content-gap lg:grid-cols-3">
+                <div className="flex flex-col gap-content-gap lg:col-span-2">
                     <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                        <h2 className="text-h3 text-text-primary">Pending Reviews</h2>
+                        <h2 className="text-h3 text-text-primary">{t("coordinator.pendingReviewsTitle")}</h2>
                         <p className="mt-2 text-body text-text-secondary">
-                            Internships awaiting coordinator review will appear here.
+                            {t("coordinator.pendingReviewsDesc")}
                         </p>
                     </div>
 
                     <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                        <h2 className="text-h3 text-text-primary">Rule Validation Summary</h2>
+                        <h2 className="text-h3 text-text-primary">{t("coordinator.ruleValidationTitle")}</h2>
                         <p className="mt-2 text-body text-text-secondary">
-                            Failed rules, warnings and approval blockers will be listed here.
+                            {t("coordinator.ruleValidationDesc")}
                         </p>
                     </div>
                 </div>
 
-                <div className="space-y-6">
+                <div className="flex flex-col gap-content-gap">
                     <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                        <h2 className="text-h3 text-text-primary">Submission Deadlines</h2>
+                        <h2 className="text-h3 text-text-primary">{t("coordinator.submissionDeadlinesTitle")}</h2>
                         <p className="mt-2 text-body-sm text-text-secondary">
-                            Manage active academic periods and important deadlines.
+                            {t("coordinator.submissionDeadlinesDesc")}
                         </p>
                     </div>
                 </div>

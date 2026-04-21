@@ -1,32 +1,64 @@
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { Button } from "../../components/Button";
+
 export function AdminDashboardPage() {
+    const { t } = useTranslation("dashboard");
+    const navigate = useNavigate();
+
     return (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-section-gap">
             <section>
-                <h1 className="text-h1 text-text-primary">Admin Dashboard</h1>
+                <h1 className="text-h1 text-text-primary">{t("admin.title")}</h1>
                 <p className="mt-1 text-body-sm text-text-secondary">
-                    Manage users, company approvals, rules and system-wide operations.
+                    {t("admin.subtitle")}
                 </p>
             </section>
 
-            <div className="grid grid-cols-3 gap-6">
+            <section className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <div className="flex flex-col gap-card-gap lg:flex-row lg:items-center lg:justify-between">
+                    <div className="max-w-[40rem]">
+                        <div className="inline-flex rounded-badge bg-primary-subtle px-control-padding-x py-control-padding-y text-micro text-primary">
+                            {t("notifications.roles.ADMIN")}
+                        </div>
+                        <h2 className="mt-3 text-h2 text-text-primary">
+                            {t("notifications.cta.title")}
+                        </h2>
+                        <p className="mt-2 text-body-sm text-text-secondary">
+                            {t("notifications.cta.description")}
+                        </p>
+                    </div>
+
+                    <div className="flex justify-start lg:justify-end">
+                        <Button
+                            type="button"
+                            onClick={() => navigate("/admin/notifications/create")}
+                        >
+                            {t("notifications.cta.button")}
+                        </Button>
+                    </div>
+                </div>
+            </section>
+
+            <div className="grid gap-content-gap lg:grid-cols-3">
                 <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                    <h2 className="text-h3 text-text-primary">User Management</h2>
+                    <h2 className="text-h3 text-text-primary">{t("admin.userManagementTitle")}</h2>
                     <p className="mt-2 text-body text-text-secondary">
-                        Create, edit, disable or inspect platform users.
+                        {t("admin.userManagementDesc")}
                     </p>
                 </div>
 
                 <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                    <h2 className="text-h3 text-text-primary">Company Approvals</h2>
+                    <h2 className="text-h3 text-text-primary">{t("admin.companyApprovalsTitle")}</h2>
                     <p className="mt-2 text-body text-text-secondary">
-                        Approve or reject company registrations here.
+                        {t("admin.companyApprovalsDesc")}
                     </p>
                 </div>
 
                 <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                    <h2 className="text-h3 text-text-primary">Audit Logs</h2>
+                    <h2 className="text-h3 text-text-primary">{t("admin.auditLogsTitle")}</h2>
                     <p className="mt-2 text-body text-text-secondary">
-                        Review important system actions and traceability logs.
+                        {t("admin.auditLogsDesc")}
                     </p>
                 </div>
             </div>
