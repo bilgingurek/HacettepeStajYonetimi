@@ -223,14 +223,27 @@ public class StudentImportService {
     }
 
     private void ensureStudentRole(User user, Role studentRole) {
-        boolean exists = userRoleRepository.existsByUserIdAndRoleId(user.getId(), studentRole.getId());
-        if (!exists) {
-            UserRole userRole = UserRole.builder()
-                    .user(user)
-                    .role(studentRole)
-                    .build();
-            userRoleRepository.save(userRole);
+        // Check the in-memory collection first (populated via EAGER fetch on update path).
+        // This avoids a redundant DB round-trip and prevents a duplicate-key violation at
+        // flush time when the role is already associated with the managed entity.
+        boolean alreadyInMemory = user.getUserRoles().stream()
+                .anyMatch(ur -> ur.getRole().getId().equals(studentRole.getId()));
+        if (alreadyInMemory) {
+            return;
         }
+
+        // Safety-net DB check for new users whose id was just assigned by userRepository.save().
+        boolean existsInDb = user.getId() != null
+                && userRoleRepository.existsByUserIdAndRoleId(user.getId(), studentRole.getId());
+        if (existsInDb) {
+            return;
+        }
+
+        UserRole userRole = UserRole.builder()
+                .user(user)
+                .role(studentRole)
+                .build();
+        userRoleRepository.save(userRole);
     }
 
     private MandatoryInternshipEligibilityStatus parseEligibilityStatus(String rawValue) {

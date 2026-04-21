@@ -8,10 +8,10 @@ import { singleUserSchema } from '../validation/studentImportSchemas';
 import type { SingleUserSchemaType } from '../validation/studentImportSchemas';
 import type { UserManagementRole } from '../types/studentImport';
 import { createUser } from '../services/studentImportApi';
-import { useAuth } from '../../../features/auth/useAuth';
-import { InputField } from '../../../components/InputField';
-import { SelectField } from '../../../components/SelectField';
-import { Button } from '../../../components/Button';
+import { useAuth } from '../../../../features/auth/useAuth';
+import { InputField } from '../../../../components/InputField';
+import { SelectField } from '../../../../components/SelectField';
+import { Button } from '../../../../components/Button';
 import { RoleSpecificFields } from './RoleSpecificFields';
 
 // ── Props ──────────────────────────────────────────────────────────────────────

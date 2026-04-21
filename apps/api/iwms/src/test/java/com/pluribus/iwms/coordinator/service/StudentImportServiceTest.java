@@ -82,6 +82,7 @@ class StudentImportServiceTest {
 
     private User userWithId(Long id, String email) {
         return User.builder()
+                .id(id)
                 .email(email)
                 .firstName("Ali")
                 .lastName("Demir")
@@ -223,6 +224,137 @@ class StudentImportServiceTest {
                 e.getField().equals("email") && e.getMessage().contains("STU999"));
 
         verify(userRepository, never()).save(any());
+    }
+
+    // -----------------------------------------------------------------------
+    // Regression: repeated import is idempotent for role assignment
+    // -----------------------------------------------------------------------
+
+    @Test
+    void repeated_import_of_same_student_does_not_create_duplicate_role() {
+        // Arrange: existing student whose userRoles set already contains the STUDENT role
+        var row = validRow(2, "STU001", "ali@cs.edu");
+        User existingUser = userWithId(10L, "ali@cs.edu");
+        existingUser.getUserRoles().add(UserRole.builder().user(existingUser).role(studentRole).build());
+
+        StudentProfile existingProfile = StudentProfile.builder()
+                .id(5L)
+                .user(existingUser)
+                .studentNumber("STU001")
+                .department("CS")
+                .classYear(3)
+                .mandatoryInternshipEligibilityStatus(MandatoryInternshipEligibilityStatus.ELIGIBLE)
+                .build();
+
+        when(parser.parse(dummyFile)).thenReturn(java.util.List.of(row));
+        when(validationService.validate(any())).thenReturn(java.util.List.of());
+        when(roleRepository.findByName(RoleName.STUDENT)).thenReturn(Optional.of(studentRole));
+        when(userRepository.findByEmail("ali@cs.edu")).thenReturn(Optional.of(existingUser));
+        when(studentProfileRepository.findByUser(existingUser)).thenReturn(Optional.of(existingProfile));
+        when(studentProfileRepository.findByStudentNumber("STU001")).thenReturn(Optional.of(existingProfile));
+        when(userRepository.save(any(User.class))).thenReturn(existingUser);
+        when(studentProfileRepository.save(any(StudentProfile.class))).thenReturn(existingProfile);
+
+        // Act: import the same student a second time
+        StudentImportResultResponse result = service.importStudents(dummyFile);
+
+        // Assert: update counted, role NOT re-inserted
+        assertThat(result.getUpdatedCount()).isEqualTo(1);
+        assertThat(result.getInsertedCount()).isEqualTo(0);
+        verify(userRoleRepository, never()).save(any());
+    }
+
+    // -----------------------------------------------------------------------
+    // Regression: changed fields are propagated on update
+    // -----------------------------------------------------------------------
+
+    @Test
+    void changed_fields_are_updated_correctly() {
+        // Arrange: existing profile with old data
+        var row = validRow(2, "STU001", "ali@cs.edu");
+        // row has department="CS", classYear="3", eligibility="ELIGIBLE"
+
+        User existingUser = userWithId(10L, "ali@cs.edu");
+        existingUser.getUserRoles().add(UserRole.builder().user(existingUser).role(studentRole).build());
+
+        StudentProfile existingProfile = StudentProfile.builder()
+                .id(5L)
+                .user(existingUser)
+                .studentNumber("STU001")
+                .department("OldDept")
+                .classYear(1)
+                .mandatoryInternshipEligibilityStatus(MandatoryInternshipEligibilityStatus.NOT_ELIGIBLE)
+                .build();
+
+        when(parser.parse(dummyFile)).thenReturn(java.util.List.of(row));
+        when(validationService.validate(any())).thenReturn(java.util.List.of());
+        when(roleRepository.findByName(RoleName.STUDENT)).thenReturn(Optional.of(studentRole));
+        when(userRepository.findByEmail("ali@cs.edu")).thenReturn(Optional.of(existingUser));
+        when(studentProfileRepository.findByUser(existingUser)).thenReturn(Optional.of(existingProfile));
+        when(studentProfileRepository.findByStudentNumber("STU001")).thenReturn(Optional.of(existingProfile));
+        when(userRepository.save(any(User.class))).thenReturn(existingUser);
+        when(studentProfileRepository.save(any(StudentProfile.class))).thenReturn(existingProfile);
+
+        // Act
+        service.importStudents(dummyFile);
+
+        // Assert: profile mutated in place with new values
+        assertThat(existingProfile.getDepartment()).isEqualTo("CS");
+        assertThat(existingProfile.getClassYear()).isEqualTo(3);
+        assertThat(existingProfile.getMandatoryInternshipEligibilityStatus())
+                .isEqualTo(MandatoryInternshipEligibilityStatus.ELIGIBLE);
+        // User name fields updated too
+        assertThat(existingUser.getFirstName()).isEqualTo("Ali");
+        // Profile save must have been called
+        verify(studentProfileRepository).save(existingProfile);
+    }
+
+    // -----------------------------------------------------------------------
+    // Regression: mixed batch inserts new + updates existing
+    // -----------------------------------------------------------------------
+
+    @Test
+    void batch_with_existing_and_new_students_counts_correctly() {
+        var newRow = validRow(2, "STU_NEW", "new@cs.edu");
+        var existingRow = validRow(3, "STU001", "ali@cs.edu");
+
+        User existingUser = userWithId(10L, "ali@cs.edu");
+        existingUser.getUserRoles().add(UserRole.builder().user(existingUser).role(studentRole).build());
+        StudentProfile existingProfile = StudentProfile.builder()
+                .id(5L)
+                .user(existingUser)
+                .studentNumber("STU001")
+                .department("CS")
+                .classYear(3)
+                .mandatoryInternshipEligibilityStatus(MandatoryInternshipEligibilityStatus.ELIGIBLE)
+                .build();
+
+        User savedNewUser = userWithId(99L, "new@cs.edu");
+
+        when(parser.parse(dummyFile)).thenReturn(java.util.List.of(newRow, existingRow));
+        when(validationService.validate(any())).thenReturn(java.util.List.of());
+        when(roleRepository.findByName(RoleName.STUDENT)).thenReturn(Optional.of(studentRole));
+
+        // Email checks (conflict detection)
+        when(userRepository.findByEmail("new@cs.edu")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("ali@cs.edu")).thenReturn(Optional.of(existingUser));
+        when(studentProfileRepository.findByUser(existingUser)).thenReturn(Optional.of(existingProfile));
+
+        // Student-number lookups (routing new vs update)
+        when(studentProfileRepository.findByStudentNumber("STU_NEW")).thenReturn(Optional.empty());
+        when(studentProfileRepository.findByStudentNumber("STU001")).thenReturn(Optional.of(existingProfile));
+
+        when(userRepository.save(any(User.class))).thenReturn(savedNewUser);
+        when(studentProfileRepository.save(any(StudentProfile.class))).thenReturn(null);
+        when(userRoleRepository.save(any(UserRole.class))).thenReturn(null);
+
+        StudentImportResultResponse result = service.importStudents(dummyFile);
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.getInsertedCount()).isEqualTo(1);
+        assertThat(result.getUpdatedCount()).isEqualTo(1);
+        // New student gets a role; existing student must NOT trigger another save
+        verify(userRoleRepository).save(any(UserRole.class));
     }
 
     // -----------------------------------------------------------------------

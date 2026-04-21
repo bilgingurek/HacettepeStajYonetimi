@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { UserManagementRole } from '../types/studentImport';
-import { InputField } from '../../../components/InputField';
-import { SelectField } from '../../../components/SelectField';
+import { InputField } from '../../../../components/InputField';
+import { SelectField } from '../../../../components/SelectField';
 import { AlertCircle } from 'lucide-react';
 
 interface RoleSpecificFieldsProps {
