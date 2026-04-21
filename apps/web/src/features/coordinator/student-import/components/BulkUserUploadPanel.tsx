@@ -11,8 +11,8 @@ import {
 
 import { importStudentsByExcel } from '../services/studentImportApi';
 import type { BulkUploadError } from '../types/studentImport';
-import { useAuth } from '../../../features/auth/useAuth';
-import { Button } from '../../../components/Button';
+import { useAuth } from '../../../../features/auth/useAuth';
+import { Button } from '../../../../components/Button';
 
 type UploadStatus = 'idle' | 'selected' | 'loading' | 'success' | 'error';
 
