@@ -81,4 +81,8 @@ public class JwtTokenProvider {
                 .parseSignedClaims(token)
                 .getPayload();
     }
+
+    public Date extractExpiration(String token) {
+    return parseClaims(token).getExpiration();
+    }
 }

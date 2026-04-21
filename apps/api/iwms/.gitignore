@@ -35,3 +35,5 @@ build/
 
 .env
 .idea
+
+run-local.ps1

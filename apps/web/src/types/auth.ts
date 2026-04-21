@@ -24,3 +24,21 @@ export interface AuthUser {
   displayName: string;
   roles: RoleName[];
 }
+
+export interface SetPasswordRequest {
+  token: string;
+  password: string;
+}
+
+export interface InitiateLoginRequest {
+  email: string;
+}
+
+export interface SupervisorOTPRequest {
+  email: string;
+}
+
+export interface SupervisorLoginRequest {
+  email: string;
+  verificationCode: string;
+}

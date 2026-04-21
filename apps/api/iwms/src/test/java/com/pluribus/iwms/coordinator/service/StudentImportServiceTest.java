@@ -1,5 +1,24 @@
 package com.pluribus.iwms.coordinator.service;
 
+import java.util.HashSet;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.quality.Strictness;
+import org.springframework.mock.web.MockMultipartFile;
+
 import com.pluribus.iwms.auth.domain.AccountStatus;
 import com.pluribus.iwms.auth.domain.Role;
 import com.pluribus.iwms.auth.domain.RoleName;
@@ -8,30 +27,11 @@ import com.pluribus.iwms.auth.domain.UserRole;
 import com.pluribus.iwms.auth.repository.RoleRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.auth.repository.UserRoleRepository;
-import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
-import org.mockito.quality.Strictness;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportRow;
+import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
 import com.pluribus.iwms.student.domain.StudentProfile;
 import com.pluribus.iwms.student.repository.StudentProfileRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mock.web.MockMultipartFile;
-
-import java.util.HashSet;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for StudentImportService.
