@@ -2,6 +2,7 @@ package com.pluribus.iwms.internship.dto;
 
 import com.pluribus.iwms.internship.domain.enums.CourseCode;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
+import com.pluribus.iwms.rules.dto.RuleEvaluationSummaryDTO;
 import lombok.Builder;
 
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ public record InternshipDetailsResponse(
         String reportFileName,
         boolean resultUploaded,
         String resultFileName,
-        boolean deadlinePassed
+        boolean deadlinePassed,
+        RuleEvaluationSummaryDTO ruleEvaluationSummary
 ) {}
 

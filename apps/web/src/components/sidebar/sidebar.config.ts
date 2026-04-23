@@ -13,7 +13,8 @@ export type SidebarIconKey =
     | 'history'
     | 'faq'
     | 'users'
-    | 'advertisements';
+    | 'advertisements'
+    | 'management';
 
 export interface SidebarItemConfig {
   id: string;
@@ -54,6 +55,16 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     pathByRole: {
       COORDINATOR: '/coordinator/notifications/create',
       ADMIN: '/admin/notifications/create',
+    },
+  },
+  {
+    id: 'management',
+    label: 'Management',
+    icon: 'management',
+    allowedRoles: ['ADMIN', 'COORDINATOR'],
+    pathByRole: {
+      ADMIN: '/admin/manage',
+      COORDINATOR: '/coordinator/manage',
     },
   },
   {

@@ -12,5 +12,7 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
     Optional<Internship> findFirstByStudentIdAndCourseCodeOrderByUpdatedAtDesc(Long studentId, CourseCode courseCode);
 
     List<Internship> findByStudentIdAndCurrentStatus(Long studentId, InternshipStatus currentStatus);
+
+    List<Internship> findByStudentId(Long studentId);
 }
 
