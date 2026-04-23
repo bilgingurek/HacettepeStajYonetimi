@@ -34,6 +34,19 @@ export interface InternshipDetailsResponse {
   resultUploaded: boolean;
   resultFileName: string | null;
   deadlinePassed: boolean;
+  ruleEvaluationSummary?: {
+    phase: string;
+    results: Array<{
+      ruleCode: string;
+      ruleName: string;
+      phase: string;
+      status: 'PASSED' | 'FAILED' | 'SKIPPED' | 'ERROR';
+      severity: 'BLOCKING' | 'WARNING' | 'INFO';
+      message: string;
+    }>;
+    hasBlockingFailure: boolean;
+    hasWarnings: boolean;
+  } | null;
 }
 
 export async function getInternshipOverview(): Promise<InternshipOverviewResponse> {

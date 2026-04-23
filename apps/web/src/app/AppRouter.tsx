@@ -19,6 +19,8 @@ import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
 import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
 import { AdminStudentImportPage } from '../pages/dashboard/AdminStudentImportPage';
 import { CoordinatorStudentImportPage } from '../pages/dashboard/CoordinatorStudentImportPage';
+import { AdminManagementPage } from '../pages/dashboard/AdminManagementPage';
+import { CoordinatorManagementPage } from '../pages/dashboard/CoordinatorManagementPage';
 
 import { StudentApplicationsLayout } from '../pages/applications/student/StudentApplicationsLayout';
 import { StudentInternshipCourseSelectionPage } from '../pages/applications/student/StudentInternshipCourseSelectionPage';
@@ -33,6 +35,7 @@ import { StudentFaqPage } from '../pages/student/StudentFaqPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { CreateNotificationPage } from '../pages/notifications/CreateNotificationPage';
 import { StudentNotificationsPage } from '../pages/notifications/StudentNotificationsPage';
+import { RuleEnginePage } from '../features/rules/pages/RuleEnginePage';
 
 export function AppRouter() {
     return (
@@ -199,6 +202,30 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
                             <CoordinatorStudentImportPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/rules"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <RuleEnginePage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/manage"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AdminManagementPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/manage"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <CoordinatorManagementPage />
                         </RoleProtectedRoute>
                     }
                 />

@@ -5,7 +5,7 @@
   "steps": {
     "selection": "Seçim",
     "documents": "Belgeler",
-    "review": "İnceleme"
+    "review": "Son İnceleme"
   },
   "courseSelection": {
     "pageTitle": "Ders Seçimi",
@@ -73,9 +73,40 @@
       "passedText": "Son tarih geçtiği için belge yükleme devre dışı."
     }
   },
+  "review": {
+    "pageTitle": "Son İnceleme",
+    "subtitle": "Son gönderimden önce staj bilgilerinizi ve belgelerinizi kontrol edin.",
+    "loading": "İnceleme verileri yükleniyor…",
+    "noData": "Staj verisi bulunamadı.",
+    "backToDocuments": "← Belgelere Dön",
+    "submitButton": "Başvuruyu Gönder",
+    "submitting": "Gönderiliyor…",
+    "successTitle": "Başvuru başarıyla gönderildi",
+    "successDesc": "Başvurunuz şu anda incelemede.",
+    "readinessTitle": "Gönderim Hazırlığı",
+    "readinessItems": {
+      "infoFilled": "Staj bilgileri dolduruldu",
+      "reportUploaded": "Rapor yüklendi",
+      "resultUploaded": "Sonuç belgesi yüklendi",
+      "deadlineOk": "Son tarih geçmedi",
+      "disclaimerAccepted": "Beyan kabul edildi",
+      "rulesPassed": "Kural kontrolleri geçildi"
+    },
+    "disclaimer": "Tüm bilgilerin doğru ve belgelerin gerçek olduğunu onaylıyorum. Sahte kayıt göndermenin disiplin işlemine yol açabileceğini anlıyorum."
+  },
+  "ruleViolations": {
+    "blockedTitle": "Gönderim Engellendi",
+    "blockedDesc": "Başvurunuzu göndermeden önce aşağıdaki sorunların çözülmesi gerekmektedir.",
+    "warningDesc": "Göndermeden önce lütfen aşağıdaki uyarıları inceleyin.",
+    "severity": {
+      "BLOCKING": "Engelleyici",
+      "WARNING": "Uyarı",
+      "INFO": "Bilgi"
+    }
+  },
   "supportCard": {
     "title": "Yardıma mı ihtiyacınız var?",
-    "description": "Ders uygunluğu ile ilgili sorularınız varsa Academic Curator 1’e 1 görüşme için yanınızda.",
+    "description": "Ders uygunluğu ile ilgili sorularınız varsa Academic Curator 1'e 1 görüşme için yanınızda.",
     "cta": "Görüşme Planla"
   },
   "placeholders": {
@@ -86,10 +117,9 @@
     "selectCourse": "Devam etmek için lütfen bir ders seçin.",
     "notEligibleTitle": "Staj için uygun değilsiniz",
     "notEligibleText": "Akademik durumunuz staj uygunluk koşullarını karşılamıyor. Detaylar için lütfen koordinatörünüzle iletişime geçin.",
-    "internshipNotFound": "Aktif staj taslağı bulunamadı. Lütfen önce ders seçimi yapın."
-    ,"workingDaysMin20": "Çalışma günü en az 20 olmalıdır.",
+    "internshipNotFound": "Aktif staj taslağı bulunamadı. Lütfen önce ders seçimi yapın.",
+    "workingDaysMin20": "Çalışma günü en az 20 olmalıdır.",
     "invalidDateRange": "Başlangıç tarihi bitiş tarihinden sonra olamaz.",
     "internshipDetailsIncomplete": "Göndermeden önce tüm staj bilgilerini doldurun."
   }
 }
-

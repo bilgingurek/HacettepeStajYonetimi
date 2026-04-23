@@ -6,6 +6,16 @@ import com.pluribus.iwms.internship.domain.enums.*;
 import com.pluribus.iwms.internship.dto.*;
 import com.pluribus.iwms.internship.repository.InternshipDocumentRepository;
 import com.pluribus.iwms.internship.repository.InternshipRepository;
+import com.pluribus.iwms.rules.domain.RuleViolation;
+import com.pluribus.iwms.rules.dto.RuleEvaluationSummaryDTO;
+import com.pluribus.iwms.rules.engine.RuleContext;
+import com.pluribus.iwms.rules.engine.RuleContextFactory;
+import com.pluribus.iwms.rules.engine.RuleEvaluationSummary;
+import com.pluribus.iwms.rules.engine.RuleEngineService;
+import com.pluribus.iwms.rules.engine.RulePhase;
+import com.pluribus.iwms.rules.engine.RuleResultStatus;
+import com.pluribus.iwms.rules.repository.RuleViolationRepository;
+import com.pluribus.iwms.rules.service.RuleConfigService;
 import com.pluribus.iwms.student.domain.StudentProfile;
 import com.pluribus.iwms.student.repository.StudentProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +35,9 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -38,6 +50,9 @@ public class StudentInternshipApplicationService {
     private final StudentProfileRepository studentProfileRepository;
     private final InternshipRepository internshipRepository;
     private final InternshipDocumentRepository internshipDocumentRepository;
+    private final RuleEngineService ruleEngineService;
+    private final RuleContextFactory ruleContextFactory;
+    private final RuleViolationRepository ruleViolationRepository;
     private final Clock clock = Clock.systemUTC();
 
     @Value("${app.upload-dir:./uploads}")
@@ -121,6 +136,7 @@ public class StudentInternshipApplicationService {
                 .resultUploaded(resultUploaded)
                 .resultFileName(resultDoc.map(InternshipDocument::getOriginalFilename).orElse(null))
                 .deadlinePassed(isDeadlinePassed(internship))
+                .ruleEvaluationSummary(null)
                 .build();
     }
 
@@ -247,30 +263,81 @@ public class StudentInternshipApplicationService {
         StudentProfile profile = requireStudentProfile(email);
         Internship internship = requireOwnedInternship(profile.getId(), internshipId);
 
-        if (isDeadlinePassed(internship)) {
-            throw new IllegalStateException("deadlinePassed");
-        }
-
-        boolean reportUploaded = internshipDocumentRepository.findByInternshipIdAndDocumentType(internshipId, InternshipDocumentType.REPORT).isPresent();
-        boolean resultUploaded = internshipDocumentRepository.findByInternshipIdAndDocumentType(internshipId, InternshipDocumentType.RESULT).isPresent();
-
-        if (!reportUploaded || !resultUploaded) {
-            throw new IllegalStateException("missingRequiredDocuments");
-        }
         if (internship.getTitle() == null || internship.getTitle().isBlank()
                 || internship.getStartDate() == null
                 || internship.getEndDate() == null
                 || internship.getWorkingDays() == null) {
             throw new IllegalStateException("internshipDetailsIncomplete");
         }
-        if (internship.getWorkingDays() < 20) {
-            throw new IllegalStateException("workingDaysMin20");
+
+        // Build context and run APPLICATION phase rules
+        RuleContext context = ruleContextFactory.buildForSubmission(internship);
+        RuleEvaluationSummary summary = ruleEngineService.evaluate(context, RulePhase.APPLICATION);
+
+        // Persist results (clear old ones first for idempotence)
+        ruleViolationRepository.deleteByInternshipIdAndPhase(internshipId, RulePhase.APPLICATION.name());
+        List<RuleViolation> violations = summary.results().stream()
+                .filter(r -> r.status() == RuleResultStatus.FAILED || r.status() == RuleResultStatus.ERROR)
+                .map(r -> RuleViolation.builder()
+                        .internshipId(internshipId)
+                        .ruleCode(r.ruleCode())
+                        .ruleName(r.ruleName())
+                        .phase(r.phase().name())
+                        .status(r.status().name())
+                        .severity(r.severity().name())
+                        .message(r.message())
+                        .detectedAt(Instant.now())
+                        .build())
+                .toList();
+        ruleViolationRepository.saveAll(violations);
+
+        RuleEvaluationSummaryDTO summaryDTO = RuleConfigService.toSummaryDTO(summary);
+
+        if (summary.hasBlockingFailure()) {
+            internship.setCurrentStatus(InternshipStatus.RULE_CHECK_FAILED);
+            internshipRepository.save(internship);
+
+            // Return structured error with summary — frontend shows per-rule messages
+            var doc_report = internshipDocumentRepository.findByInternshipIdAndDocumentType(internshipId, InternshipDocumentType.REPORT);
+            var doc_result = internshipDocumentRepository.findByInternshipIdAndDocumentType(internshipId, InternshipDocumentType.RESULT);
+            return InternshipDetailsResponse.builder()
+                    .internshipId(internship.getId())
+                    .courseCode(internship.getCourseCode())
+                    .status(internship.getCurrentStatus())
+                    .title(internship.getTitle())
+                    .startDate(internship.getStartDate())
+                    .endDate(internship.getEndDate())
+                    .workingDays(internship.getWorkingDays())
+                    .reportUploaded(doc_report.isPresent())
+                    .reportFileName(doc_report.map(InternshipDocument::getOriginalFilename).orElse(null))
+                    .resultUploaded(doc_result.isPresent())
+                    .resultFileName(doc_result.map(InternshipDocument::getOriginalFilename).orElse(null))
+                    .deadlinePassed(isDeadlinePassed(internship))
+                    .ruleEvaluationSummary(summaryDTO)
+                    .build();
         }
 
+        // All rules passed (or warnings only) — advance to UNDER_REVIEW
         internship.setCurrentStatus(InternshipStatus.UNDER_REVIEW);
         internshipRepository.save(internship);
 
-        return details(email, internshipId);
+        var baseResponse = details(email, internshipId);
+        // Return with summary attached
+        return InternshipDetailsResponse.builder()
+                .internshipId(baseResponse.internshipId())
+                .courseCode(baseResponse.courseCode())
+                .status(baseResponse.status())
+                .title(baseResponse.title())
+                .startDate(baseResponse.startDate())
+                .endDate(baseResponse.endDate())
+                .workingDays(baseResponse.workingDays())
+                .reportUploaded(baseResponse.reportUploaded())
+                .reportFileName(baseResponse.reportFileName())
+                .resultUploaded(baseResponse.resultUploaded())
+                .resultFileName(baseResponse.resultFileName())
+                .deadlinePassed(baseResponse.deadlinePassed())
+                .ruleEvaluationSummary(summaryDTO)
+                .build();
     }
 
     private boolean isDeadlinePassed(Internship internship) {

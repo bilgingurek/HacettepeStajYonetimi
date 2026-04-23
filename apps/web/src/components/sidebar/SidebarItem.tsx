@@ -10,6 +10,7 @@ import {
   HelpCircle,
   Megaphone,
   Users,
+  ShieldCheck,
 } from 'lucide-react';
 import type { SidebarIconKey } from './sidebar.config';
 
@@ -28,6 +29,7 @@ const iconMap = {
   faq: HelpCircle,
   advertisements: Megaphone,
   users: Users,
+  management: ShieldCheck,
 };
 
 export const SidebarItem = ({ label, path, icon }: SidebarItemProps) => {
