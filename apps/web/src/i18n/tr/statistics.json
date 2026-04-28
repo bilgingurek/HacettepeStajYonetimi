@@ -1,0 +1,37 @@
+{
+  "pageTitle": "İstatistikler ve Raporlar",
+  "pageSubtitle": "Staj başvurularına ait performans metrikleri.",
+  "exportCsv": "CSV İndir",
+  "exportPdf": "PDF Dışa Aktar",
+  "applyFilters": "Filtrele",
+  "resetFilters": "Sıfırla",
+  "filter": {
+    "semester": "Dönem (Period ID)",
+    "semesterPlaceholder": "örn. 1",
+    "startDate": "Başlangıç Tarihi",
+    "endDate": "Bitiş Tarihi"
+  },
+  "card": {
+    "total": "Toplam Staj",
+    "approved": "Onaylanan",
+    "approvalRate": "Onay Oranı",
+    "complianceScore": "Uyumluluk Skoru",
+    "violations": "Kural İhlali",
+    "withViolations": "İhlalli Başvuru",
+    "completed": "Tamamlanan",
+    "rejected": "Reddedilen",
+    "underReview": "İncelemede",
+    "draft": "Taslak"
+  },
+  "section": {
+    "courseBreakdown": "Derse Göre Dağılım",
+    "courseBreakdownSub": "Her ders kodu için staj sayısı",
+    "statusBreakdown": "Durum Dağılımı",
+    "statusBreakdownSub": "Tüm iş akışı durumlarındaki dağılım",
+    "compliance": "Uyumluluk İstatistikleri",
+    "complianceSub": "Kural motoru değerlendirme sonuçları"
+  },
+  "empty": "Seçilen filtreler için staj verisi bulunamadı.",
+  "loading": "İstatistikler yükleniyor...",
+  "error": "İstatistikler yüklenemedi. Lütfen tekrar deneyin."
+}

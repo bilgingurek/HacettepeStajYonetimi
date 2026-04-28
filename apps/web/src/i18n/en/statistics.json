@@ -1,0 +1,37 @@
+{
+  "pageTitle": "Statistics & Reports",
+  "pageSubtitle": "Performance metrics for internship applications.",
+  "exportCsv": "Download CSV",
+  "exportPdf": "Export PDF",
+  "applyFilters": "Apply Filters",
+  "resetFilters": "Reset",
+  "filter": {
+    "semester": "Semester (Period ID)",
+    "semesterPlaceholder": "e.g. 1",
+    "startDate": "Start Date",
+    "endDate": "End Date"
+  },
+  "card": {
+    "total": "Total Internships",
+    "approved": "Approved",
+    "approvalRate": "Approval Rate",
+    "complianceScore": "Compliance Score",
+    "violations": "Rule Violations",
+    "withViolations": "Apps with Violations",
+    "completed": "Completed",
+    "rejected": "Rejected",
+    "underReview": "Under Review",
+    "draft": "Drafts"
+  },
+  "section": {
+    "courseBreakdown": "Distribution by Course",
+    "courseBreakdownSub": "Number of internships per course code",
+    "statusBreakdown": "Status Breakdown",
+    "statusBreakdownSub": "Distribution across all workflow states",
+    "compliance": "Compliance Statistics",
+    "complianceSub": "Rule engine evaluation results"
+  },
+  "empty": "No internship data found for the selected filters.",
+  "loading": "Loading statistics...",
+  "error": "Statistics could not be loaded. Please try again."
+}

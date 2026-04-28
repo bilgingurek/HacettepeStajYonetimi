@@ -11,6 +11,7 @@ import {
   Megaphone,
   Users,
   ShieldCheck,
+  BarChart2,
 } from 'lucide-react';
 import type { SidebarIconKey } from './sidebar.config';
 
@@ -30,6 +31,7 @@ const iconMap = {
   advertisements: Megaphone,
   users: Users,
   management: ShieldCheck,
+  statistics: BarChart2,
 };
 
 export const SidebarItem = ({ label, path, icon }: SidebarItemProps) => {

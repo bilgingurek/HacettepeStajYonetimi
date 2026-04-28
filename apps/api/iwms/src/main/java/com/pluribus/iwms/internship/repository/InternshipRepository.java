@@ -4,7 +4,10 @@ import com.pluribus.iwms.internship.domain.enums.CourseCode;
 import com.pluribus.iwms.internship.domain.Internship;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,5 +17,27 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
     List<Internship> findByStudentIdAndCurrentStatus(Long studentId, InternshipStatus currentStatus);
 
     List<Internship> findByStudentId(Long studentId);
+
+    // --- Statistics queries (no date filter) ---
+
+    @Query("SELECT i.currentStatus, COUNT(i) FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) GROUP BY i.currentStatus")
+    List<Object[]> countByStatus(@Param("periodId") Long periodId);
+
+    @Query("SELECT i.courseCode, COUNT(i) FROM Internship i WHERE i.courseCode IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) GROUP BY i.courseCode")
+    List<Object[]> countByCourseCode(@Param("periodId") Long periodId);
+
+    @Query("SELECT i.id FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId)")
+    List<Long> findIds(@Param("periodId") Long periodId);
+
+    // --- Statistics queries (with date filter) ---
+
+    @Query("SELECT i.currentStatus, COUNT(i) FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.currentStatus")
+    List<Object[]> countByStatusWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
+
+    @Query("SELECT i.courseCode, COUNT(i) FROM Internship i WHERE i.courseCode IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.courseCode")
+    List<Object[]> countByCourseCodeWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
+
+    @Query("SELECT i.id FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end")
+    List<Long> findIdsWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 }
 
