@@ -76,4 +76,3 @@ public class Internship {
         this.updatedAt = Instant.now();
     }
 }
-
