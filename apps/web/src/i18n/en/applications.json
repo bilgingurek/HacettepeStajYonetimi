@@ -5,7 +5,7 @@
   "steps": {
     "selection": "Selection",
     "documents": "Documents",
-    "review": "Review"
+    "review": "Final Review"
   },
   "courseSelection": {
     "pageTitle": "Course Selection",
@@ -71,6 +71,37 @@
     "deadline": {
       "passedTitle": "Upload deadline has passed",
       "passedText": "Document upload is disabled because the deadline has passed."
+    }
+  },
+  "review": {
+    "pageTitle": "Final Review",
+    "subtitle": "Review your internship details and documents before final submission.",
+    "loading": "Loading review data…",
+    "noData": "No internship data available.",
+    "backToDocuments": "← Back to Documents",
+    "submitButton": "Submit Application",
+    "submitting": "Submitting…",
+    "successTitle": "Application submitted successfully",
+    "successDesc": "Your application is now under review.",
+    "readinessTitle": "Submission Readiness",
+    "readinessItems": {
+      "infoFilled": "Internship info filled",
+      "reportUploaded": "Report uploaded",
+      "resultUploaded": "Result document uploaded",
+      "deadlineOk": "Deadline not passed",
+      "disclaimerAccepted": "Declaration accepted",
+      "rulesPassed": "Rule checks passed"
+    },
+    "disclaimer": "I confirm all information is accurate and the documents are authentic. I understand that submitting fraudulent records may result in disciplinary action."
+  },
+  "ruleViolations": {
+    "blockedTitle": "Submission Blocked",
+    "blockedDesc": "The following issues must be resolved before you can submit your application.",
+    "warningDesc": "Please review the following warnings before submitting.",
+    "severity": {
+      "BLOCKING": "Blocking",
+      "WARNING": "Warning",
+      "INFO": "Info"
     }
   },
   "supportCard": {

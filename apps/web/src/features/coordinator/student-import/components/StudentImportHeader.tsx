@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
-import { Button } from '../../../components/Button';
+import { Button } from '../../../../components/Button';
+
 import type { UserManagementRole } from '../types/studentImport';
 
 // ── Props ──────────────────────────────────────────────────────────────────────
