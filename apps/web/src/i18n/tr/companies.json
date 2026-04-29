@@ -1,0 +1,59 @@
+{
+  "pageTitle": "Şirketler ve Ortaklar",
+  "pageSubtitle": "Tüm onaylı ortak şirketler ve staj istatistikleri.",
+  "search": "Şirket adına göre ara...",
+  "table": {
+    "company": "ŞİRKET",
+    "sector": "Sektör",
+    "status": "Durum",
+    "activeInterns": "Stajyer",
+    "action": "İşlem"
+  },
+  "status": {
+    "APPROVED": "Onaylı",
+    "PENDING_APPROVAL": "Beklemede",
+    "DRAFT": "Taslak",
+    "REJECTED": "Reddedildi",
+    "SUSPENDED": "Askıya Alındı",
+    "ARCHIVED": "Arşivlendi"
+  },
+  "noInterns": "Aktif stajyer yok",
+  "empty": "Şirket bulunamadı.",
+  "loading": "Şirketler yükleniyor...",
+  "error": "Şirketler yüklenemedi. Lütfen tekrar deneyin.",
+  "detail": {
+    "back": "Şirketlere Dön",
+    "website": "Web Sitesi",
+    "address": "Adres",
+    "noDescription": "Açıklama bulunmuyor.",
+    "stats": {
+      "totalInterns": "Toplam Stajyer",
+      "approved": "Onaylanan",
+      "underReview": "İncelemede",
+      "completed": "Tamamlanan"
+    },
+    "internshipsTitle": "Stajlar",
+    "internshipsSub": "Bu şirkette kayıtlı tüm stajlar",
+    "internTable": {
+      "student": "Öğrenci",
+      "number": "Numara",
+      "course": "Ders",
+      "status": "Durum",
+      "dates": "Tarihler",
+      "days": "Gün"
+    },
+    "noDates": "—",
+    "emptyInternships": "Bu şirkette henüz staj kaydı bulunmuyor.",
+    "loadingInternships": "Stajlar yükleniyor..."
+  },
+  "sector": {
+    "TECHNOLOGY": "TEKNOLOJİ",
+    "AEROSPACE": "HAVACILIK",
+    "DEFENSE": "SAVUNMA",
+    "SOFTWARE": "YAZILIM",
+    "FINANCE": "FİNANS",
+    "HEALTHCARE": "SAĞLIK",
+    "ENERGY": "ENERJİ",
+    "MANUFACTURING": "ÜRETİM"
+  }
+}

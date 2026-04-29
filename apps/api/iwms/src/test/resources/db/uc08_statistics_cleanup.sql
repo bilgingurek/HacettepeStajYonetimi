@@ -1,0 +1,12 @@
+SET REFERENTIAL_INTEGRITY FALSE;
+
+DELETE FROM rule_violations;
+DELETE FROM internships;
+DELETE FROM student_profiles;
+DELETE FROM companies;
+DELETE FROM user_roles;
+DELETE FROM blacklisted_tokens;
+DELETE FROM users;
+DELETE FROM roles;
+
+SET REFERENTIAL_INTEGRITY TRUE;

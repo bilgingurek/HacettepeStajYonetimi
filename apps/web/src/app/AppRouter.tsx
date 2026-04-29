@@ -38,6 +38,9 @@ import { StudentNotificationsPage } from '../pages/notifications/StudentNotifica
 import { RuleEnginePage } from '../features/rules/pages/RuleEnginePage';
 import { ApplicationsListPage } from '../features/coordinator/review/pages/ApplicationsListPage';
 import { ApplicationDetailPage } from '../features/coordinator/review/pages/ApplicationDetailPage';
+import { CoordinatorStatisticsPage } from '../pages/dashboard/CoordinatorStatisticsPage';
+import { CoordinatorCompaniesPage } from '../pages/dashboard/CoordinatorCompaniesPage';
+import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorCompanyDetailPage';
 
 export function AppRouter() {
     return (
@@ -244,6 +247,30 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR', 'TEACHING_ASSISTANT']}>
                             <ApplicationDetailPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/statistics"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
+                            <CoordinatorStatisticsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/companies"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
+                            <CoordinatorCompaniesPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/companies/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
+                            <CoordinatorCompanyDetailPage />
                         </RoleProtectedRoute>
                     }
                 />
