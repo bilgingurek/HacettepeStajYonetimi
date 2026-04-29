@@ -18,6 +18,8 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
 
     List<Internship> findByStudentId(Long studentId);
 
+    List<Internship> findByCurrentStatusIn(List<InternshipStatus> statuses);
+
     // --- Statistics queries (no date filter) ---
 
     @Query("SELECT i.currentStatus, COUNT(i) FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) GROUP BY i.currentStatus")
