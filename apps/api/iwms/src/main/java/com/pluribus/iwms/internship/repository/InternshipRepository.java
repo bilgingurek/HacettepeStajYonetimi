@@ -14,5 +14,7 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
     List<Internship> findByStudentIdAndCurrentStatus(Long studentId, InternshipStatus currentStatus);
 
     List<Internship> findByStudentId(Long studentId);
+
+    List<Internship> findByCurrentStatusIn(List<InternshipStatus> statuses);
 }
 

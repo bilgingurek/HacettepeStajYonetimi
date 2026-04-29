@@ -36,6 +36,8 @@ import { RegisterPage } from '../pages/RegisterPage';
 import { CreateNotificationPage } from '../pages/notifications/CreateNotificationPage';
 import { StudentNotificationsPage } from '../pages/notifications/StudentNotificationsPage';
 import { RuleEnginePage } from '../features/rules/pages/RuleEnginePage';
+import { ApplicationsListPage } from '../features/coordinator/review/pages/ApplicationsListPage';
+import { ApplicationDetailPage } from '../features/coordinator/review/pages/ApplicationDetailPage';
 
 export function AppRouter() {
     return (
@@ -226,6 +228,22 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
                             <CoordinatorManagementPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/applications"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'TEACHING_ASSISTANT']}>
+                            <ApplicationsListPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/applications/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'TEACHING_ASSISTANT']}>
+                            <ApplicationDetailPage />
                         </RoleProtectedRoute>
                     }
                 />
