@@ -1,10 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Button } from "../../components/Button";
-import { ClipboardList } from "lucide-react";
-import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
 import { BarChart2, Building2, Bell, AlertTriangle, Clock, Shield, ChevronRight, Users } from 'lucide-react';
 import { useAuth } from '../../features/auth/useAuth';
 import { getInternshipStatistics } from '../../features/statistics/api';
