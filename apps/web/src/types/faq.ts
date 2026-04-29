@@ -4,6 +4,7 @@ export interface FaqResponse {
   answer: string;
   questionTr: string | null;
   answerTr: string | null;
+  category: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -14,5 +15,7 @@ export interface FaqUpsertRequest {
   answer: string;
   questionTr?: string;
   answerTr?: string;
+  category: string;
   isActive: boolean;
 }
+

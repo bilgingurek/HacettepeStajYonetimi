@@ -22,10 +22,20 @@ const faqSchema = z.object({
   answer: z.string().min(1),
   questionTr: z.string().max(500).optional(),
   answerTr: z.string().optional(),
+  category: z.string().min(1),
   isActive: z.boolean(),
 });
 
 type FaqFormData = z.infer<typeof faqSchema>;
+
+const FAQ_CATEGORIES = [
+  'General',
+  'Application',
+  'Documents',
+  'Technical',
+  'Company',
+  'Evaluation',
+];
 
 interface AdminFaqFormProps {
   defaultValues?: Partial<FaqFormData>;
@@ -85,7 +95,7 @@ export function AdminFaqForm({
     formState: { errors },
   } = useForm<FaqFormData>({
     resolver: zodResolver(faqSchema),
-    defaultValues: { question: '', answer: '', questionTr: '', answerTr: '', isActive: true, ...defaultValues },
+    defaultValues: { question: '', answer: '', questionTr: '', answerTr: '', category: 'General', isActive: true, ...defaultValues },
   });
 
   const isActive = watch('isActive');
@@ -127,15 +137,30 @@ export function AdminFaqForm({
             {isTranslating ? t('admin:faq.translating') : t('admin:faq.autoTranslate')}
           </button>
 
-          <div className="flex items-center gap-3">
-            <span className="text-body-sm text-text-muted font-sans">{t('admin:faq.visibility')}</span>
-            <div className="flex p-0.5 bg-bg-subtle rounded-full border border-border">
+        {/* Settings row (Category + Visibility) */}
+        <div className="grid grid-cols-2 gap-6 bg-card rounded-card border border-border p-5 shadow-sm">
+          <div className="flex flex-col gap-form-label-gap">
+            <label className="text-label text-text-primary font-sans">{t('admin:faq.category')}</label>
+            <select
+              {...register('category')}
+              className="w-full px-4 py-3 rounded-control border border-border bg-surface text-text-primary text-body font-sans focus:outline-none focus:shadow-focus"
+            >
+              {FAQ_CATEGORIES.map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+            {errors.category && <span className="text-body-sm text-danger">{errors.category.message}</span>}
+          </div>
+
+          <div className="flex flex-col gap-form-label-gap">
+            <label className="text-label text-text-primary font-sans">{t('admin:faq.visibility')}</label>
+            <div className="flex p-1 bg-bg-subtle rounded-control border border-border h-full items-center">
               <button
                 type="button"
                 onClick={() => setValue('isActive', true)}
                 className={[
-                  'px-3 py-1 rounded-full text-body-sm font-semibold transition-colors duration-150',
-                  isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
+                  'flex-1 py-2 rounded-control text-body-sm font-semibold transition-all duration-150',
+                  isActive ? 'bg-primary text-primary-fg shadow-sm' : 'text-text-muted hover:text-text-secondary',
                 ].join(' ')}
               >
                 {t('admin:faq.visibilityPublic')}
@@ -144,14 +169,15 @@ export function AdminFaqForm({
                 type="button"
                 onClick={() => setValue('isActive', false)}
                 className={[
-                  'px-3 py-1 rounded-full text-body-sm font-semibold transition-colors duration-150',
-                  !isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
+                  'flex-1 py-2 rounded-control text-body-sm font-semibold transition-all duration-150',
+                  !isActive ? 'bg-primary text-primary-fg shadow-sm' : 'text-text-muted hover:text-text-secondary',
                 ].join(' ')}
               >
                 {t('admin:faq.visibilityInternal')}
               </button>
             </div>
           </div>
+        </div>
         </div>
 
         {/* Unified bilingual card */}

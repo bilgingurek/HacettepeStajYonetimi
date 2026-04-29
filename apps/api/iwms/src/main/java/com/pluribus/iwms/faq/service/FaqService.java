@@ -41,6 +41,7 @@ public class FaqService {
                 .answer(request.getAnswer().trim())
                 .questionTr(request.getQuestionTr() != null ? request.getQuestionTr().trim() : null)
                 .answerTr(request.getAnswerTr() != null ? request.getAnswerTr().trim() : null)
+                .category(request.getCategory() != null ? request.getCategory() : "General")
                 .active(request.getIsActive() == null || request.getIsActive())
                 .build();
 
@@ -54,6 +55,7 @@ public class FaqService {
         faq.setAnswer(request.getAnswer().trim());
         faq.setQuestionTr(request.getQuestionTr() != null ? request.getQuestionTr().trim() : null);
         faq.setAnswerTr(request.getAnswerTr() != null ? request.getAnswerTr().trim() : null);
+        faq.setCategory(request.getCategory() != null ? request.getCategory() : "General");
         faq.setActive(request.getIsActive() == null || request.getIsActive());
 
         return FaqResponse.fromEntity(faqRepository.save(faq));

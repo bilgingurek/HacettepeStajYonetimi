@@ -23,6 +23,10 @@ public class FaqUpsertRequest {
 
     private String answerTr;
 
+    @NotBlank(message = "Category is required")
+    @Size(max = 50)
+    private String category;
+
     @JsonProperty("isActive")
     private Boolean isActive;
 }
