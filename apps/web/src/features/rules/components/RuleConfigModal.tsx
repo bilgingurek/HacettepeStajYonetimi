@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Save } from 'lucide-react';
 import type { RuleConfig } from '../types';
 import { updateRuleConfig } from '../api';
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function RuleConfigModal({ config, onClose, onSaved }: Props) {
+  const { t } = useTranslation(['admin', 'common']);
   const [value, setValue] = useState(config.parameterValue);
   const [enabled, setEnabled] = useState(config.enabled);
   const [saving, setSaving] = useState(false);
@@ -30,7 +32,7 @@ export function RuleConfigModal({ config, onClose, onSaved }: Props) {
       onSaved(updated);
       onClose();
     } catch (e: unknown) {
-      setError(String((e as { message?: unknown })?.message ?? 'serverError'));
+      setError(String((e as { message?: unknown })?.message ?? t('admin:ruleEngine.serverError')));
     } finally {
       setSaving(false);
     }
@@ -50,20 +52,20 @@ export function RuleConfigModal({ config, onClose, onSaved }: Props) {
             type="button"
             onClick={onClose}
             className="text-text-muted hover:text-text-primary"
-            aria-label="Close"
+            aria-label={t('common:cancel')}
           >
             <X size={20} />
           </button>
         </div>
 
         <p className="text-body-sm text-text-secondary mb-5">
-          Rule: <span className="font-semibold text-text-primary">{config.ruleCode}</span>{' '}·{' '}
-          Type: <span className="font-semibold text-text-primary">{config.valueType}</span>
+          {t('admin:ruleEngine.modal.rule')}: <span className="font-semibold text-text-primary">{config.ruleCode}</span>{' '}·{' '}
+          {t('admin:ruleEngine.modal.type')}: <span className="font-semibold text-text-primary">{config.valueType}</span>
         </p>
 
         {/* Value input */}
         <InputField
-          label="Parameter Value"
+          label={t('admin:ruleEngine.modal.paramValue')}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           id={`rule-config-value-${config.id}`}
@@ -78,7 +80,7 @@ export function RuleConfigModal({ config, onClose, onSaved }: Props) {
             className="h-4 w-4 rounded-sm border-border text-primary"
             id={`rule-config-enabled-${config.id}`}
           />
-          <span className="text-body-sm text-text-primary">Rule parameter enabled</span>
+          <span className="text-body-sm text-text-primary">{t('admin:ruleEngine.modal.paramEnabled')}</span>
         </label>
 
         {error && (
@@ -88,7 +90,7 @@ export function RuleConfigModal({ config, onClose, onSaved }: Props) {
         {/* Actions */}
         <div className="mt-6 flex items-center justify-end gap-3">
           <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
-            Cancel
+            {t('admin:ruleEngine.actions.cancel')}
           </Button>
           <Button
             type="button"
@@ -98,7 +100,7 @@ export function RuleConfigModal({ config, onClose, onSaved }: Props) {
           >
             <span className="flex items-center gap-1.5">
               <Save size={14} />
-              Save
+              {t('admin:ruleEngine.actions.save')}
             </span>
           </Button>
         </div>
@@ -106,3 +108,4 @@ export function RuleConfigModal({ config, onClose, onSaved }: Props) {
     </div>
   );
 }
+

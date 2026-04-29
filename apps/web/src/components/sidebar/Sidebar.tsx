@@ -48,9 +48,11 @@ export const Sidebar = ({
                 </div>
             </nav>
 
-            <div className="mt-auto border-t border-border/70 px-3 py-4">
-                <SidebarSupportCard />
-            </div>
+            {currentUserRole === 'STUDENT' && (
+                <div className="mt-auto border-t border-border/70 px-3 py-4">
+                    <SidebarSupportCard />
+                </div>
+            )}
         </aside>
     );
 };

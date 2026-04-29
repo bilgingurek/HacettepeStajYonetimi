@@ -1,28 +1,36 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Users, BookOpen, ChevronRight } from 'lucide-react';
 import { RuleEnginePage } from '../../features/rules/pages/RuleEnginePage';
 
 type Tab = 'overview' | 'rules' | 'students';
 
-const TABS: { id: Tab; label: string; icon: React.ReactNode; description: string }[] = [
+interface TabConfig {
+  id: Tab;
+  labelKey: string;
+  icon: React.ReactNode;
+  descKey: string;
+}
+
+const TABS: TabConfig[] = [
   {
     id: 'overview',
-    label: 'Overview',
+    labelKey: 'management.tabs.overview.label',
     icon: <BookOpen size={16} />,
-    description: 'Dashboard summary and quick actions',
+    descKey: 'management.tabs.overview.desc',
   },
   {
     id: 'rules',
-    label: 'Rule Engine',
+    labelKey: 'management.tabs.rules.label',
     icon: <ShieldCheck size={16} />,
-    description: 'Configure submission validation rules',
+    descKey: 'management.tabs.rules.desc',
   },
   {
     id: 'students',
-    label: 'Student Management',
+    labelKey: 'management.tabs.students.label',
     icon: <Users size={16} />,
-    description: 'Import and manage student accounts',
+    descKey: 'management.tabs.students.desc',
   },
 ];
 
@@ -55,6 +63,7 @@ function QuickAction({ icon, title, desc, onClick }: QuickActionProps) {
 }
 
 export function AdminManagementPage() {
+  const { t } = useTranslation(['admin']);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const navigate = useNavigate();
 
@@ -62,9 +71,9 @@ export function AdminManagementPage() {
     <div className="flex flex-col gap-section-gap">
       {/* Page header */}
       <section>
-        <h1 className="text-h1 text-text-primary">Administration</h1>
+        <h1 className="text-h1 text-text-primary">{t('admin:management.title')}</h1>
         <p className="mt-1 text-body-sm text-text-secondary">
-          Manage rule engine configuration, student accounts, and system settings.
+          {t('admin:management.subtitle')}
         </p>
       </section>
 
@@ -84,7 +93,7 @@ export function AdminManagementPage() {
             ].join(' ')}
           >
             {tab.icon}
-            {tab.label}
+            {t(`admin:${tab.labelKey}`)}
           </button>
         ))}
       </nav>
@@ -93,21 +102,21 @@ export function AdminManagementPage() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="rounded-card bg-card p-card-padding shadow-card border border-border">
-            <h2 className="text-h3 text-text-primary mb-1">Quick Actions</h2>
+            <h2 className="text-h3 text-text-primary mb-1">{t('admin:management.quickActions.title')}</h2>
             <p className="text-body-sm text-text-muted mb-5">
-              Navigate to key administrative areas
+              {t('admin:management.quickActions.subtitle')}
             </p>
             <div className="space-y-3">
               <QuickAction
                 icon={<ShieldCheck size={20} />}
-                title="Rule Engine"
-                desc="Configure and tune validation rules applied during student submissions"
+                title={t('admin:management.infoCards.ruleEngine.title')}
+                desc={t('admin:management.infoCards.ruleEngine.desc')}
                 onClick={() => setActiveTab('rules')}
               />
               <QuickAction
                 icon={<Users size={20} />}
-                title="Student Management"
-                desc="Import students via Excel or create individual accounts"
+                title={t('admin:management.infoCards.studentImport.title')}
+                desc={t('admin:management.infoCards.studentImport.desc')}
                 onClick={() => setActiveTab('students')}
               />
             </div>
@@ -118,51 +127,51 @@ export function AdminManagementPage() {
             <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
               <div className="flex items-center gap-2 mb-2">
                 <ShieldCheck size={16} className="text-primary" />
-                <h2 className="text-h4 text-text-primary">Rule Engine</h2>
+                <h2 className="text-h4 text-text-primary">{t('admin:management.infoCards.ruleEngine.title')}</h2>
               </div>
               <p className="text-body-sm text-text-secondary">
-                6 active validation rules guard every internship submission. Configure thresholds and toggles without redeployment.
+                {t('admin:management.infoCards.ruleEngine.desc')}
               </p>
               <button
                 type="button"
                 onClick={() => setActiveTab('rules')}
                 className="mt-3 text-caption font-semibold text-primary hover:underline"
               >
-                Configure →
+                {t('admin:management.infoCards.ruleEngine.action')}
               </button>
             </div>
 
             <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
               <div className="flex items-center gap-2 mb-2">
                 <Users size={16} className="text-primary" />
-                <h2 className="text-h4 text-text-primary">Student Import</h2>
+                <h2 className="text-h4 text-text-primary">{t('admin:management.infoCards.studentImport.title')}</h2>
               </div>
               <p className="text-body-sm text-text-secondary">
-                Bulk import student accounts from Excel or create individual records with validation and duplicate detection.
+                {t('admin:management.infoCards.studentImport.desc')}
               </p>
               <button
                 type="button"
                 onClick={() => setActiveTab('students')}
                 className="mt-3 text-caption font-semibold text-primary hover:underline"
               >
-                Manage →
+                {t('admin:management.infoCards.studentImport.action')}
               </button>
             </div>
 
             <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
               <div className="flex items-center gap-2 mb-2">
                 <BookOpen size={16} className="text-primary" />
-                <h2 className="text-h4 text-text-primary">Violation Audit</h2>
+                <h2 className="text-h4 text-text-primary">{t('admin:management.infoCards.audit.title')}</h2>
               </div>
               <p className="text-body-sm text-text-secondary">
-                All rule violations are persisted per internship. Use the evaluations API to audit which rules blocked which submissions.
+                {t('admin:management.infoCards.audit.desc')}
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/admin/notifications/create')}
                 className="mt-3 text-caption font-semibold text-primary hover:underline"
               >
-                Create Notification →
+                {t('admin:management.infoCards.audit.action')}
               </button>
             </div>
           </div>
@@ -173,19 +182,20 @@ export function AdminManagementPage() {
 
       {activeTab === 'students' && (
         <div className="rounded-card bg-card p-card-padding shadow-card border border-border">
-          <h2 className="text-h3 text-text-primary mb-2">Student Management</h2>
+          <h2 className="text-h3 text-text-primary mb-2">{t('admin:management.studentManagement.title')}</h2>
           <p className="text-body-sm text-text-secondary mb-5">
-            Use the dedicated student import page for full functionality.
+            {t('admin:management.studentManagement.desc')}
           </p>
           <button
             type="button"
             onClick={() => navigate('/admin/student-import')}
             className="rounded-control bg-primary px-5 py-2.5 text-body-sm font-semibold text-white hover:bg-primary/90 transition-colors"
           >
-            Open Student Import →
+            {t('admin:management.studentManagement.action')}
           </button>
         </div>
       )}
     </div>
   );
 }
+
