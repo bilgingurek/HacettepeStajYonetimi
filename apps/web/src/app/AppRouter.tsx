@@ -36,6 +36,7 @@ import { RegisterPage } from '../pages/RegisterPage';
 import { CreateNotificationPage } from '../pages/notifications/CreateNotificationPage';
 import { StudentNotificationsPage } from '../pages/notifications/StudentNotificationsPage';
 import { RuleEnginePage } from '../features/rules/pages/RuleEnginePage';
+import { SupervisorEvaluationListPage } from '../features/supervisor-evaluation/pages/SupervisorEvaluationListPage';
 
 export function AppRouter() {
     return (
@@ -114,6 +115,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
                             <SupervisorDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/supervisor/evaluations"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
+                            <SupervisorEvaluationListPage />
                         </RoleProtectedRoute>
                     }
                 />

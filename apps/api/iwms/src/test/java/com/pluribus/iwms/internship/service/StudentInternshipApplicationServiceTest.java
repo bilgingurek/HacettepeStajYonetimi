@@ -108,7 +108,7 @@ class StudentInternshipApplicationServiceTest {
                 .id(1L)
                 .student(testStudentProfile)
                 .internshipType(InternshipType.MANDATORY)
-                .courseCode(CourseCode.CS_301)
+                .courseCode(CourseCode.BBM325)
                 .currentStatus(InternshipStatus.DRAFT)
                 .title("Software Development Internship")
                 .startDate(LocalDate.of(2024, 6, 1))
@@ -130,7 +130,7 @@ class StudentInternshipApplicationServiceTest {
             when(internshipRepository.findByStudentIdAndCurrentStatus(1L, InternshipStatus.COMPLETED))
                     .thenReturn(List.of(
                             Internship.builder()
-                                    .courseCode(CourseCode.CS_301)
+                                    .courseCode(CourseCode.BBM325)
                                     .currentStatus(InternshipStatus.COMPLETED)
                                     .build()
                     ));
@@ -141,7 +141,7 @@ class StudentInternshipApplicationServiceTest {
             // Then
             assertThat(result).isNotNull();
             assertThat(result.mandatoryEligibilityStatus()).isEqualTo(MandatoryInternshipEligibilityStatus.ELIGIBLE);
-            assertThat(result.completedCourses()).containsExactly(CourseCode.CS_301);
+            assertThat(result.completedCourses()).containsExactly(CourseCode.BBM325);
         }
 
         @Test
@@ -187,24 +187,24 @@ class StudentInternshipApplicationServiceTest {
             when(studentProfileRepository.findByUserId(1L)).thenReturn(Optional.of(testStudentProfile));
             when(internshipRepository.findByStudentIdAndCurrentStatus(1L, InternshipStatus.COMPLETED))
                     .thenReturn(List.of());
-            when(internshipRepository.findFirstByStudentIdAndCourseCodeOrderByUpdatedAtDesc(1L, CourseCode.CS_301))
+            when(internshipRepository.findFirstByStudentIdAndCourseCodeOrderByUpdatedAtDesc(1L, CourseCode.BBM325))
                     .thenReturn(Optional.empty());
             when(internshipRepository.save(any(Internship.class))).thenReturn(testInternship);
 
             // When
-            InternshipDraftResponse result = service.createOrGetDraft("student@test.com", CourseCode.CS_301);
+            InternshipDraftResponse result = service.createOrGetDraft("student@test.com", CourseCode.BBM325);
 
             // Then
             assertThat(result).isNotNull();
             assertThat(result.internshipId()).isEqualTo(1L);
-            assertThat(result.courseCode()).isEqualTo(CourseCode.CS_301);
+            assertThat(result.courseCode()).isEqualTo(CourseCode.BBM325);
             assertThat(result.status()).isEqualTo(InternshipStatus.DRAFT);
 
             ArgumentCaptor<Internship> internshipCaptor = ArgumentCaptor.forClass(Internship.class);
             verify(internshipRepository).save(internshipCaptor.capture());
             Internship savedInternship = internshipCaptor.getValue();
             assertThat(savedInternship.getStudent()).isEqualTo(testStudentProfile);
-            assertThat(savedInternship.getCourseCode()).isEqualTo(CourseCode.CS_301);
+            assertThat(savedInternship.getCourseCode()).isEqualTo(CourseCode.BBM325);
             assertThat(savedInternship.getCurrentStatus()).isEqualTo(InternshipStatus.DRAFT);
         }
 
@@ -216,16 +216,16 @@ class StudentInternshipApplicationServiceTest {
             when(studentProfileRepository.findByUserId(1L)).thenReturn(Optional.of(testStudentProfile));
             when(internshipRepository.findByStudentIdAndCurrentStatus(1L, InternshipStatus.COMPLETED))
                     .thenReturn(List.of());
-            when(internshipRepository.findFirstByStudentIdAndCourseCodeOrderByUpdatedAtDesc(1L, CourseCode.CS_301))
+            when(internshipRepository.findFirstByStudentIdAndCourseCodeOrderByUpdatedAtDesc(1L, CourseCode.BBM325))
                     .thenReturn(Optional.of(testInternship));
 
             // When
-            InternshipDraftResponse result = service.createOrGetDraft("student@test.com", CourseCode.CS_301);
+            InternshipDraftResponse result = service.createOrGetDraft("student@test.com", CourseCode.BBM325);
 
             // Then
             assertThat(result).isNotNull();
             assertThat(result.internshipId()).isEqualTo(1L);
-            assertThat(result.courseCode()).isEqualTo(CourseCode.CS_301);
+            assertThat(result.courseCode()).isEqualTo(CourseCode.BBM325);
             assertThat(result.status()).isEqualTo(InternshipStatus.DRAFT);
             
             verify(internshipRepository, never()).save(any());
@@ -245,7 +245,7 @@ class StudentInternshipApplicationServiceTest {
             when(studentProfileRepository.findByUserId(1L)).thenReturn(Optional.of(ineligibleProfile));
 
             // When & Then
-            assertThatThrownBy(() -> service.createOrGetDraft("student@test.com", CourseCode.CS_301))
+            assertThatThrownBy(() -> service.createOrGetDraft("student@test.com", CourseCode.BBM325))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessage("notEligible");
         }
@@ -259,13 +259,13 @@ class StudentInternshipApplicationServiceTest {
             when(internshipRepository.findByStudentIdAndCurrentStatus(1L, InternshipStatus.COMPLETED))
                     .thenReturn(List.of(
                             Internship.builder()
-                                    .courseCode(CourseCode.CS_301)
+                                    .courseCode(CourseCode.BBM325)
                                     .currentStatus(InternshipStatus.COMPLETED)
                                     .build()
                     ));
 
             // When & Then
-            assertThatThrownBy(() -> service.createOrGetDraft("student@test.com", CourseCode.CS_301))
+            assertThatThrownBy(() -> service.createOrGetDraft("student@test.com", CourseCode.BBM325))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessage("courseAlreadyCompleted");
         }
@@ -465,7 +465,7 @@ class StudentInternshipApplicationServiceTest {
         @DisplayName("Should submit documents successfully when rules pass")
         void shouldSubmitDocumentsSuccessfully() {
             // Given
-            SubmitDocumentsRequest request = new SubmitDocumentsRequest();
+            SubmitDocumentsRequest request = new SubmitDocumentsRequest(true, true);
             
             testInternship.setTitle("Valid Title");
             testInternship.setStartDate(LocalDate.of(2024, 6, 1));
@@ -474,22 +474,14 @@ class StudentInternshipApplicationServiceTest {
 
             RuleContext context = RuleContext.builder()
                     .internship(testInternship)
-                    .phase(RulePhase.APPLICATION)
                     .build();
 
-            RuleEvaluationSummary successSummary = RuleEvaluationSummary.builder()
-                    .results(List.of(
-                            RuleResult.builder()
-                                    .ruleCode("WORKING_DAYS_MIN")
-                                    .ruleName("Minimum Working Days")
-                                    .phase(RulePhase.APPLICATION)
-                                    .status(RuleResultStatus.PASSED)
-                                    .severity(RuleSeverity.ERROR)
-                                    .message("Working days requirement met")
-                                    .build()
-                    ))
-                    .overallStatus(RuleResultStatus.PASSED)
-                    .build();
+            RuleEvaluationSummary successSummary = new RuleEvaluationSummary(
+                    RulePhase.APPLICATION,
+                    List.of(
+                            RuleResult.passed("WORKING_DAYS_MIN", "Minimum Working Days", RulePhase.APPLICATION)
+                    )
+            );
 
             when(userRepository.findByEmail("student@test.com")).thenReturn(Optional.of(testUser));
             when(studentProfileRepository.findByUserId(1L)).thenReturn(Optional.of(testStudentProfile));
@@ -518,7 +510,7 @@ class StudentInternshipApplicationServiceTest {
         @DisplayName("Should fail submission when rules fail")
         void shouldFailSubmissionWhenRulesFail() {
             // Given
-            SubmitDocumentsRequest request = new SubmitDocumentsRequest();
+            SubmitDocumentsRequest request = new SubmitDocumentsRequest(true, true);
             
             testInternship.setTitle("Valid Title");
             testInternship.setStartDate(LocalDate.of(2024, 6, 1));
@@ -527,22 +519,14 @@ class StudentInternshipApplicationServiceTest {
 
             RuleContext context = RuleContext.builder()
                     .internship(testInternship)
-                    .phase(RulePhase.APPLICATION)
                     .build();
 
-            RuleEvaluationSummary failureSummary = RuleEvaluationSummary.builder()
-                    .results(List.of(
-                            RuleResult.builder()
-                                    .ruleCode("WORKING_DAYS_MIN")
-                                    .ruleName("Minimum Working Days")
-                                    .phase(RulePhase.APPLICATION)
-                                    .status(RuleResultStatus.FAILED)
-                                    .severity(RuleSeverity.ERROR)
-                                    .message("Working days must be at least 20")
-                                    .build()
-                    ))
-                    .overallStatus(RuleResultStatus.FAILED)
-                    .build();
+            RuleEvaluationSummary failureSummary = new RuleEvaluationSummary(
+                    RulePhase.APPLICATION,
+                    List.of(
+                            RuleResult.failed("WORKING_DAYS_MIN", "Minimum Working Days", RulePhase.APPLICATION, RuleSeverity.BLOCKING, "Working days must be at least 20")
+                    )
+            );
 
             when(userRepository.findByEmail("student@test.com")).thenReturn(Optional.of(testUser));
             when(studentProfileRepository.findByUserId(1L)).thenReturn(Optional.of(testStudentProfile));
@@ -573,7 +557,7 @@ class StudentInternshipApplicationServiceTest {
         @DisplayName("Should throw exception when internship details incomplete")
         void shouldThrowExceptionWhenDetailsIncomplete() {
             // Given
-            SubmitDocumentsRequest request = new SubmitDocumentsRequest();
+            SubmitDocumentsRequest request = new SubmitDocumentsRequest(true, true);
             
             testInternship.setTitle(null); // Missing title
 

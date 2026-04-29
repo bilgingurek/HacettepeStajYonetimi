@@ -1,5 +1,6 @@
 package com.pluribus.iwms.internship.domain;
 
+import com.pluribus.iwms.auth.domain.User;
 import com.pluribus.iwms.internship.domain.enums.CourseCode;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
 import com.pluribus.iwms.internship.domain.enums.InternshipType;
@@ -52,6 +53,10 @@ public class Internship {
 
     @Column(name = "working_days")
     private Integer workingDays;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_supervisor_id")
+    private User assignedSupervisor;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "current_status", nullable = false)

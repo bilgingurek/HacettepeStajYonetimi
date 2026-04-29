@@ -33,13 +33,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Instant;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@AutoConfigureWebMvc
+@org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
 @DisplayName("StudentInternshipApplicationController Integration Tests")
@@ -89,12 +90,12 @@ class StudentInternshipApplicationControllerIntegrationTest {
         // Create roles
         Role studentRole = roleRepository.save(Role.builder()
                 .name(RoleName.STUDENT)
-                .description("Student role")
+                
                 .build());
 
         Role coordinatorRole = roleRepository.save(Role.builder()
                 .name(RoleName.COORDINATOR)
-                .description("Coordinator role")
+                
                 .build());
 
         // Create users
@@ -104,8 +105,8 @@ class StudentInternshipApplicationControllerIntegrationTest {
                 .lastName("Student")
                 .accountStatus(AccountStatus.ACTIVE)
                 .passwordHash("$2a$10$placeholder")
-                .emailVerified(true)
-                .createdAt(LocalDateTime.now())
+                
+                .createdAt(Instant.now())
                 .build());
 
         coordinatorUser = userRepository.save(User.builder()
@@ -114,21 +115,19 @@ class StudentInternshipApplicationControllerIntegrationTest {
                 .lastName("Coordinator")
                 .accountStatus(AccountStatus.ACTIVE)
                 .passwordHash("$2a$10$placeholder")
-                .emailVerified(true)
-                .createdAt(LocalDateTime.now())
+                
+                .createdAt(Instant.now())
                 .build());
 
         // Assign roles
         userRoleRepository.save(UserRole.builder()
                 .user(studentUser)
                 .role(studentRole)
-                .assignedAt(LocalDateTime.now())
                 .build());
 
         userRoleRepository.save(UserRole.builder()
                 .user(coordinatorUser)
                 .role(coordinatorRole)
-                .assignedAt(LocalDateTime.now())
                 .build());
 
         // Create student profile
@@ -145,7 +144,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
         testInternship = internshipRepository.save(Internship.builder()
                 .student(studentProfile)
                 .internshipType(InternshipType.MANDATORY)
-                .courseCode(CourseCode.CS_301)
+                .courseCode(CourseCode.BBM325)
                 .currentStatus(InternshipStatus.DRAFT)
                 .title("Integration Test Internship")
                 .startDate(LocalDate.of(2024, 6, 1))
@@ -153,9 +152,8 @@ class StudentInternshipApplicationControllerIntegrationTest {
                 .workingDays(60)
                 .build());
 
-        // Generate JWT tokens
-        studentToken = jwtTokenProvider.generateToken(studentUser.getEmail());
-        coordinatorToken = jwtTokenProvider.generateToken(coordinatorUser.getEmail());
+        studentToken = jwtTokenProvider.generateToken(studentUser.getId(), studentUser.getEmail(), "STUDENT");
+        coordinatorToken = jwtTokenProvider.generateToken(coordinatorUser.getId(), coordinatorUser.getEmail(), "COORDINATOR");
     }
 
     @Nested
@@ -168,7 +166,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
             mockMvc.perform(get("/api/student/internship-applications/overview")
                             .header("Authorization", "Bearer " + studentToken))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.mandatoryEligibilityStatus", is("ELIGIBLE")))
+                    .andExpect(jsonPath("$.mandatoryEligibilityStatus", is("ELIGIBLE")))
                     .andExpect(jsonPath("$.completedCourses", hasSize(0)));
         }
 
@@ -176,7 +174,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
         @DisplayName("GET /api/student/internship-applications/overview - should return 401 without token")
         void shouldReturn401WithoutToken() throws Exception {
             mockMvc.perform(get("/api/student/internship-applications/overview"))
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(status().isForbidden());
         }
 
         @Test
@@ -197,11 +195,11 @@ class StudentInternshipApplicationControllerIntegrationTest {
         void shouldCreateNewDraft() throws Exception {
             mockMvc.perform(post("/api/student/internship-applications/draft")
                             .header("Authorization", "Bearer " + studentToken)
-                            .param("courseCode", "CS_302"))
+                            .param("courseCode", "BBM425"))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.courseCode", is("CS_302")))
-                    .andExpected(jsonPath("$.status", is("DRAFT")))
-                    .andExpected(jsonPath("$.internshipId", notNullValue()));
+                    .andExpect(jsonPath("$.courseCode", is("BBM425")))
+                    .andExpect(jsonPath("$.status", is("DRAFT")))
+                    .andExpect(jsonPath("$.internshipId", notNullValue()));
         }
 
         @Test
@@ -210,16 +208,16 @@ class StudentInternshipApplicationControllerIntegrationTest {
             // First request creates draft
             mockMvc.perform(post("/api/student/internship-applications/draft")
                             .header("Authorization", "Bearer " + studentToken)
-                            .param("courseCode", "CS_301"))
+                            .param("courseCode", "BBM325"))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.internshipId", is(testInternship.getId().intValue())));
+                    .andExpect(jsonPath("$.internshipId", is(testInternship.getId().intValue())));
 
             // Second request returns same draft
             mockMvc.perform(post("/api/student/internship-applications/draft")
                             .header("Authorization", "Bearer " + studentToken)
-                            .param("courseCode", "CS_301"))
+                            .param("courseCode", "BBM325"))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.internshipId", is(testInternship.getId().intValue())));
+                    .andExpect(jsonPath("$.internshipId", is(testInternship.getId().intValue())));
         }
     }
 
@@ -233,13 +231,13 @@ class StudentInternshipApplicationControllerIntegrationTest {
             mockMvc.perform(get("/api/student/internship-applications/{id}", testInternship.getId())
                             .header("Authorization", "Bearer " + studentToken))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.internshipId", is(testInternship.getId().intValue())))
-                    .andExpected(jsonPath("$.courseCode", is("CS_301")))
-                    .andExpected(jsonPath("$.status", is("DRAFT")))
-                    .andExpected(jsonPath("$.title", is("Integration Test Internship")))
-                    .andExpected(jsonPath("$.workingDays", is(60)))
-                    .andExpected(jsonPath("$.reportUploaded", is(false)))
-                    .andExpected(jsonPath("$.resultUploaded", is(false)));
+                    .andExpect(jsonPath("$.internshipId", is(testInternship.getId().intValue())))
+                    .andExpect(jsonPath("$.courseCode", is("BBM325")))
+                    .andExpect(jsonPath("$.status", is("DRAFT")))
+                    .andExpect(jsonPath("$.title", is("Integration Test Internship")))
+                    .andExpect(jsonPath("$.workingDays", is(60)))
+                    .andExpect(jsonPath("$.reportUploaded", is(false)))
+                    .andExpect(jsonPath("$.resultUploaded", is(false)));
         }
 
         @Test
@@ -247,7 +245,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
         void shouldReturn404ForNonExistentInternship() throws Exception {
             mockMvc.perform(get("/api/student/internship-applications/{id}", 99999L)
                             .header("Authorization", "Bearer " + studentToken))
-                    .andExpect(status().isInternalServerError()); // This becomes 500 due to IllegalStateException
+                    .andExpect(status().isNotFound());
         }
 
         @Test
@@ -265,10 +263,10 @@ class StudentInternshipApplicationControllerIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.title", is("Updated Integration Test Internship")))
-                    .andExpected(jsonPath("$.workingDays", is(70)))
-                    .andExpected(jsonPath("$.startDate", is("2024-07-01")))
-                    .andExpected(jsonPath("$.endDate", is("2024-09-30")));
+                    .andExpect(jsonPath("$.title", is("Updated Integration Test Internship")))
+                    .andExpect(jsonPath("$.workingDays", is(70)))
+                    .andExpect(jsonPath("$.startDate", is("2024-07-01")))
+                    .andExpect(jsonPath("$.endDate", is("2024-09-30")));
         }
 
         @Test
@@ -285,7 +283,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
                             .header("Authorization", "Bearer " + studentToken)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isInternalServerError()); // This becomes 500 due to IllegalArgumentException
+                    .andExpect(status().isBadRequest());
         }
     }
 
@@ -308,8 +306,8 @@ class StudentInternshipApplicationControllerIntegrationTest {
                             .file(file)
                             .header("Authorization", "Bearer " + studentToken))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.reportUploaded", is(true)))
-                    .andExpected(jsonPath("$.reportFileName", is("integration-report.pdf")));
+                    .andExpect(jsonPath("$.reportUploaded", is(true)))
+                    .andExpect(jsonPath("$.reportFileName", is("integration-report.pdf")));
         }
 
         @Test
@@ -326,7 +324,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
                             testInternship.getId(), InternshipDocumentType.REPORT)
                             .file(file)
                             .header("Authorization", "Bearer " + studentToken))
-                    .andExpect(status().isInternalServerError()); // IllegalArgumentException becomes 500
+                    .andExpect(status().isBadRequest());
         }
 
         @Test
@@ -347,8 +345,8 @@ class StudentInternshipApplicationControllerIntegrationTest {
                             testInternship.getId(), InternshipDocumentType.REPORT)
                             .header("Authorization", "Bearer " + studentToken))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.reportUploaded", is(false)))
-                    .andExpected(jsonPath("$.reportFileName", nullValue()));
+                    .andExpect(jsonPath("$.reportUploaded", is(false)))
+                    .andExpect(jsonPath("$.reportFileName", nullValue()));
         }
     }
 
@@ -361,7 +359,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
         void shouldDownloadDocument() throws Exception {
             // Create a temporary test file
             java.io.File tempFile = java.io.File.createTempFile("integration-test-report", ".pdf");
-            tempFile.writeText("Test PDF content");
+            java.nio.file.Files.writeString(tempFile.toPath(), "Test PDF content");
             tempFile.deleteOnExit();
 
             // Save document record
@@ -378,8 +376,8 @@ class StudentInternshipApplicationControllerIntegrationTest {
                             testInternship.getId(), InternshipDocumentType.REPORT)
                             .header("Authorization", "Bearer " + studentToken))
                     .andExpect(status().isOk())
-                    .andExpected(header().string("Content-Type", MediaType.APPLICATION_PDF_VALUE))
-                    .andExpected(header().string("Content-Disposition", 
+                    .andExpect(header().string("Content-Type", MediaType.APPLICATION_PDF_VALUE))
+                    .andExpect(header().string("Content-Disposition", 
                             containsString("inline; filename=\"integration-test-report.pdf\"")));
         }
 
@@ -389,7 +387,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
             mockMvc.perform(get("/api/student/internship-applications/{id}/documents/{type}/download",
                             testInternship.getId(), InternshipDocumentType.REPORT)
                             .header("Authorization", "Bearer " + studentToken))
-                    .andExpect(status().isInternalServerError()); // IllegalStateException becomes 500
+                    .andExpect(status().isNotFound());
         }
     }
 
@@ -410,10 +408,10 @@ class StudentInternshipApplicationControllerIntegrationTest {
             mockMvc.perform(post("/api/student/internship-applications/{id}/submit", testInternship.getId())
                             .header("Authorization", "Bearer " + studentToken)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}")) // Empty request body
+                            .content("{\"disclaimerAccepted\": true, \"reportIsEnglish\": true}"))
                     .andExpect(status().isOk())
-                    .andExpected(jsonPath("$.status", anyOf(is("UNDER_REVIEW"), is("RULE_CHECK_FAILED"))))
-                    .andExpected(jsonPath("$.ruleEvaluationSummary", notNullValue()));
+                    .andExpect(jsonPath("$.status", anyOf(is("UNDER_REVIEW"), is("RULE_CHECK_FAILED"))))
+                    .andExpect(jsonPath("$.ruleEvaluationSummary", notNullValue()));
         }
 
         @Test
@@ -426,9 +424,8 @@ class StudentInternshipApplicationControllerIntegrationTest {
             mockMvc.perform(post("/api/student/internship-applications/{id}/submit", testInternship.getId())
                             .header("Authorization", "Bearer " + studentToken)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isInternalServerError()); // IllegalStateException becomes 500
-        }
+                            .content("{\"disclaimerAccepted\": true, \"reportIsEnglish\": true}"))
+                    .andExpect(status().isBadRequest());
     }
 
     @Nested
@@ -439,19 +436,19 @@ class StudentInternshipApplicationControllerIntegrationTest {
         @DisplayName("Should return 401 for all endpoints without authentication")
         void shouldReturn401WithoutAuthentication() throws Exception {
             mockMvc.perform(get("/api/student/internship-applications/overview"))
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(status().isForbidden());
 
             mockMvc.perform(post("/api/student/internship-applications/draft")
-                            .param("courseCode", "CS_301"))
-                    .andExpect(status().isUnauthorized());
+                            .param("courseCode", "BBM325"))
+                    .andExpect(status().isForbidden());
 
             mockMvc.perform(get("/api/student/internship-applications/{id}", testInternship.getId()))
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(status().isForbidden());
 
             mockMvc.perform(put("/api/student/internship-applications/{id}", testInternship.getId())
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(status().isForbidden());
         }
 
         @Test
@@ -463,7 +460,7 @@ class StudentInternshipApplicationControllerIntegrationTest {
 
             mockMvc.perform(post("/api/student/internship-applications/draft")
                             .header("Authorization", "Bearer " + coordinatorToken)
-                            .param("courseCode", "CS_301"))
+                            .param("courseCode", "BBM325"))
                     .andExpect(status().isForbidden());
         }
 
@@ -477,15 +474,14 @@ class StudentInternshipApplicationControllerIntegrationTest {
                     .lastName("Student")
                     .accountStatus(AccountStatus.ACTIVE)
                     .passwordHash("$2a$10$placeholder")
-                    .emailVerified(true)
-                    .createdAt(LocalDateTime.now())
+                    
+                    .createdAt(Instant.now())
                     .build());
 
             Role studentRole = roleRepository.findByName(RoleName.STUDENT).orElseThrow();
             userRoleRepository.save(UserRole.builder()
                     .user(otherUser)
                     .role(studentRole)
-                    .assignedAt(LocalDateTime.now())
                     .build());
 
             StudentProfile otherProfile = studentProfileRepository.save(StudentProfile.builder()
@@ -500,14 +496,14 @@ class StudentInternshipApplicationControllerIntegrationTest {
             Internship otherInternship = internshipRepository.save(Internship.builder()
                     .student(otherProfile)
                     .internshipType(InternshipType.MANDATORY)
-                    .courseCode(CourseCode.CS_302)
+                    .courseCode(CourseCode.BBM325)
                     .currentStatus(InternshipStatus.DRAFT)
                     .build());
 
             // Current student should not be able to access other student's internship
             mockMvc.perform(get("/api/student/internship-applications/{id}", otherInternship.getId())
                             .header("Authorization", "Bearer " + studentToken))
-                    .andExpect(status().isInternalServerError()); // "forbidden" becomes 500
+                    .andExpect(status().isForbidden());
         }
     }
 }

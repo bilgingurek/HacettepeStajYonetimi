@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,7 +68,7 @@ class InternshipRepositoryIntegrationTest {
         // Create role
         Role studentRole = roleRepository.save(Role.builder()
                 .name(RoleName.STUDENT)
-                .description("Student role")
+                
                 .build());
 
         // Create user
@@ -77,15 +78,14 @@ class InternshipRepositoryIntegrationTest {
                 .lastName("Test")
                 .accountStatus(AccountStatus.ACTIVE)
                 .passwordHash("$2a$10$placeholder")
-                .emailVerified(true)
-                .createdAt(LocalDateTime.now())
+                
+                .createdAt(Instant.now())
                 .build());
 
         // Assign role
         userRoleRepository.save(UserRole.builder()
                 .user(testUser)
                 .role(studentRole)
-                .assignedAt(LocalDateTime.now())
                 .build());
 
         // Create student profile
@@ -102,7 +102,7 @@ class InternshipRepositoryIntegrationTest {
         testInternship1 = internshipRepository.save(Internship.builder()
                 .student(testStudentProfile)
                 .internshipType(InternshipType.MANDATORY)
-                .courseCode(CourseCode.CS_301)
+                .courseCode(CourseCode.BBM325)
                 .currentStatus(InternshipStatus.DRAFT)
                 .title("First Test Internship")
                 .startDate(LocalDate.of(2024, 6, 1))
@@ -113,7 +113,7 @@ class InternshipRepositoryIntegrationTest {
         testInternship2 = internshipRepository.save(Internship.builder()
                 .student(testStudentProfile)
                 .internshipType(InternshipType.MANDATORY)
-                .courseCode(CourseCode.CS_302)
+                .courseCode(CourseCode.BBM325)
                 .currentStatus(InternshipStatus.COMPLETED)
                 .title("Second Test Internship")
                 .startDate(LocalDate.of(2023, 6, 1))
@@ -133,7 +133,7 @@ class InternshipRepositoryIntegrationTest {
             Internship newInternship = Internship.builder()
                     .student(testStudentProfile)
                     .internshipType(InternshipType.VOLUNTARY)
-                    .courseCode(CourseCode.CS_303)
+                    .courseCode(CourseCode.BBM325)
                     .currentStatus(InternshipStatus.UNDER_REVIEW)
                     .title("CRUD Test Internship")
                     .startDate(LocalDate.of(2024, 9, 1))
@@ -149,7 +149,7 @@ class InternshipRepositoryIntegrationTest {
             assertThat(retrieved).isPresent();
             Internship internship = retrieved.get();
             assertThat(internship.getTitle()).isEqualTo("CRUD Test Internship");
-            assertThat(internship.getCourseCode()).isEqualTo(CourseCode.CS_303);
+            assertThat(internship.getCourseCode()).isEqualTo(CourseCode.BBM325);
             assertThat(internship.getCurrentStatus()).isEqualTo(InternshipStatus.UNDER_REVIEW);
             assertThat(internship.getInternshipType()).isEqualTo(InternshipType.VOLUNTARY);
             assertThat(internship.getWorkingDays()).isEqualTo(75);
@@ -234,7 +234,7 @@ class InternshipRepositoryIntegrationTest {
             Internship olderInternship = internshipRepository.save(Internship.builder()
                     .student(testStudentProfile)
                     .internshipType(InternshipType.MANDATORY)
-                    .courseCode(CourseCode.CS_301)
+                    .courseCode(CourseCode.BBM325)
                     .currentStatus(InternshipStatus.COMPLETED)
                     .title("Older Internship")
                     .startDate(LocalDate.of(2023, 6, 1))
@@ -249,7 +249,7 @@ class InternshipRepositoryIntegrationTest {
             // When
             Optional<Internship> mostRecent = internshipRepository
                     .findFirstByStudentIdAndCourseCodeOrderByUpdatedAtDesc(
-                            testStudentProfile.getId(), CourseCode.CS_301);
+                            testStudentProfile.getId(), CourseCode.BBM325);
 
             // Then
             assertThat(mostRecent).isPresent();
@@ -263,7 +263,7 @@ class InternshipRepositoryIntegrationTest {
             // When
             Optional<Internship> result = internshipRepository
                     .findFirstByStudentIdAndCourseCodeOrderByUpdatedAtDesc(
-                            testStudentProfile.getId(), CourseCode.CS_401);
+                            testStudentProfile.getId(), CourseCode.BBM425);
 
             // Then
             assertThat(result).isEmpty();
@@ -340,7 +340,7 @@ class InternshipRepositoryIntegrationTest {
                 internshipRepository.save(Internship.builder()
                         .student(testStudentProfile)
                         .internshipType(InternshipType.MANDATORY)
-                        .courseCode(i % 2 == 0 ? CourseCode.CS_301 : CourseCode.CS_302)
+                        .courseCode(i % 2 == 0 ? CourseCode.BBM325 : CourseCode.BBM325)
                         .currentStatus(i % 3 == 0 ? InternshipStatus.DRAFT : 
                                       i % 3 == 1 ? InternshipStatus.COMPLETED : InternshipStatus.UNDER_REVIEW)
                         .title("Performance Test Internship " + i)
@@ -411,7 +411,7 @@ class InternshipRepositoryIntegrationTest {
             Internship internship = Internship.builder()
                     .student(testStudentProfile)
                     .internshipType(InternshipType.VOLUNTARY)
-                    .courseCode(CourseCode.CS_401)
+                    .courseCode(CourseCode.BBM425)
                     .currentStatus(InternshipStatus.APPROVED)
                     .title("Enum Test Internship")
                     .startDate(LocalDate.of(2024, 6, 1))
@@ -426,7 +426,7 @@ class InternshipRepositoryIntegrationTest {
             // Then
             assertThat(retrieved).isPresent();
             assertThat(retrieved.get().getInternshipType()).isEqualTo(InternshipType.VOLUNTARY);
-            assertThat(retrieved.get().getCourseCode()).isEqualTo(CourseCode.CS_401);
+            assertThat(retrieved.get().getCourseCode()).isEqualTo(CourseCode.BBM425);
             assertThat(retrieved.get().getCurrentStatus()).isEqualTo(InternshipStatus.APPROVED);
         }
 
@@ -437,7 +437,7 @@ class InternshipRepositoryIntegrationTest {
             Internship internship = Internship.builder()
                     .student(testStudentProfile)
                     .internshipType(InternshipType.MANDATORY)
-                    .courseCode(CourseCode.CS_301)
+                    .courseCode(CourseCode.BBM325)
                     .currentStatus(InternshipStatus.DRAFT)
                     .title("Date Test Internship")
                     .startDate(LocalDate.of(2024, 8, 31)) // End date before start date

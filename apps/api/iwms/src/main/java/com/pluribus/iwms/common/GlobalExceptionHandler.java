@@ -19,6 +19,9 @@ import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
 import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
+import com.pluribus.iwms.common.exception.BadRequestException;
+import com.pluribus.iwms.common.exception.ForbiddenException;
+import com.pluribus.iwms.common.exception.NotFoundException;
 import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
 import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
@@ -43,6 +46,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FaqNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleFaqNotFound(FaqNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ErrorResponse> handleBadRequest(BadRequestException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(ForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
@@ -92,8 +113,33 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(ex.getMessage()));
+        String msg = ex.getMessage() != null ? ex.getMessage() : "invalidArgument";
+        
+        HttpStatus status = switch (msg) {
+            case "fileMissing" -> HttpStatus.BAD_REQUEST;
+            case "invalidFileFormat" -> HttpStatus.BAD_REQUEST;
+            case "fileTooLarge" -> HttpStatus.BAD_REQUEST;
+            case "workingDaysMin20" -> HttpStatus.BAD_REQUEST;
+            case "invalidDateRange" -> HttpStatus.BAD_REQUEST;
+            default -> HttpStatus.BAD_REQUEST;
+        };
+        
+        return ResponseEntity.status(status)
+                .body(new ErrorResponse(msg));
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException ex) {
+        String msg = ex.getMessage() != null ? ex.getMessage() : "runtimeError";
+        
+        HttpStatus status = switch (msg) {
+            case "uploadFailed" -> HttpStatus.INTERNAL_SERVER_ERROR;
+            case "fileReadFailed" -> HttpStatus.INTERNAL_SERVER_ERROR;
+            default -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
+        
+        return ResponseEntity.status(status)
+                .body(new ErrorResponse(msg));
     }
 
     @ExceptionHandler(IllegalStateException.class)
@@ -106,6 +152,11 @@ public class GlobalExceptionHandler {
             case "studentProfileMissing" -> HttpStatus.FORBIDDEN;
             case "courseAlreadyCompleted" -> HttpStatus.CONFLICT;
             case "internshipNotFound" -> HttpStatus.NOT_FOUND;
+            case "userNotFound" -> HttpStatus.NOT_FOUND;
+            case "documentNotFound" -> HttpStatus.NOT_FOUND;
+            case "fileNotReadable" -> HttpStatus.NOT_FOUND;
+            case "internshipDetailsIncomplete" -> HttpStatus.BAD_REQUEST;
+            case "deadlinePassed" -> HttpStatus.BAD_REQUEST;
             default -> HttpStatus.BAD_REQUEST;
         };
 
