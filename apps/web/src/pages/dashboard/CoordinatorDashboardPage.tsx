@@ -1,9 +1,24 @@
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart2, Building2, Bell, AlertTriangle, Clock, Shield, ChevronRight, Users } from 'lucide-react';
+import {
+  BarChart2,
+  Building2,
+  Bell,
+  AlertTriangle,
+  Clock,
+  Shield,
+  ChevronRight,
+  Users,
+  CalendarClock,
+  CalendarDays,
+  CheckCircle2,
+} from 'lucide-react';
 import { useAuth } from '../../features/auth/useAuth';
 import { getInternshipStatistics } from '../../features/statistics/api';
+import { getActivePeriods } from '../../services/internshipPeriod';
+import type { InternshipPeriod } from '../../types/internship';
 
 type BadgeVariant = 'success' | 'warning' | 'danger';
 
@@ -11,10 +26,12 @@ function Badge({ label, variant }: { label: string; variant: BadgeVariant }) {
   const cls: Record<BadgeVariant, string> = {
     success: 'bg-success-subtle text-success border border-success-border',
     warning: 'bg-warning-subtle text-warning border border-warning-border',
-    danger:  'bg-danger-subtle text-danger border border-danger-border',
+    danger: 'bg-danger-subtle text-danger border border-danger-border',
   };
   return (
-    <span className={`inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${cls[variant]}`}>
+    <span
+      className={`inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${cls[variant]}`}
+    >
       {label}
     </span>
   );
@@ -49,40 +66,128 @@ function MetricCard({
   );
 }
 
+function formatDeadlineDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function daysUntilDeadline(iso: string): number {
+  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
+}
+
 export function CoordinatorDashboardPage() {
   const { t } = useTranslation('dashboard');
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [activePeriods, setActivePeriods] = useState<InternshipPeriod[]>([]);
+
+  useEffect(() => {
+    getActivePeriods().then(setActivePeriods).catch(() => {});
+  }, []);
+
+  const currentPeriod = activePeriods[0] ?? null;
+  const daysLeft = currentPeriod ? daysUntilDeadline(currentPeriod.submissionDeadline) : null;
 
   const { data, isLoading } = useQuery({
     queryKey: ['coordinator-dashboard-stats'],
     queryFn: () => getInternshipStatistics({}),
   });
 
-  const statusMap = Object.fromEntries(
-    (data?.statusBreakdown ?? []).map((s) => [s.status, s.count])
-  );
-  const underReviewCount   = statusMap['UNDER_REVIEW'] ?? 0;
-  const submittedCount     = statusMap['SUBMITTED'] ?? 0;
-  const revisionCount      = statusMap['REVISION_REQUIRED'] ?? 0;
-  const pendingTotal       = underReviewCount + submittedCount + revisionCount;
+  const statusMap = Object.fromEntries((data?.statusBreakdown ?? []).map((s) => [s.status, s.count]));
+  const underReviewCount = statusMap['UNDER_REVIEW'] ?? 0;
+  const submittedCount = statusMap['SUBMITTED'] ?? 0;
+  const revisionCount = statusMap['REVISION_REQUIRED'] ?? 0;
+  const pendingTotal = underReviewCount + submittedCount + revisionCount;
 
   const pendingRows = [
-    { label: t('coordinator.underReview'),    count: underReviewCount,  color: 'bg-warning' },
-    { label: t('coordinator.submitted'),      count: submittedCount,    color: 'bg-primary' },
-    { label: t('coordinator.revisionRequired'), count: revisionCount,  color: 'bg-danger' },
+    { label: t('coordinator.underReview'), count: underReviewCount, color: 'bg-warning' },
+    { label: t('coordinator.submitted'), count: submittedCount, color: 'bg-primary' },
+    { label: t('coordinator.revisionRequired'), count: revisionCount, color: 'bg-danger' },
   ].filter((r) => r.count > 0);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-16">
-
       {/* Header */}
       <header>
         <h1 className="text-h1 text-text-primary">{t('coordinator.title')}</h1>
-        {user?.email && (
-          <p className="mt-1 text-body-sm text-text-secondary">{user.email}</p>
-        )}
+        {user?.email && <p className="mt-1 text-body-sm text-text-secondary">{user.email}</p>}
       </header>
+
+      {/* Submission period strip */}
+      <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <h2 className="text-h3 text-text-primary flex items-center gap-2">
+              <CalendarClock size={20} className="text-primary" />
+              Submission deadlines
+            </h2>
+            <p className="mt-1 text-body-sm text-text-secondary">
+              Active internship periods and submission windows for students.
+            </p>
+          </div>
+          <Link
+            to="/coordinator/deadlines"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-border px-4 py-2 text-body-sm font-semibold text-primary hover:bg-surface transition-colors"
+          >
+            Manage →
+          </Link>
+        </div>
+
+        {currentPeriod ? (
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg bg-surface border border-border px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
+                <CheckCircle2 size={11} />
+                Active
+              </span>
+              <span className="text-sm font-medium text-text-primary">
+                {currentPeriod.academicYear} {currentPeriod.semester}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-4 text-xs text-text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays size={13} />
+                Opens:{' '}
+                <span className="font-medium text-text-primary">
+                  {formatDeadlineDate(currentPeriod.submissionStartDate)}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarClock size={13} />
+                Deadline:{' '}
+                <span className="font-medium text-text-primary">
+                  {formatDeadlineDate(currentPeriod.submissionDeadline)}
+                </span>
+              </span>
+            </div>
+            {daysLeft !== null && (
+              <div
+                className={`sm:ml-auto flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium ${
+                  daysLeft < 0
+                    ? 'bg-slate-100 text-slate-500'
+                    : daysLeft <= 7
+                      ? 'bg-red-50 text-red-700'
+                      : 'bg-amber-50 text-amber-700'
+                }`}
+              >
+                {daysLeft <= 7 && daysLeft >= 0 && <AlertTriangle size={13} />}
+                {daysLeft < 0
+                  ? 'Deadline has passed'
+                  : daysLeft === 0
+                    ? 'Deadline is today!'
+                    : `${daysLeft} days until deadline`}
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="mt-4 text-body-sm text-text-secondary">
+            No active period. Define an internship period to open submissions for students.
+          </p>
+        )}
+      </div>
 
       {/* Metric cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -105,9 +210,7 @@ export function CoordinatorDashboardPage() {
           label={t('coordinator.withViolations')}
           value={isLoading ? '—' : (data?.internshipsWithViolations ?? 0)}
           badge={
-            data && data.internshipsWithViolations > 0
-              ? <Badge label="!" variant="danger" />
-              : undefined
+            data && data.internshipsWithViolations > 0 ? <Badge label="!" variant="danger" /> : undefined
           }
         />
         <MetricCard
@@ -116,19 +219,18 @@ export function CoordinatorDashboardPage() {
           label={t('coordinator.complianceScore')}
           value={isLoading ? '—' : `${data?.complianceScore ?? 0}%`}
           badge={
-            data
-              ? <Badge
-                  label={data.complianceScore >= 80 ? '✓' : '!'}
-                  variant={data.complianceScore >= 80 ? 'success' : 'warning'}
-                />
-              : undefined
+            data ? (
+              <Badge
+                label={data.complianceScore >= 80 ? '✓' : '!'}
+                variant={data.complianceScore >= 80 ? 'success' : 'warning'}
+              />
+            ) : undefined
           }
         />
       </div>
 
       {/* Middle row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-
         {/* Pending reviews */}
         <div className="rounded-card bg-card border border-border shadow-card p-6 flex flex-col gap-4">
           <div className="flex items-center gap-2">
@@ -269,7 +371,6 @@ export function CoordinatorDashboardPage() {
           </button>
         </div>
       </div>
-
     </div>
   );
 }
