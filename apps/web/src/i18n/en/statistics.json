@@ -1,18 +1,37 @@
 {
   "pageTitle": "Statistics & Reports",
-  "pageSubtitle": "Performance metrics for internship applications.",
+  "pageSubtitle": "Performance metrics for the current academic cycle.",
   "exportCsv": "Download CSV",
   "exportPdf": "Export PDF",
-  "applyFilters": "Apply Filters",
+  "applyFilters": "APPLY FILTERS",
   "resetFilters": "Reset",
   "filter": {
-    "semester": "Semester (Period ID)",
-    "semesterPlaceholder": "e.g. 1",
-    "startDate": "Start Date",
-    "endDate": "End Date"
+    "semester": "Semester",
+    "dateRange": "Date Range",
+    "department": "Department",
+    "dateRangeError": "Start date cannot be after end date.",
+    "semesterOptions": {
+      "all": "All Semesters",
+      "period1": "Period 1",
+      "period2": "Period 2"
+    },
+    "deptOptions": {
+      "allDepts": "All",
+      "aiEng": "Artificial Intelligence Engineering",
+      "computerEng": "Computer Engineering"
+    }
+  },
+  "badge": {
+    "targetMet": "Target Met",
+    "needsReview": "Needs Review",
+    "compliant": "Compliant"
   },
   "card": {
     "total": "Total Internships",
+    "overallSuccessRate": "Overall Success Rate",
+    "violationRate": "Violation Rate",
+    "totalActive": "Total Active Internships",
+    "totalLabel": "Total",
     "approved": "Approved",
     "approvalRate": "Approval Rate",
     "complianceScore": "Compliance Score",
@@ -26,11 +45,42 @@
   "section": {
     "courseBreakdown": "Distribution by Course",
     "courseBreakdownSub": "Number of internships per course code",
-    "statusBreakdown": "Status Breakdown",
+    "statusBreakdown": "Status Distribution",
     "statusBreakdownSub": "Distribution across all workflow states",
     "compliance": "Compliance Statistics",
-    "complianceSub": "Rule engine evaluation results"
+    "complianceSub": "Rule engine evaluation results",
+    "voluntary": "Voluntary",
+    "mandatory": "Mandatory",
+    "internships": "Internships",
+    "violationTrend": "Violation Trend",
+    "violationTrendSub": "Rule violations over recent weeks",
+    "lastWeeks": "Last 6 Weeks",
+    "verifiedRules": "Verified (No Violations)",
+    "pendingReview": "Under Review",
+    "topCompanies": "Top Recruiting Companies",
+    "topCompaniesSub": "Companies with the most active internships",
+    "viewAllPartners": "View All Partners"
   },
+  "table": {
+    "company": "Company",
+    "sector": "Sector",
+    "activeInterns": "Active / Interns",
+    "successRate": "Avg. Success Rate"
+  },
+  "status": {
+    "APPROVED": "Approved",
+    "COMPLETED": "Completed",
+    "REJECTED": "Rejected",
+    "UNDER_REVIEW": "Under Review",
+    "REVISION_REQUIRED": "Revision Required",
+    "RULE_CHECK_FAILED": "Rule Check Failed",
+    "SUBMITTED": "Submitted",
+    "WAITING_COMPANY_CONFIRMATION": "Waiting Company Confirmation",
+    "WAITING_DOCUMENTS": "Waiting Documents",
+    "INVALIDATED": "Invalidated",
+    "DRAFT": "Draft"
+  },
+  "comingSoon": "Coming soon",
   "empty": "No internship data found for the selected filters.",
   "loading": "Loading statistics...",
   "error": "Statistics could not be loaded. Please try again."

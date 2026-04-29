@@ -14,5 +14,9 @@ public record InternshipStatisticsResponse(
         List<CourseCodeCountDTO> courseCodeBreakdown,
         long totalRuleViolations,
         long internshipsWithViolations,
-        double complianceScore
+        double complianceScore,
+        long lateSubmissionCount,
+        int lateSubmissionRate,
+        List<RuleBreakdownDTO> ruleBreakdown,
+        List<DepartmentBreakdownDTO> departmentBreakdown
 ) {}

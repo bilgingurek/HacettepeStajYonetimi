@@ -1,0 +1,59 @@
+{
+  "pageTitle": "Companies & Partners",
+  "pageSubtitle": "All approved partner companies and internship statistics.",
+  "search": "Search by company name...",
+  "table": {
+    "company": "Company",
+    "sector": "Sector",
+    "status": "Status",
+    "activeInterns": "Interns",
+    "action": "Action"
+  },
+  "status": {
+    "APPROVED": "Approved",
+    "PENDING_APPROVAL": "Pending",
+    "DRAFT": "Draft",
+    "REJECTED": "Rejected",
+    "SUSPENDED": "Suspended",
+    "ARCHIVED": "Archived"
+  },
+  "noInterns": "No active interns",
+  "empty": "No companies found.",
+  "loading": "Loading companies...",
+  "error": "Could not load companies. Please try again.",
+  "detail": {
+    "back": "Back to Companies",
+    "website": "Website",
+    "address": "Address",
+    "noDescription": "No description available.",
+    "stats": {
+      "totalInterns": "Total Interns",
+      "approved": "Approved",
+      "underReview": "Under Review",
+      "completed": "Completed"
+    },
+    "internshipsTitle": "Internships",
+    "internshipsSub": "All internships registered at this company",
+    "internTable": {
+      "student": "Student",
+      "number": "Number",
+      "course": "Course",
+      "status": "Status",
+      "dates": "Dates",
+      "days": "Days"
+    },
+    "noDates": "—",
+    "emptyInternships": "No internships registered at this company yet.",
+    "loadingInternships": "Loading internships..."
+  },
+  "sector": {
+    "TECHNOLOGY": "TECHNOLOGY",
+    "AEROSPACE": "AEROSPACE",
+    "DEFENSE": "DEFENSE",
+    "SOFTWARE": "SOFTWARE",
+    "FINANCE": "FINANCE",
+    "HEALTHCARE": "HEALTHCARE",
+    "ENERGY": "ENERGY",
+    "MANUFACTURING": "MANUFACTURING"
+  }
+}

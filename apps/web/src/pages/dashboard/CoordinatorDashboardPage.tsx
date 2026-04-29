@@ -1,71 +1,275 @@
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { Button } from "../../components/Button";
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { BarChart2, Building2, Bell, AlertTriangle, Clock, Shield, ChevronRight, Users } from 'lucide-react';
+import { useAuth } from '../../features/auth/useAuth';
+import { getInternshipStatistics } from '../../features/statistics/api';
+
+type BadgeVariant = 'success' | 'warning' | 'danger';
+
+function Badge({ label, variant }: { label: string; variant: BadgeVariant }) {
+  const cls: Record<BadgeVariant, string> = {
+    success: 'bg-success-subtle text-success border border-success-border',
+    warning: 'bg-warning-subtle text-warning border border-warning-border',
+    danger:  'bg-danger-subtle text-danger border border-danger-border',
+  };
+  return (
+    <span className={`inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${cls[variant]}`}>
+      {label}
+    </span>
+  );
+}
+
+function MetricCard({
+  icon,
+  label,
+  value,
+  badge,
+  iconBg,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string | number;
+  badge?: React.ReactNode;
+  iconBg: string;
+}) {
+  return (
+    <div className="rounded-card bg-card border border-border shadow-card p-5 flex items-center gap-4">
+      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+        {icon}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-caption text-text-muted uppercase tracking-wide mb-0.5">{label}</p>
+        <div className="flex items-end gap-2">
+          <p className="text-2xl font-bold text-text-primary leading-none">{value}</p>
+          {badge}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function CoordinatorDashboardPage() {
-    const { t } = useTranslation("dashboard");
-    const navigate = useNavigate();
+  const { t } = useTranslation('dashboard');
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
-    return (
-        <div className="flex flex-col gap-section-gap">
-            <section>
-                <h1 className="text-h1 text-text-primary">{t("coordinator.title")}</h1>
-                <p className="mt-1 text-body-sm text-text-secondary">
-                    {t("coordinator.subtitle")}
-                </p>
-            </section>
+  const { data, isLoading } = useQuery({
+    queryKey: ['coordinator-dashboard-stats'],
+    queryFn: () => getInternshipStatistics({}),
+  });
 
-            <section className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                <div className="flex flex-col gap-card-gap lg:flex-row lg:items-center lg:justify-between">
-                    <div className="max-w-[40rem]">
-                        <div className="inline-flex rounded-badge bg-primary-subtle px-control-padding-x py-control-padding-y text-micro text-primary">
-                            {t("notifications.roles.COORDINATOR")}
-                        </div>
-                        <h2 className="mt-3 text-h2 text-text-primary">
-                            {t("notifications.cta.title")}
-                        </h2>
-                        <p className="mt-2 text-body-sm text-text-secondary">
-                            {t("notifications.cta.description")}
-                        </p>
-                    </div>
+  const statusMap = Object.fromEntries(
+    (data?.statusBreakdown ?? []).map((s) => [s.status, s.count])
+  );
+  const underReviewCount   = statusMap['UNDER_REVIEW'] ?? 0;
+  const submittedCount     = statusMap['SUBMITTED'] ?? 0;
+  const revisionCount      = statusMap['REVISION_REQUIRED'] ?? 0;
+  const pendingTotal       = underReviewCount + submittedCount + revisionCount;
 
-                    <div className="flex justify-start lg:justify-end">
-                        <Button
-                            type="button"
-                            onClick={() => navigate("/coordinator/notifications/create")}
-                        >
-                            {t("notifications.cta.button")}
-                        </Button>
-                    </div>
-                </div>
-            </section>
+  const pendingRows = [
+    { label: t('coordinator.underReview'),    count: underReviewCount,  color: 'bg-warning' },
+    { label: t('coordinator.submitted'),      count: submittedCount,    color: 'bg-primary' },
+    { label: t('coordinator.revisionRequired'), count: revisionCount,  color: 'bg-danger' },
+  ].filter((r) => r.count > 0);
 
-            <div className="grid gap-content-gap lg:grid-cols-3">
-                <div className="flex flex-col gap-content-gap lg:col-span-2">
-                    <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                        <h2 className="text-h3 text-text-primary">{t("coordinator.pendingReviewsTitle")}</h2>
-                        <p className="mt-2 text-body text-text-secondary">
-                            {t("coordinator.pendingReviewsDesc")}
-                        </p>
-                    </div>
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 pb-16">
 
-                    <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                        <h2 className="text-h3 text-text-primary">{t("coordinator.ruleValidationTitle")}</h2>
-                        <p className="mt-2 text-body text-text-secondary">
-                            {t("coordinator.ruleValidationDesc")}
-                        </p>
-                    </div>
-                </div>
+      {/* Header */}
+      <header>
+        <h1 className="text-h1 text-text-primary">{t('coordinator.title')}</h1>
+        {user?.email && (
+          <p className="mt-1 text-body-sm text-text-secondary">{user.email}</p>
+        )}
+      </header>
 
-                <div className="flex flex-col gap-content-gap">
-                    <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-                        <h2 className="text-h3 text-text-primary">{t("coordinator.submissionDeadlinesTitle")}</h2>
-                        <p className="mt-2 text-body-sm text-text-secondary">
-                            {t("coordinator.submissionDeadlinesDesc")}
-                        </p>
-                    </div>
-                </div>
+      {/* Metric cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <MetricCard
+          icon={<Users size={20} className="text-primary" />}
+          iconBg="bg-primary-subtle"
+          label={t('coordinator.totalInternships')}
+          value={isLoading ? '—' : (data?.total ?? 0)}
+        />
+        <MetricCard
+          icon={<Clock size={20} className="text-warning" />}
+          iconBg="bg-warning-subtle"
+          label={t('coordinator.pendingReview')}
+          value={isLoading ? '—' : pendingTotal}
+          badge={pendingTotal > 0 ? <Badge label="!" variant="warning" /> : undefined}
+        />
+        <MetricCard
+          icon={<AlertTriangle size={20} className="text-danger" />}
+          iconBg="bg-danger-subtle"
+          label={t('coordinator.withViolations')}
+          value={isLoading ? '—' : (data?.internshipsWithViolations ?? 0)}
+          badge={
+            data && data.internshipsWithViolations > 0
+              ? <Badge label="!" variant="danger" />
+              : undefined
+          }
+        />
+        <MetricCard
+          icon={<Shield size={20} className="text-success" />}
+          iconBg="bg-success-subtle"
+          label={t('coordinator.complianceScore')}
+          value={isLoading ? '—' : `${data?.complianceScore ?? 0}%`}
+          badge={
+            data
+              ? <Badge
+                  label={data.complianceScore >= 80 ? '✓' : '!'}
+                  variant={data.complianceScore >= 80 ? 'success' : 'warning'}
+                />
+              : undefined
+          }
+        />
+      </div>
+
+      {/* Middle row */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+        {/* Pending reviews */}
+        <div className="rounded-card bg-card border border-border shadow-card p-6 flex flex-col gap-4">
+          <div className="flex items-center gap-2">
+            <Clock size={18} className="text-warning" />
+            <h2 className="text-h3 text-text-primary">{t('coordinator.pendingReviewsTitle')}</h2>
+          </div>
+
+          {isLoading ? (
+            <p className="text-body-sm text-text-muted py-4 text-center">{t('coordinator.loading')}</p>
+          ) : pendingRows.length === 0 ? (
+            <div className="flex items-center gap-2 py-4">
+              <Shield size={16} className="text-success" />
+              <p className="text-body-sm text-success font-medium">{t('coordinator.noData')}</p>
             </div>
+          ) : (
+            <div className="space-y-3">
+              {pendingRows.map((row) => (
+                <div key={row.label} className="flex items-center gap-3">
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${row.color}`} />
+                  <span className="text-body-sm text-text-secondary flex-1">{row.label}</span>
+                  <span className="text-body-sm font-bold text-text-primary">{row.count}</span>
+                </div>
+              ))}
+              <div className="border-t border-border pt-3 flex items-center justify-between">
+                <span className="text-caption text-text-muted">Toplam</span>
+                <span className="text-body-sm font-bold text-text-primary">{pendingTotal}</span>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => navigate('/coordinator/applications')}
+            className="mt-auto w-full rounded-control border border-border py-2 text-body-sm font-semibold text-text-secondary hover:bg-surface transition-colors"
+          >
+            {t('coordinator.goToApplications')}
+          </button>
         </div>
-    );
+
+        {/* Rule violations */}
+        <div className="rounded-card bg-card border border-border shadow-card p-6 flex flex-col gap-4">
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={18} className="text-danger" />
+            <h2 className="text-h3 text-text-primary">{t('coordinator.ruleValidationTitle')}</h2>
+          </div>
+
+          {isLoading ? (
+            <p className="text-body-sm text-text-muted py-4 text-center">{t('coordinator.loading')}</p>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between rounded-lg bg-danger-subtle border border-danger/20 px-4 py-3">
+                <span className="text-body-sm text-danger font-medium">{t('coordinator.withViolations')}</span>
+                <span className="text-xl font-bold text-danger">{data?.internshipsWithViolations ?? 0}</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-surface px-4 py-3">
+                <span className="text-body-sm text-text-secondary">{t('coordinator.totalViolations')}</span>
+                <span className="text-xl font-bold text-text-primary">{data?.totalRuleViolations ?? 0}</span>
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-caption text-text-muted">
+                  <span>{t('coordinator.complianceScore')}</span>
+                  <span className="font-semibold text-text-primary">{data?.complianceScore ?? 0}%</span>
+                </div>
+                <div className="h-2 rounded-full bg-border overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-700"
+                    style={{
+                      width: `${data?.complianceScore ?? 0}%`,
+                      background: (data?.complianceScore ?? 0) >= 80 ? '#16a34a' : '#d97706',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => navigate('/coordinator/statistics')}
+            className="mt-auto w-full rounded-control border border-border py-2 text-body-sm font-semibold text-text-secondary hover:bg-surface transition-colors"
+          >
+            {t('coordinator.goToStatistics')}
+          </button>
+        </div>
+      </div>
+
+      {/* Quick links */}
+      <div>
+        <h2 className="text-h3 text-text-primary mb-3">{t('coordinator.quickLinks')}</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => navigate('/coordinator/statistics')}
+            className="rounded-card bg-card border border-border shadow-card p-5 flex items-center gap-4 hover:border-primary/40 hover:shadow-md transition-all text-left group"
+          >
+            <div className="w-11 h-11 rounded-xl bg-primary-subtle flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
+              <BarChart2 size={20} className="text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="text-body-sm font-semibold text-text-primary">{t('coordinator.quickStatistics')}</p>
+            </div>
+            <ChevronRight size={16} className="text-text-muted group-hover:text-primary transition-colors" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/coordinator/companies')}
+            className="rounded-card bg-card border border-border shadow-card p-5 flex items-center gap-4 hover:border-primary/40 hover:shadow-md transition-all text-left group"
+          >
+            <div className="w-11 h-11 rounded-xl bg-primary-subtle flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
+              <Building2 size={20} className="text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="text-body-sm font-semibold text-text-primary">{t('coordinator.quickCompanies')}</p>
+            </div>
+            <ChevronRight size={16} className="text-text-muted group-hover:text-primary transition-colors" />
+          </button>
+        </div>
+      </div>
+
+      {/* Notification CTA */}
+      <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle flex items-center justify-center flex-shrink-0 mt-0.5">
+              <Bell size={18} className="text-primary" />
+            </div>
+            <div>
+              <h2 className="text-h3 text-text-primary">{t('notifications.cta.title')}</h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/coordinator/notifications/create')}
+            className="flex-shrink-0 rounded-control bg-primary px-5 py-2 text-body-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          >
+            {t('notifications.cta.button')}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  );
 }

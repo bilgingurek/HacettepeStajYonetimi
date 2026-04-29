@@ -1,15 +1,49 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BarChart2, AlertTriangle, Download } from 'lucide-react';
+import { BarChart2, AlertTriangle, Download, FileDown } from 'lucide-react';
 import { getInternshipStatistics, exportStatisticsToCsv } from '../../features/statistics/api';
-import { StatSummaryCard } from '../../features/statistics/components/StatSummaryCard';
+import { exportStatisticsToPdf } from '../../features/statistics/pdf';
+import { getCompanies } from '../../features/company/api';
 import { HorizontalBarChart } from '../../features/statistics/components/HorizontalBarChart';
 import { StatisticsFilterBar } from '../../features/statistics/components/StatisticsFilterBar';
+import { DonutChart } from '../../features/statistics/components/DonutChart';
 import type { StatisticsFilter } from '../../features/statistics/types';
+
+const DONUT_COLORS = ['#3830A1', '#0284c7', '#16a34a', '#d97706', '#7c3aed'];
+
+const DEPT_LABELS: Record<string, string> = {
+  'Computer Engineering': 'Bilgisayar Mühendisliği',
+  'Artificial Intelligence Engineering': 'Yapay Zeka Mühendisliği',
+};
+
+function companyAbbr(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+}
+
+type BadgeVariant = 'success' | 'warning' | 'danger';
+
+function Badge({ label, variant }: { label: string; variant: BadgeVariant }) {
+  const cls: Record<BadgeVariant, string> = {
+    success: 'bg-success-subtle text-success border border-success-border',
+    warning: 'bg-warning-subtle text-warning border border-warning-border',
+    danger: 'bg-danger-subtle text-danger border border-danger-border',
+  };
+  return (
+    <span className={`inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${cls[variant]}`}>
+      {label}
+    </span>
+  );
+}
+
 
 export function CoordinatorStatisticsPage() {
   const { t } = useTranslation('statistics');
+  const { t: tCompanies } = useTranslation('companies');
+  const navigate = useNavigate();
   const [filter, setFilter] = useState<Partial<StatisticsFilter>>({});
 
   const { data, isLoading, isError, error } = useQuery({
@@ -17,29 +51,63 @@ export function CoordinatorStatisticsPage() {
     queryFn: () => getInternshipStatistics(filter),
   });
 
-  const courseItems = (data?.courseCodeBreakdown ?? []).map((r) => ({
-    label: r.courseCode,
-    count: r.count,
-  }));
+  const { data: companiesData } = useQuery({
+    queryKey: ['coordinator-companies'],
+    queryFn: getCompanies,
+  });
 
-  const statusItems = (data?.statusBreakdown ?? [])
-    .filter((r) => r.status !== 'DRAFT')
-    .map((r) => ({ label: r.status, count: r.count }))
-    .sort((a, b) => b.count - a.count);
+  const topCompanies = [...(companiesData ?? [])].sort((a, b) => b.internshipCount - a.internshipCount).slice(0, 4);
+
+  const activeTotal = data ? data.total - data.draftCount : 0;
+
+  const mandatoryCount = data ? data.courseCodeBreakdown.reduce((s, x) => s + x.count, 0) : 0;
+  const voluntaryCount = data ? data.total - mandatoryCount : 0;
+
+  const donutSlices = data
+    ? (() => {
+        const slices = data.courseCodeBreakdown.map((c, i) => ({
+          label: c.courseCode,
+          value: c.count,
+          color: DONUT_COLORS[i % DONUT_COLORS.length],
+        }));
+        if (voluntaryCount > 0) {
+          slices.push({
+            label: t('section.voluntary'),
+            value: voluntaryCount,
+            color: DONUT_COLORS[slices.length % DONUT_COLORS.length],
+          });
+        }
+        return slices;
+      })()
+    : [];
+
+  const statusBars = (data?.statusBreakdown ?? [])
+    .filter((s) => s.status !== 'DRAFT')
+    .sort((a, b) => b.count - a.count)
+    .map((s) => ({ label: t(`status.${s.status}`, { defaultValue: s.status }), count: s.count }));
+
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-16">
+    <div className="mx-auto max-w-7xl space-y-6 pb-16">
+
       {/* Header */}
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-h1 text-primary flex items-center gap-2">
-            <BarChart2 size={26} />
+          <h1 className="text-h1 text-text-primary flex items-center gap-2">
+            <BarChart2 size={26} className="text-primary" />
             {t('pageTitle')}
           </h1>
-          <p className="mt-1 text-body-sm text-text-secondary">{t('pageSubtitle')}</p>
         </div>
-
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center flex-wrap">
+          <button
+            type="button"
+            disabled={!data}
+            onClick={() => data && exportStatisticsToPdf(data, companiesData ?? [])}
+            className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-body-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <FileDown size={14} />
+            {t('exportPdf')}
+          </button>
           <button
             type="button"
             disabled={!data}
@@ -57,14 +125,14 @@ export function CoordinatorStatisticsPage() {
 
       {/* Loading */}
       {isLoading && (
-        <div className="rounded-card bg-card border border-border shadow-card p-card-padding text-center">
+        <div className="rounded-card bg-card border border-border shadow-card p-12 text-center">
           <p className="text-body-sm text-text-muted">{t('loading')}</p>
         </div>
       )}
 
       {/* Error */}
       {isError && (
-        <div className="rounded-card bg-danger-subtle border border-danger/20 p-card-padding flex items-start gap-3">
+        <div className="rounded-card bg-danger-subtle border border-danger/20 p-6 flex items-start gap-3">
           <AlertTriangle size={18} className="shrink-0 text-danger mt-0.5" />
           <p className="text-body-sm text-text-primary">
             {(error as Error)?.message ?? t('error')}
@@ -72,74 +140,238 @@ export function CoordinatorStatisticsPage() {
         </div>
       )}
 
-      {/* Empty state */}
+      {/* Empty */}
       {!isLoading && !isError && data && data.total === 0 && (
-        <div className="rounded-card bg-card border border-border shadow-card p-card-padding text-center">
+        <div className="rounded-card bg-card border border-border shadow-card p-12 text-center space-y-2">
+          <BarChart2 size={36} className="mx-auto text-text-muted" />
           <p className="text-body-sm text-text-muted">{t('empty')}</p>
         </div>
       )}
 
-      {/* Content */}
+      {/* ── Content ────────────────────────────────────────── */}
       {data && data.total > 0 && (
         <>
-          {/* Summary cards */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <StatSummaryCard
-              label={t('card.total')}
-              value={data.total}
-              accent="default"
-            />
-            <StatSummaryCard
-              label={t('card.approvalRate')}
-              value={`${data.approvalRate}%`}
-              sub={`${data.approvedCount + data.completedCount} / ${data.total - data.draftCount} ${t('card.approved').toLowerCase()}`}
-              accent="success"
-            />
-            <StatSummaryCard
-              label={t('card.complianceScore')}
-              value={`${data.complianceScore}%`}
-              sub={`${data.internshipsWithViolations} ${t('card.withViolations').toLowerCase()}`}
-              accent={data.complianceScore >= 80 ? 'success' : 'warning'}
-            />
-            <StatSummaryCard
-              label={t('card.violations')}
-              value={data.totalRuleViolations}
-              accent={data.totalRuleViolations > 0 ? 'danger' : 'success'}
-            />
+          {/* Metric cards */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+
+            {/* Overall Success Rate */}
+            <div className="rounded-card bg-card border border-border shadow-card p-5 flex flex-col gap-3">
+              <Badge
+                label={data.approvalRate >= 70 ? t('badge.targetMet') : t('badge.needsReview')}
+                variant={data.approvalRate >= 70 ? 'success' : 'warning'}
+              />
+              <div>
+                <p className="text-caption text-text-muted uppercase tracking-wide mb-1">
+                  {t('card.overallSuccessRate')}
+                </p>
+                <p className="text-3xl font-bold text-text-primary leading-none">
+                  {data.approvalRate}%
+                </p>
+              </div>
+            </div>
+
+            {/* Late Submission Rate */}
+            <div className="rounded-card bg-card border border-border shadow-card p-5 flex flex-col gap-3">
+              <Badge
+                label={data.lateSubmissionRate > 10 ? t('badge.needsReview') : t('badge.compliant')}
+                variant={data.lateSubmissionRate > 10 ? 'warning' : 'success'}
+              />
+              <div>
+                <p className="text-caption text-text-muted uppercase tracking-wide mb-1">
+                  {t('card.lateSubmissionRate')}
+                </p>
+                <p className="text-3xl font-bold text-text-primary leading-none">
+                  {data.lateSubmissionRate}%
+                </p>
+              </div>
+            </div>
+
+            {/* Total Active */}
+            <div className="rounded-card bg-card border border-border shadow-card p-5 flex flex-col justify-between">
+              <p className="text-caption text-text-muted uppercase tracking-wide">
+                {t('card.totalActive')}
+              </p>
+              <div>
+                <p className="text-3xl font-bold text-primary leading-none">{activeTotal}</p>
+                <p className="text-caption text-text-muted mt-1">
+                  {t('card.totalLabel')}: {data.total}
+                </p>
+              </div>
+            </div>
+
+            {/* Compliance Score */}
+            <div className="rounded-card bg-card border border-border shadow-card p-5 flex flex-col gap-3">
+              <Badge
+                label={data.complianceScore >= 80 ? t('badge.compliant') : t('badge.needsReview')}
+                variant={data.complianceScore >= 80 ? 'success' : 'warning'}
+              />
+              <div>
+                <p className="text-caption text-text-muted uppercase tracking-wide mb-1">
+                  {t('card.complianceScore')}
+                </p>
+                <p className="text-3xl font-bold text-text-primary leading-none">
+                  {data.complianceScore}%
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Charts row */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Course breakdown */}
-            <div className="rounded-card bg-card border border-border shadow-card p-6 space-y-4">
-              <div>
-                <h2 className="text-h3 text-text-primary">{t('section.courseBreakdown')}</h2>
-                <p className="text-caption text-text-muted mt-0.5">{t('section.courseBreakdownSub')}</p>
-              </div>
-              <HorizontalBarChart items={courseItems} colorClass="bg-primary" />
-            </div>
 
-            {/* Status breakdown */}
-            <div className="rounded-card bg-card border border-border shadow-card p-6 space-y-4">
+            {/* Status distribution */}
+            <div className="rounded-card bg-card border border-border shadow-card p-6 space-y-5">
               <div>
                 <h2 className="text-h3 text-text-primary">{t('section.statusBreakdown')}</h2>
-                <p className="text-caption text-text-muted mt-0.5">{t('section.statusBreakdownSub')}</p>
               </div>
-              <HorizontalBarChart items={statusItems} colorClass="bg-success" />
+              <HorizontalBarChart items={statusBars} colorClass="bg-primary" />
+            </div>
+
+            {/* Donut — course distribution */}
+            <div className="rounded-card bg-card border border-border shadow-card p-6 flex flex-col gap-5">
+              <h2 className="text-h3 text-text-primary">{t('section.courseBreakdown')}</h2>
+              <div className="flex-1 flex items-center">
+                <DonutChart
+                  slices={donutSlices}
+                  centerValue={data.total}
+                  centerLabel={t('section.internships')}
+                />
+              </div>
+
+              {/* Mandatory vs Voluntary split */}
+              <div className="border-t border-border pt-4 space-y-2">
+                <div className="flex items-center justify-between text-caption text-text-muted mb-1">
+                  <span>{t('section.mandatory')} <span className="font-semibold text-text-primary">{mandatoryCount}</span></span>
+                  <span>{t('section.voluntary')} <span className="font-semibold text-text-primary">{voluntaryCount}</span></span>
+                </div>
+                <div className="h-2 rounded-full bg-border overflow-hidden flex">
+                  {data.total > 0 && (
+                    <>
+                      <div
+                        className="h-full transition-all duration-500"
+                        style={{ width: `${(mandatoryCount / data.total) * 100}%`, background: DONUT_COLORS[0] }}
+                      />
+                      <div
+                        className="h-full transition-all duration-500"
+                        style={{ width: `${(voluntaryCount / data.total) * 100}%`, background: DONUT_COLORS[2] }}
+                      />
+                    </>
+                  )}
+                </div>
+                <div className="flex items-center gap-4 text-caption text-text-muted">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full inline-block" style={{ background: DONUT_COLORS[0] }} />
+                    {t('section.mandatory')}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full inline-block" style={{ background: DONUT_COLORS[2] }} />
+                    {t('section.voluntary')}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Compliance detail */}
-          <div className="rounded-card bg-card border border-border shadow-card p-6">
-            <div className="mb-4">
-              <h2 className="text-h3 text-text-primary">{t('section.compliance')}</h2>
-              <p className="text-caption text-text-muted mt-0.5">{t('section.complianceSub')}</p>
+          {/* Lower row — real data */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+            {/* Rule breakdown */}
+            <div className="rounded-card bg-card border border-border shadow-card p-6 space-y-5">
+              <div>
+                <h2 className="text-h3 text-text-primary">{t('section.ruleBreakdown')}</h2>
+              </div>
+              {data.ruleBreakdown.length === 0 ? (
+                <p className="text-body-sm text-text-muted text-center py-4">{t('section.noRuleData')}</p>
+              ) : (
+                <HorizontalBarChart
+                  items={data.ruleBreakdown.map((r) => ({
+                    label: t(`rule.${r.ruleCode}`, { defaultValue: r.ruleCode }),
+                    count: r.count,
+                  }))}
+                  colorClass="bg-danger"
+                />
+              )}
             </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <StatSummaryCard label={t('card.approved')} value={data.approvedCount} accent="success" />
-              <StatSummaryCard label={t('card.completed')} value={data.completedCount} accent="info" />
-              <StatSummaryCard label={t('card.rejected')} value={data.rejectedCount} accent="danger" />
-              <StatSummaryCard label={t('card.underReview')} value={data.underReviewCount} accent="warning" />
+
+            {/* Department breakdown */}
+            <div className="rounded-card bg-card border border-border shadow-card p-6 space-y-5">
+              <div>
+                <h2 className="text-h3 text-text-primary">{t('section.deptBreakdown')}</h2>
+              </div>
+              {data.departmentBreakdown.length === 0 ? (
+                <p className="text-body-sm text-text-muted text-center py-4">{t('section.noDeptData')}</p>
+              ) : (
+                <HorizontalBarChart
+                  items={data.departmentBreakdown.map((d) => ({
+                    label: DEPT_LABELS[d.department] ?? d.department,
+                    count: d.count,
+                  }))}
+                  colorClass="bg-primary"
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Top companies */}
+          <div className="rounded-card bg-card border border-border shadow-card p-6">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-h3 text-text-primary">{t('section.topCompanies')}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/coordinator/companies')}
+                className="text-body-sm text-primary font-medium hover:underline transition-colors"
+              >
+                {t('section.viewAllPartners')}
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-body-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    {(['table.company', 'table.sector', 'table.activeInterns'] as const).map((key) => (
+                      <th key={key} className="text-left pb-2 pr-6 text-caption font-medium text-text-muted uppercase tracking-wide">
+                        {t(key)}
+                      </th>
+                    ))}
+                    <th className="pb-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {topCompanies.map((co) => (
+                    <tr key={co.id} className="border-b border-border/50 hover:bg-card-hover transition-colors">
+                      <td className="py-3 pr-6">
+                        <div className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-lg bg-primary-subtle text-primary text-caption font-bold flex items-center justify-center flex-shrink-0">
+                            {companyAbbr(co.name)}
+                          </span>
+                          <span className="font-medium text-text-primary">{co.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 pr-6">
+                        {co.sector ? (
+                          <span className="text-caption px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary font-semibold">
+                            {tCompanies(`sector.${co.sector}`, { defaultValue: co.sector })}
+                          </span>
+                        ) : (
+                          <span className="text-text-muted">—</span>
+                        )}
+                      </td>
+                      <td className="py-3 pr-6 font-medium text-text-primary">{co.internshipCount}</td>
+                      <td className="py-3">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/coordinator/companies/${co.id}`)}
+                          className="text-primary hover:opacity-70 transition-opacity text-base"
+                        >
+                          ↗
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </>

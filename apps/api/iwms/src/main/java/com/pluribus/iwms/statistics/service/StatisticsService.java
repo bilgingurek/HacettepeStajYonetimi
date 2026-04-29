@@ -3,21 +3,25 @@ package com.pluribus.iwms.statistics.service;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
 import com.pluribus.iwms.internship.repository.InternshipRepository;
 import com.pluribus.iwms.rules.repository.RuleViolationRepository;
-import com.pluribus.iwms.statistics.dto.CourseCodeCountDTO;
-import com.pluribus.iwms.statistics.dto.InternshipStatisticsResponse;
-import com.pluribus.iwms.statistics.dto.StatusCountDTO;
+import com.pluribus.iwms.statistics.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class StatisticsService {
+
+    private static final Set<String> VALID_DEPARTMENTS = Set.of(
+            "Computer Engineering", "Artificial Intelligence Engineering"
+    );
 
     private final InternshipRepository internshipRepository;
     private final RuleViolationRepository ruleViolationRepository;
@@ -26,12 +30,19 @@ public class StatisticsService {
     public InternshipStatisticsResponse getStatistics(Long academicPeriodId, LocalDate startDate, LocalDate endDate) {
 
         boolean hasDates = startDate != null && endDate != null;
+
         List<Object[]> statusRows = hasDates
                 ? internshipRepository.countByStatusWithDates(academicPeriodId, startDate, endDate)
                 : internshipRepository.countByStatus(academicPeriodId);
+
         List<Object[]> courseRows = hasDates
                 ? internshipRepository.countByCourseCodeWithDates(academicPeriodId, startDate, endDate)
                 : internshipRepository.countByCourseCode(academicPeriodId);
+
+        List<Object[]> deptRows = hasDates
+                ? internshipRepository.countByDepartmentWithDates(academicPeriodId, startDate, endDate)
+                : internshipRepository.countByDepartment(academicPeriodId);
+
         List<Long> internshipIds = hasDates
                 ? internshipRepository.findIdsWithDates(academicPeriodId, startDate, endDate)
                 : internshipRepository.findIds(academicPeriodId);
@@ -44,15 +55,20 @@ public class StatisticsService {
                 .map(row -> new CourseCodeCountDTO(row[0].toString(), (Long) row[1]))
                 .collect(Collectors.toList());
 
+        List<DepartmentBreakdownDTO> departmentBreakdown = deptRows.stream()
+                .filter(row -> VALID_DEPARTMENTS.contains(row[0].toString()))
+                .map(row -> new DepartmentBreakdownDTO(row[0].toString(), (Long) row[1]))
+                .collect(Collectors.toList());
+
         Map<String, Long> statusMap = statusBreakdown.stream()
                 .collect(Collectors.toMap(StatusCountDTO::status, StatusCountDTO::count));
 
         long total = statusBreakdown.stream().mapToLong(StatusCountDTO::count).sum();
-        long approvedCount = statusMap.getOrDefault(InternshipStatus.APPROVED.name(), 0L);
-        long rejectedCount = statusMap.getOrDefault(InternshipStatus.REJECTED.name(), 0L);
-        long completedCount = statusMap.getOrDefault(InternshipStatus.COMPLETED.name(), 0L);
+        long approvedCount  = statusMap.getOrDefault(InternshipStatus.APPROVED.name(),    0L);
+        long rejectedCount  = statusMap.getOrDefault(InternshipStatus.REJECTED.name(),    0L);
+        long completedCount = statusMap.getOrDefault(InternshipStatus.COMPLETED.name(),   0L);
         long underReviewCount = statusMap.getOrDefault(InternshipStatus.UNDER_REVIEW.name(), 0L);
-        long draftCount = statusMap.getOrDefault(InternshipStatus.DRAFT.name(), 0L);
+        long draftCount     = statusMap.getOrDefault(InternshipStatus.DRAFT.name(),       0L);
 
         long decided = approvedCount + rejectedCount + completedCount;
         double approvalRate = decided > 0 ? (double) (approvedCount + completedCount) / decided * 100.0 : 0.0;
@@ -60,15 +76,29 @@ public class StatisticsService {
         long totalViolations = 0L;
         long internshipsWithViolations = 0L;
         double complianceScore = 100.0;
+        long lateSubmissionCount = 0L;
+        List<RuleBreakdownDTO> ruleBreakdown = Collections.emptyList();
 
         if (!internshipIds.isEmpty()) {
             totalViolations = ruleViolationRepository.countFailedByInternshipIds(internshipIds);
             internshipsWithViolations = ruleViolationRepository.countInternshipsWithFailedViolations(internshipIds);
+            lateSubmissionCount = ruleViolationRepository.countLateSubmissions(internshipIds);
+
             long activeTotal = total - draftCount;
             complianceScore = activeTotal > 0
                     ? (double) (activeTotal - internshipsWithViolations) / activeTotal * 100.0
                     : 100.0;
+
+            ruleBreakdown = ruleViolationRepository.countByRuleCodeForInternshipIds(internshipIds)
+                    .stream()
+                    .map(row -> new RuleBreakdownDTO(row[0].toString(), (Long) row[1]))
+                    .collect(Collectors.toList());
         }
+
+        long activeForRate = total - draftCount;
+        int lateSubmissionRate = activeForRate > 0
+                ? (int) Math.round((double) lateSubmissionCount / activeForRate * 100.0)
+                : 0;
 
         return new InternshipStatisticsResponse(
                 total,
@@ -82,7 +112,11 @@ public class StatisticsService {
                 courseBreakdown,
                 totalViolations,
                 internshipsWithViolations,
-                Math.round(complianceScore * 10.0) / 10.0
+                Math.round(complianceScore * 10.0) / 10.0,
+                lateSubmissionCount,
+                lateSubmissionRate,
+                ruleBreakdown,
+                departmentBreakdown
         );
     }
 }

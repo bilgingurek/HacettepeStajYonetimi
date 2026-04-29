@@ -19,4 +19,10 @@ public interface RuleViolationRepository extends JpaRepository<RuleViolation, Lo
 
     @Query("SELECT COUNT(DISTINCT rv.internshipId) FROM RuleViolation rv WHERE rv.status = 'FAILED' AND rv.internshipId IN :ids")
     long countInternshipsWithFailedViolations(@Param("ids") Collection<Long> ids);
+
+    @Query("SELECT rv.ruleCode, COUNT(rv) FROM RuleViolation rv WHERE rv.status = 'FAILED' AND rv.internshipId IN :ids GROUP BY rv.ruleCode ORDER BY COUNT(rv) DESC")
+    List<Object[]> countByRuleCodeForInternshipIds(@Param("ids") Collection<Long> ids);
+
+    @Query("SELECT COUNT(DISTINCT rv.internshipId) FROM RuleViolation rv WHERE rv.ruleCode = 'DEADLINE_SUBMISSION_WINDOW' AND rv.status = 'FAILED' AND rv.internshipId IN :ids")
+    long countLateSubmissions(@Param("ids") Collection<Long> ids);
 }

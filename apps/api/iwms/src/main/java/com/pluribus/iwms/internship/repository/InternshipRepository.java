@@ -39,5 +39,16 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
 
     @Query("SELECT i.id FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end")
     List<Long> findIdsWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
+
+    @Query("SELECT i.companyId, COUNT(i) FROM Internship i WHERE i.companyId IS NOT NULL GROUP BY i.companyId")
+    List<Object[]> countByCompanyId();
+
+    List<Internship> findByCompanyId(Long companyId);
+
+    @Query("SELECT i.student.department, COUNT(i) FROM Internship i WHERE i.student.department IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) GROUP BY i.student.department ORDER BY COUNT(i) DESC")
+    List<Object[]> countByDepartment(@Param("periodId") Long periodId);
+
+    @Query("SELECT i.student.department, COUNT(i) FROM Internship i WHERE i.student.department IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.student.department ORDER BY COUNT(i) DESC")
+    List<Object[]> countByDepartmentWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 }
 

@@ -8,6 +8,16 @@ export interface CourseCodeCountDTO {
   count: number;
 }
 
+export interface RuleBreakdownDTO {
+  ruleCode: string;
+  count: number;
+}
+
+export interface DepartmentBreakdownDTO {
+  department: string;
+  count: number;
+}
+
 export interface InternshipStatisticsResponse {
   total: number;
   approvedCount: number;
@@ -21,6 +31,10 @@ export interface InternshipStatisticsResponse {
   totalRuleViolations: number;
   internshipsWithViolations: number;
   complianceScore: number;
+  lateSubmissionCount: number;
+  lateSubmissionRate: number;
+  ruleBreakdown: RuleBreakdownDTO[];
+  departmentBreakdown: DepartmentBreakdownDTO[];
 }
 
 export interface StatisticsFilter {

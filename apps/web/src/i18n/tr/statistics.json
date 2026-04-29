@@ -1,18 +1,38 @@
 {
   "pageTitle": "İstatistikler ve Raporlar",
-  "pageSubtitle": "Staj başvurularına ait performans metrikleri.",
+  "pageSubtitle": "Mevcut akademik dönem için performans metrikleri.",
   "exportCsv": "CSV İndir",
   "exportPdf": "PDF Dışa Aktar",
-  "applyFilters": "Filtrele",
+  "applyFilters": "FİLTRELE",
   "resetFilters": "Sıfırla",
   "filter": {
-    "semester": "Dönem (Period ID)",
-    "semesterPlaceholder": "örn. 1",
-    "startDate": "Başlangıç Tarihi",
-    "endDate": "Bitiş Tarihi"
+    "semester": "Dönem",
+    "dateRange": "TARİH ARALIĞI",
+    "department": "Bölüm",
+    "dateRangeError": "Başlangıç tarihi bitiş tarihinden sonra olamaz.",
+    "semesterOptions": {
+      "all": "Tüm Dönemler",
+      "period1": "Dönem 1",
+      "period2": "Dönem 2"
+    },
+    "deptOptions": {
+      "allDepts": "Hepsi",
+      "aiEng": "Yapay Zeka Mühendisliği",
+      "computerEng": "Bilgisayar Mühendisliği"
+    }
+  },
+  "badge": {
+    "targetMet": "Hedef Tutturuldu",
+    "needsReview": "İNCELEME GEREKLİ",
+    "compliant": "Uyumlu"
   },
   "card": {
     "total": "Toplam Staj",
+    "overallSuccessRate": "Genel Başarı Oranı",
+    "lateSubmissionRate": "Geç Başvuru Oranı",
+    "lateSubmissionSub": "Süre aşımı ihlali olan başvuru",
+    "totalActive": "AKTİF STAJ SAYISI",
+    "totalLabel": "Toplam",
     "approved": "Onaylanan",
     "approvalRate": "Onay Oranı",
     "complianceScore": "Uyumluluk Skoru",
@@ -28,9 +48,47 @@
     "courseBreakdownSub": "Her ders kodu için staj sayısı",
     "statusBreakdown": "Durum Dağılımı",
     "statusBreakdownSub": "Tüm iş akışı durumlarındaki dağılım",
-    "compliance": "Uyumluluk İstatistikleri",
-    "complianceSub": "Kural motoru değerlendirme sonuçları"
+    "voluntary": "Gönüllü",
+    "mandatory": "Zorunlu",
+    "internships": "Staj",
+    "ruleBreakdown": "Kural İhlali Türleri",
+    "ruleBreakdownSub": "En sık tetiklenen kural ihlalleri",
+    "deptBreakdown": "Bölüme Göre Dağılım",
+    "deptBreakdownSub": "Bölüm başına staj sayısı",
+    "topCompanies": "En Fazla Stajyer Kabul Eden Şirketler",
+    "topCompaniesSub": "En fazla aktif stajyeri olan şirketler",
+    "viewAllPartners": "Tüm Ortakları Gör",
+    "noRuleData": "Kural ihlali verisi bulunamadı.",
+    "noDeptData": "Bölüm verisi bulunamadı."
   },
+  "table": {
+    "company": "ŞİRKET",
+    "sector": "Sektör",
+    "activeInterns": "AKTİF / STAJYER",
+    "successRate": "Ort. Başarı Oranı"
+  },
+  "rule": {
+    "NO_FIRST_YEAR_INTERNSHIP": "Birinci Yıl Yasağı",
+    "DUPLICATE_ORGANIZATION": "Tekrarlı Şirket",
+    "MINIMUM_DURATION": "Minimum Süre",
+    "DEADLINE_SUBMISSION_WINDOW": "Başvuru Süresi",
+    "ENGLISH_REPORT": "İngilizce Rapor",
+    "REQUIRED_DOCUMENTS": "Gerekli Belgeler"
+  },
+  "status": {
+    "APPROVED": "Onaylanan",
+    "COMPLETED": "Tamamlanan",
+    "REJECTED": "Reddedilen",
+    "UNDER_REVIEW": "İncelemede",
+    "REVISION_REQUIRED": "Revizyon Gerekli",
+    "RULE_CHECK_FAILED": "Kural Kontrolü Başarısız",
+    "SUBMITTED": "Gönderildi",
+    "WAITING_COMPANY_CONFIRMATION": "Şirket Onayı Bekleniyor",
+    "WAITING_DOCUMENTS": "Belgeler Bekleniyor",
+    "INVALIDATED": "Geçersiz",
+    "DRAFT": "Taslak"
+  },
+  "comingSoon": "Yakında",
   "empty": "Seçilen filtreler için staj verisi bulunamadı.",
   "loading": "İstatistikler yükleniyor...",
   "error": "İstatistikler yüklenemedi. Lütfen tekrar deneyin."
