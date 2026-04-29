@@ -46,6 +46,15 @@ target/
 coverage/
 
 # ========================
+# Test outputs and uploads
+# ========================
+output.txt
+test.out
+test_output.txt
+test-uploads/
+uploads/
+
+# ========================
 # Misc
 # ========================
 *.swp
