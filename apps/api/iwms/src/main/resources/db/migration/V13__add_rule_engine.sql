@@ -10,7 +10,7 @@ CREATE TABLE rule_configs (
     value_type      VARCHAR(20)  NOT NULL DEFAULT 'STRING',
     enabled         BOOLEAN      NOT NULL DEFAULT TRUE,
     scope_type      VARCHAR(20)  NOT NULL DEFAULT 'GLOBAL',
-    academic_period_id BIGINT,
+    internship_period BIGINT,
     updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_by      VARCHAR(255),
 

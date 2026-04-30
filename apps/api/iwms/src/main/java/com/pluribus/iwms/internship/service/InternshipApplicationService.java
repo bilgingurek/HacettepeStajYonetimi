@@ -44,14 +44,14 @@ public class InternshipApplicationService {
         return applicationRepository
                 .findByStudentIdOrderByCreatedAtDesc(profileOpt.get().getId())
                 .stream()
-                .map(i -> InternshipApplicationResponse.from(i, resolvePeriod(i.getAcademicPeriodId())))
+                .map(i -> InternshipApplicationResponse.from(i, resolvePeriod(i.getInternshipPeriod())))
                 .toList();
     }
 
-    private InternshipPeriod resolvePeriod(Long academicPeriodId) {
-        if (academicPeriodId == null) {
+    private InternshipPeriod resolvePeriod(Long internshipPeriod) {
+        if (internshipPeriod == null) {
             return null;
         }
-        return periodRepository.findById(academicPeriodId).orElse(null);
+        return periodRepository.findById(internshipPeriod).orElse(null);
     }
 }

@@ -47,7 +47,7 @@ class RuleConfigServiceTest {
         c.setValueType("INT");
         c.setEnabled(enabled);
         c.setScopeType("GLOBAL");
-        c.setAcademicPeriodId(null);
+        c.setInternshipPeriod(null);
         c.setUpdatedAt(Instant.now());
         c.setUpdatedBy(null);
         return c;
@@ -225,7 +225,7 @@ class RuleConfigServiceTest {
         assertThat(dto.valueType()).isEqualTo("INT");
         assertThat(dto.enabled()).isTrue();
         assertThat(dto.scopeType()).isEqualTo("GLOBAL");
-        assertThat(dto.academicPeriodId()).isNull();
+        assertThat(dto.internshipPeriod()).isNull();
         assertThat(dto.updatedAt()).isEqualTo(now);
         assertThat(dto.updatedBy()).isEqualTo("system");
     }

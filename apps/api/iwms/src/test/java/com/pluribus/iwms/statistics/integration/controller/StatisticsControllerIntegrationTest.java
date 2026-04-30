@@ -50,7 +50,7 @@ class StatisticsControllerIntegrationTest {
     @Test
     void getStatistics_asCoordinator_returnsRealAggregatesFromDatabase() throws Exception {
         mockMvc.perform(get("/api/coordinator/statistics")
-                        .param("academicPeriodId", "1")
+                        .param("internshipPeriod", "1")
                         .header("Authorization", "Bearer " + coordinatorToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total", is(6)))
@@ -75,7 +75,7 @@ class StatisticsControllerIntegrationTest {
     @Test
     void getStatistics_withDateFilter_limitsRowsBeforeCalculatingRates() throws Exception {
         mockMvc.perform(get("/api/coordinator/statistics")
-                        .param("academicPeriodId", "1")
+                        .param("internshipPeriod", "1")
                         .param("startDate", "2025-06-01")
                         .param("endDate", "2025-08-31")
                         .header("Authorization", "Bearer " + coordinatorToken))
@@ -92,7 +92,7 @@ class StatisticsControllerIntegrationTest {
     @Test
     void getStatistics_asAdmin_isAllowed() throws Exception {
         mockMvc.perform(get("/api/coordinator/statistics")
-                        .param("academicPeriodId", "1")
+                        .param("internshipPeriod", "1")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
     }

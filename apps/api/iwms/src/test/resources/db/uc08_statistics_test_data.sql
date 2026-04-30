@@ -71,7 +71,7 @@ VALUES
     ('Archived Test', 'DEFENSE', 'Archived company', 'https://archived.example', 'Ankara', 'ARCHIVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id, company_id,
+    student_id, internship_type, course_code, internship_period, company_id,
     title, start_date, end_date, working_days, current_status, created_at, updated_at
 )
 SELECT sp.id, 'MANDATORY', 'BBM325', 1, c.id,
@@ -82,7 +82,7 @@ JOIN companies c ON c.name = 'ASELSAN Test'
 WHERE u.email = 'student.cs@hacettepe.edu.tr';
 
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id, company_id,
+    student_id, internship_type, course_code, internship_period, company_id,
     title, start_date, end_date, working_days, current_status, created_at, updated_at
 )
 SELECT sp.id, 'MANDATORY', 'BBM425', 1, c.id,
@@ -93,7 +93,7 @@ JOIN companies c ON c.name = 'BAYKAR Test'
 WHERE u.email = 'student.cs@hacettepe.edu.tr';
 
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id, company_id,
+    student_id, internship_type, course_code, internship_period, company_id,
     title, start_date, end_date, working_days, current_status, created_at, updated_at
 )
 SELECT sp.id, 'VOLUNTARY', NULL, 1, NULL,
@@ -103,7 +103,7 @@ JOIN users u ON sp.user_id = u.id
 WHERE u.email = 'student.cs@hacettepe.edu.tr';
 
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id, company_id,
+    student_id, internship_type, course_code, internship_period, company_id,
     title, start_date, end_date, working_days, current_status, created_at, updated_at
 )
 SELECT sp.id, 'MANDATORY', 'BBM325', 1, c.id,
@@ -114,7 +114,7 @@ JOIN companies c ON c.name = 'ASELSAN Test'
 WHERE u.email = 'student.ai@hacettepe.edu.tr';
 
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id, company_id,
+    student_id, internship_type, course_code, internship_period, company_id,
     title, start_date, end_date, working_days, current_status, created_at, updated_at
 )
 SELECT sp.id, 'MANDATORY', 'BBM425', 1, c.id,
@@ -125,7 +125,7 @@ JOIN companies c ON c.name = 'BAYKAR Test'
 WHERE u.email = 'student.ai@hacettepe.edu.tr';
 
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id, company_id,
+    student_id, internship_type, course_code, internship_period, company_id,
     title, start_date, end_date, working_days, current_status, created_at, updated_at
 )
 SELECT sp.id, 'MANDATORY', 'BBM325', 1, c.id,
@@ -136,7 +136,7 @@ JOIN companies c ON c.name = 'ASELSAN Test'
 WHERE u.email = 'student.invalid@hacettepe.edu.tr';
 
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id, company_id,
+    student_id, internship_type, course_code, internship_period, company_id,
     title, start_date, end_date, working_days, current_status, created_at, updated_at
 )
 SELECT sp.id, 'MANDATORY', 'BBM325', 2, c.id,
@@ -155,7 +155,7 @@ SELECT i.id, 'DEADLINE_SUBMISSION_WINDOW', 'Deadline Submission Window', 'APPLIC
 FROM internships i
 JOIN student_profiles sp ON i.student_id = sp.id
 JOIN users u ON sp.user_id = u.id
-WHERE u.email = 'student.cs@hacettepe.edu.tr' AND i.course_code = 'BBM325' AND i.academic_period_id = 1;
+WHERE u.email = 'student.cs@hacettepe.edu.tr' AND i.course_code = 'BBM325' AND i.internship_period = 1;
 
 INSERT INTO rule_violations (
     internship_id, rule_code, rule_name, phase, status, severity,
@@ -166,7 +166,7 @@ SELECT i.id, 'DEADLINE_SUBMISSION_WINDOW', 'Deadline Submission Window', 'APPLIC
 FROM internships i
 JOIN student_profiles sp ON i.student_id = sp.id
 JOIN users u ON sp.user_id = u.id
-WHERE u.email = 'student.ai@hacettepe.edu.tr' AND i.course_code = 'BBM425' AND i.academic_period_id = 1;
+WHERE u.email = 'student.ai@hacettepe.edu.tr' AND i.course_code = 'BBM425' AND i.internship_period = 1;
 
 INSERT INTO rule_violations (
     internship_id, rule_code, rule_name, phase, status, severity,
@@ -177,7 +177,7 @@ SELECT i.id, 'MINIMUM_DURATION', 'Minimum Duration', 'APPLICATION',
 FROM internships i
 JOIN student_profiles sp ON i.student_id = sp.id
 JOIN users u ON sp.user_id = u.id
-WHERE u.email = 'student.ai@hacettepe.edu.tr' AND i.course_code = 'BBM425' AND i.academic_period_id = 1;
+WHERE u.email = 'student.ai@hacettepe.edu.tr' AND i.course_code = 'BBM425' AND i.internship_period = 1;
 
 INSERT INTO rule_violations (
     internship_id, rule_code, rule_name, phase, status, severity,
@@ -188,7 +188,7 @@ SELECT i.id, 'DUPLICATE_ORGANIZATION', 'Duplicate Organization', 'APPLICATION',
 FROM internships i
 JOIN student_profiles sp ON i.student_id = sp.id
 JOIN users u ON sp.user_id = u.id
-WHERE u.email = 'student.invalid@hacettepe.edu.tr' AND i.course_code = 'BBM325' AND i.academic_period_id = 1;
+WHERE u.email = 'student.invalid@hacettepe.edu.tr' AND i.course_code = 'BBM325' AND i.internship_period = 1;
 
 INSERT INTO rule_violations (
     internship_id, rule_code, rule_name, phase, status, severity,
@@ -199,4 +199,4 @@ SELECT i.id, 'REQUIRED_DOCUMENTS', 'Required Documents', 'APPLICATION',
 FROM internships i
 JOIN student_profiles sp ON i.student_id = sp.id
 JOIN users u ON sp.user_id = u.id
-WHERE u.email = 'student.ai@hacettepe.edu.tr' AND i.course_code = 'BBM325' AND i.academic_period_id = 1;
+WHERE u.email = 'student.ai@hacettepe.edu.tr' AND i.course_code = 'BBM325' AND i.internship_period = 1;

@@ -10,7 +10,7 @@ public record RuleConfigDTO(
         String valueType,
         boolean enabled,
         String scopeType,
-        Long academicPeriodId,
+        Long internshipPeriod,
         Instant updatedAt,
         String updatedBy
 ) {}

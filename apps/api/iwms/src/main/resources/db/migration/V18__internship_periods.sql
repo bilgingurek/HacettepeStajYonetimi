@@ -26,10 +26,6 @@ CREATE INDEX idx_internship_periods_is_active  ON internship_periods (is_active)
 CREATE INDEX idx_internship_periods_deadline   ON internship_periods (submission_deadline);
 CREATE INDEX idx_internship_periods_created_by ON internship_periods (created_by);
 
--- internships.academic_period_id sütununu internship_periods tablosuna bağla
-ALTER TABLE internships
-    ADD CONSTRAINT fk_internships_period
-        FOREIGN KEY (academic_period_id) REFERENCES internship_periods (id) ON DELETE SET NULL;
 
 -- Demo: Koordinatör için Spring 2025 dönemi
 INSERT INTO internship_periods (
@@ -45,10 +41,10 @@ SELECT
     TRUE,
     u.id
 FROM users u
-JOIN user_roles ur ON u.id = ur.user_id
-JOIN roles r       ON ur.role_id = r.id
+         JOIN user_roles ur ON u.id = ur.user_id
+         JOIN roles r       ON ur.role_id = r.id
 WHERE r.name = 'COORDINATOR'
-LIMIT 1;
+    LIMIT 1;
 
 -- Demo: Öğrenciler için student_profiles seed (eğer yoksa)
 INSERT INTO student_profiles (
@@ -63,14 +59,14 @@ SELECT
     'FULL_TIME',
     'ELIGIBLE'
 FROM users u
-JOIN user_roles ur ON u.id = ur.user_id
-JOIN roles r       ON ur.role_id = r.id
+         JOIN user_roles ur ON u.id = ur.user_id
+         JOIN roles r       ON ur.role_id = r.id
 WHERE r.name = 'STUDENT'
-ON CONFLICT (user_id) DO NOTHING;
+    ON CONFLICT (user_id) DO NOTHING;
 
 -- Demo: İlk öğrenci için SUBMITTED başvurusu
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id,
+    student_id, internship_type, course_code, internship_period,
     title, start_date, end_date, working_days, current_status
 )
 SELECT
@@ -84,17 +80,17 @@ SELECT
     60,
     'SUBMITTED'
 FROM student_profiles sp
-JOIN users u           ON sp.user_id = u.id
-JOIN user_roles ur     ON u.id = ur.user_id
-JOIN roles r           ON ur.role_id = r.id
-CROSS JOIN (SELECT id FROM internship_periods ORDER BY id LIMIT 1) ip
+         JOIN users u           ON sp.user_id = u.id
+         JOIN user_roles ur     ON u.id = ur.user_id
+         JOIN roles r           ON ur.role_id = r.id
+         CROSS JOIN (SELECT id FROM internship_periods ORDER BY id LIMIT 1) ip
 WHERE r.name = 'STUDENT'
 ORDER BY sp.id
-LIMIT 1;
+    LIMIT 1;
 
 -- Demo: İkinci öğrenci için UNDER_REVIEW başvurusu
 INSERT INTO internships (
-    student_id, internship_type, course_code, academic_period_id,
+    student_id, internship_type, course_code, internship_period,
     title, start_date, end_date, working_days, current_status
 )
 SELECT
@@ -108,11 +104,16 @@ SELECT
     65,
     'UNDER_REVIEW'
 FROM student_profiles sp
-JOIN users u           ON sp.user_id = u.id
-JOIN user_roles ur     ON u.id = ur.user_id
-JOIN roles r           ON ur.role_id = r.id
-CROSS JOIN (SELECT id FROM internship_periods ORDER BY id LIMIT 1) ip
+         JOIN users u           ON sp.user_id = u.id
+         JOIN user_roles ur     ON u.id = ur.user_id
+         JOIN roles r           ON ur.role_id = r.id
+         CROSS JOIN (SELECT id FROM internship_periods ORDER BY id LIMIT 1) ip
 WHERE r.name = 'STUDENT'
 ORDER BY sp.id
 OFFSET 1
-LIMIT 1;
+    LIMIT 1;
+
+-- internships.internship_period sütununu internship_periods tablosuna bağla
+ALTER TABLE internships
+    ADD CONSTRAINT fk_internships_period
+        FOREIGN KEY (internship_period) REFERENCES internship_periods (id) ON DELETE SET NULL;
