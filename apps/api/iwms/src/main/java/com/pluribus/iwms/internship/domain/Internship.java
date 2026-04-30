@@ -35,8 +35,8 @@ public class Internship {
     @Column(name = "course_code")
     private CourseCode courseCode;
 
-    @Column(name = "academic_period_id")
-    private Long academicPeriodId;
+    @Column(name = "internship_period")
+    private Long internshipPeriod;
 
     @Column(name = "company_id")
     private Long companyId;
