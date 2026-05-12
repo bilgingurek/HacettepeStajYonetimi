@@ -42,6 +42,7 @@ import { CoordinatorStatisticsPage } from '../pages/dashboard/CoordinatorStatist
 import { CoordinatorCompaniesPage } from '../pages/dashboard/CoordinatorCompaniesPage';
 import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorCompanyDetailPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { InternshipHistoryPage } from '../features/student/history/pages/InternshipHistoryPage';
 
 export function AppRouter() {
     return (
@@ -99,6 +100,14 @@ export function AppRouter() {
                     <Route path="report-upload" element={<StudentInternshipReportUploadPage />} />
                     <Route path="review" element={<StudentInternshipReviewPage />} />
                 </Route>
+                <Route
+                    path="/student/history"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <InternshipHistoryPage />
+                        </RoleProtectedRoute>
+                    }
+                />
                 <Route
                     path="/coordinator/dashboard"
                     element={

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { History } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
 
 export function StudentDashboardPage() {
     const { t } = useTranslation(['common', 'dashboard']);
+    const navigate = useNavigate();
     const [message, setMessage] = useState<string | null>(null);
 
     useEffect(() => {
@@ -26,6 +29,31 @@ export function StudentDashboardPage() {
                     {t('dashboard:subtitle')}
                 </p>
             </section>
+
+            <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-subtle text-primary">
+                            <History size={18} />
+                        </div>
+                        <div>
+                            <h2 className="text-h3 text-text-primary">
+                                {t('dashboard:history.entryTitle')}
+                            </h2>
+                            <p className="mt-1 text-body-sm text-text-secondary">
+                                {t('dashboard:history.entryDesc')}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/student/history')}
+                        className="rounded-control bg-primary px-5 py-2 text-body-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+                    >
+                        {t('dashboard:history.entryButton')}
+                    </button>
+                </div>
+            </div>
 
             <div className="grid grid-cols-3 gap-6">
                 <div className="col-span-2 space-y-6">

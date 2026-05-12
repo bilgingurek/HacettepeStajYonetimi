@@ -189,5 +189,38 @@
       "INVALIDATED": "Geçersiz",
       "COMPLETED": "Tamamlandı"
     }
+  },
+  "history": {
+    "pageTitle": "Staj Geçmişi",
+    "subtitle": "Geçmiş staj başvurularınız ve sonuçları.",
+    "entryTitle": "Staj Geçmişi",
+    "entryDesc": "Geçmiş staj başvurularınızı ve sonuçlarını görüntüleyin.",
+    "entryButton": "Geçmişi Aç",
+    "tableCourse": "Ders",
+    "tableTitle": "Başlık",
+    "tableDates": "Dönem",
+    "tableWorkingDays": "Çalışma Günü",
+    "tableStatus": "Sonuç",
+    "tableReviewer": "İnceleyen",
+    "tableReviewedAt": "İnceleme Tarihi",
+    "loading": "Geçmiş yükleniyor...",
+    "empty": "Henüz geçmiş bir stajınız bulunmuyor.",
+    "serverError": "Geçmiş yüklenemedi. Lütfen tekrar deneyin.",
+    "reviewerLabel": "İnceleyen",
+    "reviewedAtLabel": "İnceleme tarihi",
+    "reviewMessageLabel": "Geri Bildirim",
+    "status": {
+      "UNDER_REVIEW": "İnceleniyor",
+      "APPROVED": "Onaylandı",
+      "REJECTED": "Reddedildi",
+      "REVISION_REQUIRED": "Revizyon Gerekli",
+      "DRAFT": "Taslak",
+      "SUBMITTED": "Gönderildi",
+      "RULE_CHECK_FAILED": "Kural Kontrolü Başarısız",
+      "WAITING_COMPANY_CONFIRMATION": "Şirket Onayı Bekleniyor",
+      "WAITING_DOCUMENTS": "Belge Bekleniyor",
+      "INVALIDATED": "Geçersiz",
+      "COMPLETED": "Tamamlandı"
+    }
   }
 }
