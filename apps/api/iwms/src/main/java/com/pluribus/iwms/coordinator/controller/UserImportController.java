@@ -3,7 +3,7 @@ package com.pluribus.iwms.coordinator.controller;
 import com.pluribus.iwms.coordinator.dto.CreateStudentRequest;
 import com.pluribus.iwms.coordinator.dto.CreateStudentResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
-import com.pluribus.iwms.coordinator.service.StudentImportService;
+import com.pluribus.iwms.coordinator.service.UserImportService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,9 +20,9 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/coordinator/students")
 @RequiredArgsConstructor
-public class StudentImportController {
+public class UserImportController {
 
-    private final StudentImportService studentImportService;
+    private final UserImportService userImportService;
 
     /**
      * Upload an .xlsx file to import or update student accounts in bulk.
@@ -33,7 +33,7 @@ public class StudentImportController {
     public ResponseEntity<StudentImportResultResponse> importStudents(
             @RequestParam("file") MultipartFile file) {
 
-        StudentImportResultResponse result = studentImportService.importStudents(file);
+        StudentImportResultResponse result = userImportService.importStudents(file);
         return ResponseEntity.ok(result);
     }
 
@@ -46,7 +46,7 @@ public class StudentImportController {
     public ResponseEntity<CreateStudentResponse> createStudent(
             @Valid @RequestBody CreateStudentRequest request) {
 
-        CreateStudentResponse response = studentImportService.createStudent(request);
+        CreateStudentResponse response = userImportService.createStudent(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

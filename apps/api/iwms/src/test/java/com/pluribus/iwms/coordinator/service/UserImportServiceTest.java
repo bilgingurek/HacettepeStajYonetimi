@@ -34,12 +34,12 @@ import com.pluribus.iwms.student.domain.StudentProfile;
 import com.pluribus.iwms.student.repository.StudentProfileRepository;
 
 /**
- * Unit tests for StudentImportService.
+ * Unit tests for UserImportService (CSV import path).
  * The ExcelStudentParser is mocked out — we exercise the orchestration logic only.
  */
 @ExtendWith(MockitoExtension.class)
 @org.mockito.junit.jupiter.MockitoSettings(strictness = Strictness.LENIENT)
-class StudentImportServiceTest {
+class UserImportServiceTest {
 
     @Mock private ExcelStudentParser parser;
     @Mock private StudentImportValidationService validationService;
@@ -49,7 +49,7 @@ class StudentImportServiceTest {
     @Mock private StudentProfileRepository studentProfileRepository;
 
     @InjectMocks
-    private StudentImportService service;
+    private UserImportService service;
 
     private Role studentRole;
     private MockMultipartFile dummyFile;

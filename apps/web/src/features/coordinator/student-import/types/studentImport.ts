@@ -34,7 +34,7 @@ export interface TeachingAssistantFields {
     department: string;
 }
 
-// ─── Create User Request ───────────────────────────────────────────────────────
+// ─── Create User Request (frontend internal model) ────────────────────────────
 
 export interface CreateUserRequest {
     firstName: string;
@@ -45,6 +45,50 @@ export interface CreateUserRequest {
     studentFields?: StudentFields;
     coordinatorFields?: CoordinatorFields;
     teachingAssistantFields?: TeachingAssistantFields;
+}
+
+// ─── API Wire Shapes ──────────────────────────────────────────────────────────
+//
+// These match the actual JSON bodies accepted / returned by the backend.
+//
+
+/** POST /api/coordinator/students/create  (STUDENT only) */
+export interface CreateStudentApiRequest {
+    firstName: string;
+    lastName: string;
+    email: string;
+    studentNumber: string;
+    department: string;
+    classYear: number;
+    programType?: string;
+    mandatoryInternshipEligibilityStatus: string;
+}
+
+/** POST /api/coordinator/users/create  (COORDINATOR | SUPERVISOR | TEACHING_ASSISTANT) */
+export interface CreateGenericUserApiRequest {
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: UserManagementRole;
+    department?: string;
+}
+
+export interface CreateStudentApiResponse {
+    userId: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+    studentNumber: string;
+    message: string;
+}
+
+export interface CreateUserApiResponse {
+    userId: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    message: string;
 }
 
 // ─── Bulk Upload ───────────────────────────────────────────────────────────────
