@@ -359,6 +359,11 @@ export const Topbar = ({
               {/* Profil Bilgileri */}
               <button
                 type="button"
+                id="topbar-profile-btn"
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  navigate('/profile');
+                }}
                 className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-body-sm text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
               >
                 <User size={16} />

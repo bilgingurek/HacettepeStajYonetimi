@@ -41,6 +41,7 @@ import { ApplicationDetailPage } from '../features/coordinator/review/pages/Appl
 import { CoordinatorStatisticsPage } from '../pages/dashboard/CoordinatorStatisticsPage';
 import { CoordinatorCompaniesPage } from '../pages/dashboard/CoordinatorCompaniesPage';
 import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorCompanyDetailPage';
+import { ProfilePage } from '../features/profile/ProfilePage';
 
 export function AppRouter() {
     return (
@@ -271,6 +272,15 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
                             <CoordinatorCompanyDetailPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                {/* Profile — all authenticated roles */}
+                <Route
+                    path="/profile"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT', 'COORDINATOR', 'SUPERVISOR', 'ADMIN', 'TEACHING_ASSISTANT']}>
+                            <ProfilePage />
                         </RoleProtectedRoute>
                     }
                 />
