@@ -1,0 +1,33 @@
+{
+  "subtitle": "View and update your account information.",
+  "accountInfo": "Account Information",
+  "personalInfo": "Personal Information",
+  "studentInfo": "Student Information",
+  "departmentInfo": "Department Information",
+  "email": "Email",
+  "accountStatus": "Account Status",
+  "role": "Role",
+  "department": "Department",
+  "profileStatus": "Profile Status",
+  "studentNumber": "Student Number",
+  "classYear": "Class Year",
+  "programType": "Program Type",
+  "internshipEligibility": "Internship Eligibility",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "saveSuccess": "Changes saved.",
+  "saveError": "Could not save changes. Please try again.",
+  "loadError": "Could not load your profile. Please try again.",
+  "unavailable": "Profile unavailable.",
+  "roles": {
+    "STUDENT": "Student",
+    "COORDINATOR": "Coordinator",
+    "ADMIN": "Administrator",
+    "SUPERVISOR": "Supervisor",
+    "TEACHING_ASSISTANT": "Teaching Assistant"
+  },
+  "validation": {
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required"
+  }
+}

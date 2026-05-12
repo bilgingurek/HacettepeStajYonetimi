@@ -4,7 +4,7 @@ import com.pluribus.iwms.auth.security.JwtAuthFilter;
 import com.pluribus.iwms.auth.security.JwtTokenProvider;
 import com.pluribus.iwms.auth.security.UserDetailsServiceImpl;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
-import com.pluribus.iwms.coordinator.service.StudentImportService;
+import com.pluribus.iwms.coordinator.service.UserImportService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,14 +28,14 @@ import org.springframework.context.annotation.Import;
 
 import com.pluribus.iwms.common.config.SecurityConfig;
 
-@WebMvcTest(StudentImportController.class)
+@WebMvcTest(UserImportController.class)
 @Import(SecurityConfig.class)
-class StudentImportControllerSecurityTest {
+class UserImportControllerSecurityTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean private StudentImportService studentImportService;
+    @MockitoBean private UserImportService userImportService;
     @MockitoBean private UserDetailsServiceImpl userDetailsService;
     @MockitoBean private JwtTokenProvider jwtTokenProvider;
     @MockitoBean private JwtAuthFilter jwtAuthFilter;
@@ -59,7 +59,7 @@ class StudentImportControllerSecurityTest {
                 new byte[]{1, 2, 3}
         );
 
-        when(studentImportService.importStudents(any()))
+        when(userImportService.importStudents(any()))
                 .thenReturn(StudentImportResultResponse.success(0, 0, 0));
     }
 

@@ -74,7 +74,7 @@ export const singleUserSchema = baseSchema.superRefine((data, ctx) => {
         }
     }
 
-    if (data.role === 'COORDINATOR' || data.role === 'TEACHING_ASSISTANT') {
+    if (data.role === 'COORDINATOR' || data.role === 'TEACHING_ASSISTANT' || data.role === 'SUPERVISOR') {
         if (!data.department || data.department.trim() === '') {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,

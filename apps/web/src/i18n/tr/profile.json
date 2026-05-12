@@ -1,0 +1,33 @@
+{
+  "subtitle": "Hesap bilgilerinizi görüntüleyin ve güncelleyin.",
+  "accountInfo": "Hesap Bilgileri",
+  "personalInfo": "Kişisel Bilgiler",
+  "studentInfo": "Öğrenci Bilgileri",
+  "departmentInfo": "Bölüm Bilgileri",
+  "email": "E-posta",
+  "accountStatus": "Hesap Durumu",
+  "role": "Rol",
+  "department": "Bölüm",
+  "profileStatus": "Profil Durumu",
+  "studentNumber": "Öğrenci Numarası",
+  "classYear": "Sınıf",
+  "programType": "Program Türü",
+  "internshipEligibility": "Staj Yeterliliği",
+  "firstName": "Ad",
+  "lastName": "Soyad",
+  "saveSuccess": "Değişiklikler kaydedildi.",
+  "saveError": "Değişiklikler kaydedilemedi. Lütfen tekrar deneyin.",
+  "loadError": "Profiliniz yüklenemedi. Lütfen tekrar deneyin.",
+  "unavailable": "Profil bilgisi alınamadı.",
+  "roles": {
+    "STUDENT": "Öğrenci",
+    "COORDINATOR": "Koordinatör",
+    "ADMIN": "Yönetici",
+    "SUPERVISOR": "Danışman",
+    "TEACHING_ASSISTANT": "Araştırma Görevlisi"
+  },
+  "validation": {
+    "firstNameRequired": "Ad boş bırakılamaz",
+    "lastNameRequired": "Soyad boş bırakılamaz"
+  }
+}
