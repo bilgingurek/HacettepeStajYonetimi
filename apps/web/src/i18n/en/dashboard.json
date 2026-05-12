@@ -222,5 +222,71 @@
       "INVALIDATED": "Invalidated",
       "COMPLETED": "Completed"
     }
+  },
+  "studentHome": {
+    "welcome": "Welcome back, {{name}}",
+    "subtitle": "Here is a quick look at your internship journey today.",
+    "fallbackName": "Student",
+    "unknown": "—",
+    "loading": "Loading...",
+    "metrics": {
+      "eligibility": "Eligibility",
+      "completedCourses": "Completed Courses",
+      "pastInternships": "Past Internships",
+      "unreadNotifications": "Unread Notifications",
+      "newBadge": "New"
+    },
+    "eligibility": {
+      "ELIGIBLE": "Eligible",
+      "NOT_ELIGIBLE": "Not Eligible",
+      "BLOCKED": "Blocked"
+    },
+    "eligibilityNotice": {
+      "NOT_ELIGIBLE": {
+        "title": "You are not eligible to apply yet",
+        "body": "Complete the prerequisite courses to unlock internship applications."
+      },
+      "BLOCKED": {
+        "title": "Your internship eligibility is blocked",
+        "body": "Contact your coordinator to resolve the block on your account."
+      }
+    },
+    "history": {
+      "title": "Recent Internship History",
+      "viewAll": "View all",
+      "empty": "You have no past internships yet.",
+      "error": "History could not be loaded right now."
+    },
+    "notifications": {
+      "title": "Latest Notifications",
+      "viewAll": "View all",
+      "empty": "No unread notifications.",
+      "error": "Notifications could not be loaded right now."
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "apply": "Apply for Internship",
+      "history": "Internship History",
+      "notifications": "Notifications",
+      "advertisements": "Browse Advertisements"
+    },
+    "help": {
+      "title": "Need Help?",
+      "description": "Check the help center for guidance on the internship application process and required documents.",
+      "cta": "Open Help Center"
+    },
+    "status": {
+      "UNDER_REVIEW": "Under Review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "REVISION_REQUIRED": "Revision Required",
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "RULE_CHECK_FAILED": "Rule Check Failed",
+      "WAITING_COMPANY_CONFIRMATION": "Awaiting Company",
+      "WAITING_DOCUMENTS": "Awaiting Documents",
+      "INVALIDATED": "Invalidated",
+      "COMPLETED": "Completed"
+    }
   }
 }
