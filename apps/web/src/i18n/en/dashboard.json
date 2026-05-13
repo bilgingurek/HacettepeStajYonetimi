@@ -189,5 +189,38 @@
       "INVALIDATED": "Invalidated",
       "COMPLETED": "Completed"
     }
+  },
+  "history": {
+    "pageTitle": "Internship History",
+    "subtitle": "Past internship applications with their final outcomes.",
+    "entryTitle": "Internship History",
+    "entryDesc": "Browse your past internship applications and their outcomes.",
+    "entryButton": "Open History",
+    "tableCourse": "Course",
+    "tableTitle": "Title",
+    "tableDates": "Period",
+    "tableWorkingDays": "Working Days",
+    "tableStatus": "Outcome",
+    "tableReviewer": "Reviewer",
+    "tableReviewedAt": "Reviewed",
+    "loading": "Loading history...",
+    "empty": "You don't have any past internships yet.",
+    "serverError": "History could not be loaded. Please try again.",
+    "reviewerLabel": "Reviewer",
+    "reviewedAtLabel": "Reviewed at",
+    "reviewMessageLabel": "Feedback",
+    "status": {
+      "UNDER_REVIEW": "Under Review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "REVISION_REQUIRED": "Revision Required",
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "RULE_CHECK_FAILED": "Rule Check Failed",
+      "WAITING_COMPANY_CONFIRMATION": "Awaiting Company",
+      "WAITING_DOCUMENTS": "Awaiting Documents",
+      "INVALIDATED": "Invalidated",
+      "COMPLETED": "Completed"
+    }
   }
 }
