@@ -222,5 +222,71 @@
       "INVALIDATED": "Geçersiz",
       "COMPLETED": "Tamamlandı"
     }
+  },
+  "studentHome": {
+    "welcome": "Tekrar hoş geldin, {{name}}",
+    "subtitle": "Staj sürecindeki güncel duruma hızlı bir bakış.",
+    "fallbackName": "Öğrenci",
+    "unknown": "—",
+    "loading": "Yükleniyor...",
+    "metrics": {
+      "eligibility": "Uygunluk",
+      "completedCourses": "Tamamlanan Dersler",
+      "pastInternships": "Geçmiş Stajlar",
+      "unreadNotifications": "Okunmamış Bildirim",
+      "newBadge": "Yeni"
+    },
+    "eligibility": {
+      "ELIGIBLE": "Uygun",
+      "NOT_ELIGIBLE": "Uygun Değil",
+      "BLOCKED": "Engellenmiş"
+    },
+    "eligibilityNotice": {
+      "NOT_ELIGIBLE": {
+        "title": "Henüz staj başvurusu için uygun değilsin",
+        "body": "Staj başvurusunu açabilmek için ön koşul derslerini tamamlaman gerekiyor."
+      },
+      "BLOCKED": {
+        "title": "Staj başvurun engellenmiş durumda",
+        "body": "Engelin kaldırılması için koordinatörünle iletişime geç."
+      }
+    },
+    "history": {
+      "title": "Son Staj Geçmişi",
+      "viewAll": "Tümünü gör",
+      "empty": "Henüz geçmiş bir stajın bulunmuyor.",
+      "error": "Geçmiş şu anda yüklenemiyor."
+    },
+    "notifications": {
+      "title": "Son Bildirimler",
+      "viewAll": "Tümünü gör",
+      "empty": "Okunmamış bildirim yok.",
+      "error": "Bildirimler şu anda yüklenemiyor."
+    },
+    "quickActions": {
+      "title": "Hızlı İşlemler",
+      "apply": "Staj Başvurusu Yap",
+      "history": "Staj Geçmişi",
+      "notifications": "Bildirimler",
+      "advertisements": "İlanları Görüntüle"
+    },
+    "help": {
+      "title": "Yardıma mı ihtiyacın var?",
+      "description": "Staj başvuru süreci ve gerekli belgeler için yardım merkezini ziyaret edebilirsin.",
+      "cta": "Yardım Merkezini Aç"
+    },
+    "status": {
+      "UNDER_REVIEW": "İnceleniyor",
+      "APPROVED": "Onaylandı",
+      "REJECTED": "Reddedildi",
+      "REVISION_REQUIRED": "Revizyon Gerekli",
+      "DRAFT": "Taslak",
+      "SUBMITTED": "Gönderildi",
+      "RULE_CHECK_FAILED": "Kural Kontrolü Başarısız",
+      "WAITING_COMPANY_CONFIRMATION": "Şirket Onayı Bekleniyor",
+      "WAITING_DOCUMENTS": "Belge Bekleniyor",
+      "INVALIDATED": "Geçersiz",
+      "COMPLETED": "Tamamlandı"
+    }
   }
 }
