@@ -24,24 +24,24 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
 
     // --- Statistics queries (no date filter) ---
 
-    @Query("SELECT i.currentStatus, COUNT(i) FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) GROUP BY i.currentStatus")
+    @Query("SELECT i.currentStatus, COUNT(i) FROM Internship i WHERE (:periodId IS NULL OR i.internshipPeriod = :periodId) GROUP BY i.currentStatus")
     List<Object[]> countByStatus(@Param("periodId") Long periodId);
 
-    @Query("SELECT i.courseCode, COUNT(i) FROM Internship i WHERE i.courseCode IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) GROUP BY i.courseCode")
+    @Query("SELECT i.courseCode, COUNT(i) FROM Internship i WHERE i.courseCode IS NOT NULL AND (:periodId IS NULL OR i.internshipPeriod = :periodId) GROUP BY i.courseCode")
     List<Object[]> countByCourseCode(@Param("periodId") Long periodId);
 
-    @Query("SELECT i.id FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId)")
+    @Query("SELECT i.id FROM Internship i WHERE (:periodId IS NULL OR i.internshipPeriod = :periodId)")
     List<Long> findIds(@Param("periodId") Long periodId);
 
     // --- Statistics queries (with date filter) ---
 
-    @Query("SELECT i.currentStatus, COUNT(i) FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.currentStatus")
+    @Query("SELECT i.currentStatus, COUNT(i) FROM Internship i WHERE (:periodId IS NULL OR i.internshipPeriod = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.currentStatus")
     List<Object[]> countByStatusWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 
-    @Query("SELECT i.courseCode, COUNT(i) FROM Internship i WHERE i.courseCode IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.courseCode")
+    @Query("SELECT i.courseCode, COUNT(i) FROM Internship i WHERE i.courseCode IS NOT NULL AND (:periodId IS NULL OR i.internshipPeriod = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.courseCode")
     List<Object[]> countByCourseCodeWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 
-    @Query("SELECT i.id FROM Internship i WHERE (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end")
+    @Query("SELECT i.id FROM Internship i WHERE (:periodId IS NULL OR i.internshipPeriod = :periodId) AND i.startDate >= :start AND i.endDate <= :end")
     List<Long> findIdsWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 
     @Query("SELECT i.companyId, COUNT(i) FROM Internship i WHERE i.companyId IS NOT NULL GROUP BY i.companyId")
@@ -49,10 +49,10 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
 
     List<Internship> findByCompanyId(Long companyId);
 
-    @Query("SELECT i.student.department, COUNT(i) FROM Internship i WHERE i.student.department IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) GROUP BY i.student.department ORDER BY COUNT(i) DESC")
+    @Query("SELECT i.student.department, COUNT(i) FROM Internship i WHERE i.student.department IS NOT NULL AND (:periodId IS NULL OR i.internshipPeriod = :periodId) GROUP BY i.student.department ORDER BY COUNT(i) DESC")
     List<Object[]> countByDepartment(@Param("periodId") Long periodId);
 
-    @Query("SELECT i.student.department, COUNT(i) FROM Internship i WHERE i.student.department IS NOT NULL AND (:periodId IS NULL OR i.academicPeriodId = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.student.department ORDER BY COUNT(i) DESC")
+    @Query("SELECT i.student.department, COUNT(i) FROM Internship i WHERE i.student.department IS NOT NULL AND (:periodId IS NULL OR i.internshipPeriod = :periodId) AND i.startDate >= :start AND i.endDate <= :end GROUP BY i.student.department ORDER BY COUNT(i) DESC")
     List<Object[]> countByDepartmentWithDates(@Param("periodId") Long periodId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 }
 

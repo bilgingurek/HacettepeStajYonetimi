@@ -27,25 +27,25 @@ public class StatisticsService {
     private final RuleViolationRepository ruleViolationRepository;
 
     @Transactional(readOnly = true)
-    public InternshipStatisticsResponse getStatistics(Long academicPeriodId, LocalDate startDate, LocalDate endDate) {
+    public InternshipStatisticsResponse getStatistics(Long internshipPeriod, LocalDate startDate, LocalDate endDate) {
 
         boolean hasDates = startDate != null && endDate != null;
 
         List<Object[]> statusRows = hasDates
-                ? internshipRepository.countByStatusWithDates(academicPeriodId, startDate, endDate)
-                : internshipRepository.countByStatus(academicPeriodId);
+                ? internshipRepository.countByStatusWithDates(internshipPeriod, startDate, endDate)
+                : internshipRepository.countByStatus(internshipPeriod);
 
         List<Object[]> courseRows = hasDates
-                ? internshipRepository.countByCourseCodeWithDates(academicPeriodId, startDate, endDate)
-                : internshipRepository.countByCourseCode(academicPeriodId);
+                ? internshipRepository.countByCourseCodeWithDates(internshipPeriod, startDate, endDate)
+                : internshipRepository.countByCourseCode(internshipPeriod);
 
         List<Object[]> deptRows = hasDates
-                ? internshipRepository.countByDepartmentWithDates(academicPeriodId, startDate, endDate)
-                : internshipRepository.countByDepartment(academicPeriodId);
+                ? internshipRepository.countByDepartmentWithDates(internshipPeriod, startDate, endDate)
+                : internshipRepository.countByDepartment(internshipPeriod);
 
         List<Long> internshipIds = hasDates
-                ? internshipRepository.findIdsWithDates(academicPeriodId, startDate, endDate)
-                : internshipRepository.findIds(academicPeriodId);
+                ? internshipRepository.findIdsWithDates(internshipPeriod, startDate, endDate)
+                : internshipRepository.findIds(internshipPeriod);
 
         List<StatusCountDTO> statusBreakdown = statusRows.stream()
                 .map(row -> new StatusCountDTO(row[0].toString(), (Long) row[1]))

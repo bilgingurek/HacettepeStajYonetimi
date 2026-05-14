@@ -1,0 +1,78 @@
+{
+  "breadcrumb": {
+    "dashboard": "Gösterge Paneli",
+    "deadlines": "Başvuru Son Tarihleri"
+  },
+  "title": "Başvuru Son Tarihleri",
+  "subtitle": "Akademik dönemleri tanımlayın ve öğrenciler için staj başvuru pencerelerini yönetin.",
+  "actions": {
+    "newPeriod": "Yeni Dönem"
+  },
+  "stats": {
+    "totalPeriods": "Toplam Dönem",
+    "activePeriods": "Aktif Dönem",
+    "upcomingDeadlines": "Yaklaşan Son Tarihler"
+  },
+  "createForm": {
+    "title": "Yeni Staj Dönemi Tanımla",
+    "academicYear": {
+      "label": "Akademik Yıl",
+      "placeholder": "ör. 2024-2025"
+    },
+    "semester": {
+      "label": "Dönem"
+    },
+    "submissionOpens": {
+      "label": "Başvuru Açılış Tarihi"
+    },
+    "submissionDeadline": {
+      "label": "Başvuru Son Tarihi"
+    },
+    "description": {
+      "label": "Açıklama",
+      "placeholder": "Bu dönem için isteğe bağlı notlar..."
+    },
+    "cancel": "İptal",
+    "submit": "Dönem Oluştur",
+    "submitting": "Oluşturuluyor...",
+    "error": "Bir hata oluştu"
+  },
+  "editForm": {
+    "submissionOpens": "Başvuru Açılış Tarihi",
+    "submissionDeadline": "Başvuru Son Tarihi",
+    "description": "Açıklama",
+    "cancel": "İptal",
+    "submit": "Değişiklikleri Kaydet",
+    "submitting": "Kaydediliyor...",
+    "error": "Bir hata oluştu"
+  },
+  "card": {
+    "active": "Aktif",
+    "inactive": "Pasif",
+    "opens": "Açılış",
+    "deadline": "Son Tarih",
+    "timeLeft": "Kalan süre",
+    "expired": "Süresi doldu",
+    "daysLeft": "{{days}}g",
+    "editDeadline": "Son Tarihi Düzenle",
+    "cancelEdit": "Düzenlemeyi İptal Et",
+    "deactivate": "Devre Dışı Bırak",
+    "deactivating": "Devre dışı bırakılıyor...",
+    "createdBy": "Oluşturan: {{name}}"
+  },
+  "semesters": {
+    "FALL": "Güz",
+    "SPRING": "Bahar",
+    "SUMMER": "Yaz"
+  },
+  "sections": {
+    "activePeriods": "Aktif Dönemler",
+    "pastPeriods": "Geçmiş Dönemler"
+  },
+  "loading": "Dönemler yükleniyor...",
+  "error": "Staj dönemleri yüklenemedi.",
+  "empty": {
+    "title": "Henüz staj dönemi tanımlanmamış",
+    "subtitle": "İlk başvuru penceresini oluşturmak için \"Yeni Dönem\"e tıklayın."
+  }
+}
