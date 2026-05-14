@@ -482,13 +482,15 @@ class StudentNotificationServiceTest {
     // ==================== Helpers ====================
 
     private CreateStudentNotificationRequest buildCreateRequest(Long recipientId, boolean sendToAll) {
-        CreateStudentNotificationRequest req = new CreateStudentNotificationRequest();
-        ReflectionTestUtils.setField(req, "recipientUserId", recipientId);
-        ReflectionTestUtils.setField(req, "sendToAll", sendToAll);
-        ReflectionTestUtils.setField(req, "title", "Başlık");
-        ReflectionTestUtils.setField(req, "message", "Mesaj içeriği");
-        return req;
+    CreateStudentNotificationRequest req = new CreateStudentNotificationRequest();
+    if (recipientId != null) {
+        ReflectionTestUtils.setField(req, "recipientUserIds", List.of(recipientId));
     }
+    ReflectionTestUtils.setField(req, "sendToAll", sendToAll);
+    ReflectionTestUtils.setField(req, "title", "Başlık");
+    ReflectionTestUtils.setField(req, "message", "Mesaj içeriği");
+    return req;
+}
 
     private UpdateStudentNotificationRequest buildUpdateRequest(String title, String message) {
         UpdateStudentNotificationRequest req = new UpdateStudentNotificationRequest();
