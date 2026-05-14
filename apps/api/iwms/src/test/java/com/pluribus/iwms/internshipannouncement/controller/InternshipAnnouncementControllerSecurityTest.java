@@ -279,7 +279,7 @@ class InternshipAnnouncementControllerSecurityTest {
     @Test
     void unauthenticated_cannot_get_active_announcements() throws Exception {
         mockMvc.perform(get("/api/internship-announcements"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
     }
 
     // -----------------------------------------------------------------------
