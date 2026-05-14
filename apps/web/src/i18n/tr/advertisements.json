@@ -1,0 +1,20 @@
+{
+    "title": "Staj İlanları",
+    "subtitle": "Tüm aktif staj ilanlarını inceleyin, takip edin ve yönetin.",
+    "totalAds": "Toplam İlan",
+    "active": "Aktif",
+    "expiringSoon": "Süresi Dolmak Üzere",
+    "avgApplicants": "Ortalama Başvuru/İlan",
+    "all": "Tümü",
+    "expired": "Süresi Dolmuş",
+    "filter": "Filtrele",
+    "sortByDate": "Sıralama: Eklenme Tarihi",
+    "internshipTitle": "Staj Başlığı",
+    "company": "Şirket",
+    "status": "Durum",
+    "deadline": "Son Tarih",
+    "actions": "İşlemler",
+    "noAnnouncements": "İlan bulunamadı.",
+    "showing": "{{total}} ilandan {{from}}-{{to}} arası gösteriliyor",
+    "noDescription": "Açıklama mevcut değil."
+  }

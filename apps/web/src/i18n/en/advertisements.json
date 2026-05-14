@@ -1,0 +1,20 @@
+{
+    "title": "Internship Advertisements",
+    "subtitle": "Review, track, and manage all active internship listings across your departments.",
+    "totalAds": "Total Advertisements",
+    "active": "Active",
+    "expiringSoon": "Expiring Soon",
+    "avgApplicants": "Average Applicants/Ad",
+    "all": "All",
+    "expired": "Expired",
+    "filter": "Filter",
+    "sortByDate": "Sort by: Date Added",
+    "internshipTitle": "Internship Title",
+    "company": "Company",
+    "status": "Status",
+    "deadline": "Deadline",
+    "actions": "Actions",
+    "noAnnouncements": "No announcements found.",
+    "showing": "Showing {{from}} to {{to}} of {{total}} advertisements",
+    "noDescription": "No description available."
+  }

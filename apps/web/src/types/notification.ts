@@ -22,7 +22,7 @@ export interface NotificationRecipient {
 }
 
 export interface CreateStudentNotificationRequest {
-  recipientUserId?: number;
+  recipientUserIds?: number[];
   sendToAll?: boolean;
   title: string;
   message: string;

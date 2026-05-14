@@ -1,0 +1,78 @@
+{
+  "breadcrumb": {
+    "dashboard": "Dashboard",
+    "deadlines": "Submission Deadlines"
+  },
+  "title": "Submission Deadlines",
+  "subtitle": "Define academic periods and manage internship submission windows for students.",
+  "actions": {
+    "newPeriod": "New Period"
+  },
+  "stats": {
+    "totalPeriods": "Total Periods",
+    "activePeriods": "Active Periods",
+    "upcomingDeadlines": "Upcoming Deadlines"
+  },
+  "createForm": {
+    "title": "Define New Internship Period",
+    "academicYear": {
+      "label": "Academic Year",
+      "placeholder": "e.g. 2024-2025"
+    },
+    "semester": {
+      "label": "Semester"
+    },
+    "submissionOpens": {
+      "label": "Submission Opens"
+    },
+    "submissionDeadline": {
+      "label": "Submission Deadline"
+    },
+    "description": {
+      "label": "Description",
+      "placeholder": "Optional notes about this period..."
+    },
+    "cancel": "Cancel",
+    "submit": "Create Period",
+    "submitting": "Creating...",
+    "error": "An error occurred"
+  },
+  "editForm": {
+    "submissionOpens": "Submission Opens",
+    "submissionDeadline": "Submission Deadline",
+    "description": "Description",
+    "cancel": "Cancel",
+    "submit": "Save Changes",
+    "submitting": "Saving...",
+    "error": "An error occurred"
+  },
+  "card": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "opens": "Opens",
+    "deadline": "Deadline",
+    "timeLeft": "Time left",
+    "expired": "Expired",
+    "daysLeft": "{{days}}d",
+    "editDeadline": "Edit Deadline",
+    "cancelEdit": "Cancel Edit",
+    "deactivate": "Deactivate",
+    "deactivating": "Deactivating...",
+    "createdBy": "Created by {{name}}"
+  },
+  "semesters": {
+    "FALL": "Fall",
+    "SPRING": "Spring",
+    "SUMMER": "Summer"
+  },
+  "sections": {
+    "activePeriods": "Active Periods",
+    "pastPeriods": "Past Periods"
+  },
+  "loading": "Loading periods...",
+  "error": "Could not load internship periods.",
+  "empty": {
+    "title": "No internship periods defined yet",
+    "subtitle": "Click \"New Period\" to create the first submission window."
+  }
+}

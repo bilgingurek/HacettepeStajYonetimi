@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Eye,
   SlidersHorizontal,
@@ -14,14 +15,13 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
-import { useAuth } from '../../features/auth/useAuth';
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
-type FilterTab = 'All' | 'Active' | 'Expired' | 'Draft';
-type StatusType = 'Active' | 'Expired' | 'Draft';
+type FilterTab = 'All' | 'Active' | 'Expired';
+type StatusType = 'Active' | 'Expired';
 type InternshipIconType = 'code' | 'chart' | 'design';
 
 interface Announcement {
@@ -38,45 +38,14 @@ interface Announcement {
   rawDeadline?: string;
 }
 
-// ---------------------------------------------------------------------------
-// Static mock data (mirrors what the API will eventually return)
-// ---------------------------------------------------------------------------
-
-const MOCK_ANNOUNCEMENTS: Announcement[] = [
-  {
-    id: 1,
-    title: 'Software Engineer Intern',
-    department: 'Engineering Department',
-    company: 'TechNova Systems',
-    companyInitials: 'TN',
-    companyColor: '#6366f1',
-    status: 'Active',
-    deadline: 'Oct 30, 2023',
-    icon: 'code',
-  },
-  {
-    id: 2,
-    title: 'Data Analyst Intern',
-    department: 'Finance & Analytics',
-    company: 'Global FinCorp',
-    companyInitials: 'GF',
-    companyColor: '#64748b',
-    status: 'Expired',
-    deadline: 'Sep 15, 2023',
-    icon: 'chart',
-  },
-  {
-    id: 3,
-    title: 'UI/UX Design Intern',
-    department: 'Design & Creative',
-    company: 'Creative Studio AI',
-    companyInitials: 'CS',
-    companyColor: '#f43f5e',
-    status: 'Draft',
-    deadline: 'Nov 12, 2023',
-    icon: 'design',
-  },
-];
+interface ApiAnnouncement {
+  id: number;
+  title: string;
+  companyName: string;
+  applicationDeadline: string;
+  isActive: boolean;
+  content?: string;
+}
 
 // ---------------------------------------------------------------------------
 // Sub-components
@@ -106,7 +75,6 @@ function InternshipIcon({ type }: { type: InternshipIconType }) {
 const STATUS_STYLES: Record<StatusType, string> = {
   Active:  'bg-green-50 text-green-700 border border-green-200',
   Expired: 'bg-slate-100 text-slate-500 border border-slate-200',
-  Draft:   'bg-sky-50 text-sky-700 border border-sky-200',
 };
 
 function StatusBadge({ status }: { status: StatusType }) {
@@ -165,63 +133,88 @@ function StatCard({ label, value, icon, iconBg, badge, sub }: StatCardProps) {
 }
 
 // ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+const PAGE_SIZE = 10;
+const COMPANY_COLORS = ['#6366f1', '#64748b', '#f43f5e', '#0ea5e9', '#22c55e'];
+
+function mapApiAnnouncement(item: ApiAnnouncement, idx: number): Announcement {
+  return {
+    id: item.id,
+    title: item.title,
+    department: '—',
+    company: item.companyName ?? '—',
+    companyInitials: (item.companyName ?? 'XX').slice(0, 2).toUpperCase(),
+    companyColor: COMPANY_COLORS[idx % COMPANY_COLORS.length],
+    status: item.isActive ? 'Active' : 'Expired',
+    deadline: item.applicationDeadline
+      ? new Date(item.applicationDeadline).toLocaleDateString('en-US', {
+          month: 'short', day: 'numeric', year: 'numeric',
+        })
+      : '—',
+    icon: (['code', 'chart', 'design'] as InternshipIconType[])[idx % 3],
+    content: item.content ?? '',
+    rawDeadline: item.applicationDeadline ?? undefined,
+  };
+}
+
+function isExpiringSoon(rawDeadline: string | undefined): boolean {
+  if (!rawDeadline) return false;
+  const days = Math.ceil((new Date(rawDeadline).getTime() - Date.now()) / 86_400_000);
+  return days >= 0 && days <= 7;
+}
+
+// ---------------------------------------------------------------------------
 // Main Page
 // ---------------------------------------------------------------------------
 
 export function AdvertisementsPage() {
-  const { token } = useAuth();
+  const { t } = useTranslation('advertisements');
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
-  const [announcements, setAnnouncements] = useState<Announcement[]>(MOCK_ANNOUNCEMENTS);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [selected, setSelected] = useState<Announcement | null>(null);
-  const totalPages = 3;
-  const totalCount = 32;
 
-  // Attempt to load real data from the API (falls back to mock on error)
   useEffect(() => {
-    if (!token) return;
-    fetch(`${API_BASE_URL}/api/internship-announcements`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    setLoading(true);
+    setError(null);
+    fetch(`${API_BASE_URL}/api/internship-announcements`)
       .then((res) => {
-        if (!res.ok) throw new Error('Unauthorized or no data');
-        return res.json() as Promise<{
-          id: number;
-          title: string;
-          companyName: string;
-          applicationDeadline: string;
-          isActive: boolean;
-        }[]>;
+        if (!res.ok) throw new Error('Failed to load announcements');
+        return res.json() as Promise<ApiAnnouncement[]>;
       })
       .then((data) => {
-        if (!data.length) return; // keep mock data if API returns empty
-        const mapped: Announcement[] = data.map((item, idx) => ({
-          id: item.id,
-          title: item.title,
-          department: '—',
-          company: item.companyName ?? '—',
-          companyInitials: (item.companyName ?? 'XX').slice(0, 2).toUpperCase(),
-          companyColor: ['#6366f1', '#64748b', '#f43f5e', '#0ea5e9', '#22c55e'][idx % 5],
-          status: item.isActive ? 'Active' : 'Expired',
-          deadline: item.applicationDeadline
-            ? new Date(item.applicationDeadline).toLocaleDateString('en-US', {
-                month: 'short', day: 'numeric', year: 'numeric',
-              })
-            : '—',
-          icon: (['code', 'chart', 'design'] as InternshipIconType[])[idx % 3],
-          content: (item as unknown as { content?: string }).content ?? '',
-          rawDeadline: item.applicationDeadline ?? undefined,
-        }));
-        setAnnouncements(mapped);
+        setAnnouncements(data.map(mapApiAnnouncement));
+        setLoading(false);
       })
-      .catch(() => { /* silently keep mock data */ });
-  }, [token]);
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'An error occurred');
+        setLoading(false);
+      });
+  }, []);
+
+  // Derived stats
+  const activeCount = announcements.filter((a) => a.status === 'Active').length;
+  const expiringSoonCount = announcements.filter(
+    (a) => a.status === 'Active' && isExpiringSoon(a.rawDeadline),
+  ).length;
 
   const filtered = activeTab === 'All'
     ? announcements
     : announcements.filter((a) => a.status === activeTab);
 
-  const TABS: FilterTab[] = ['All', 'Active', 'Expired', 'Draft'];
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paginatedItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const TABS: FilterTab[] = ['All', 'Active', 'Expired'];
+  const TAB_LABELS: Record<FilterTab, string> = {
+    All: t('all'),
+    Active: t('active'),
+    Expired: t('expired'),
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -229,214 +222,232 @@ export function AdvertisementsPage() {
       {/* ── Breadcrumb ── */}
       <nav className="mb-5 flex items-center gap-1.5 text-xs text-text-muted">
         <Link to="/student/dashboard" className="hover:text-text-primary transition-colors">
-          Dashboard
+          {t('common:sidebar.dashboard')}
         </Link>
         <span className="text-border-strong">›</span>
-        <span className="font-medium text-text-primary">Advertisements</span>
+        <span className="font-medium text-text-primary">{t('common:sidebar.advertisements')}</span>
       </nav>
 
       {/* ── Page Title ── */}
       <div className="mb-6">
-        <h1 className="text-h1 font-bold text-text-primary">Internship Advertisements</h1>
+        <h1 className="text-h1 font-bold text-text-primary">{t('title')}</h1>
         <p className="mt-1 text-body-sm text-text-muted">
-          Review, track, and manage all active internship listings across your departments.
+          {t('subtitle')}
         </p>
       </div>
 
       {/* ── Stats Row ── */}
       <div className="mb-6 flex gap-4">
         <StatCard
-          label="Total Advertisements"
-          value="32"
-          badge="+15.6%"
-          sub="+5 this month"
+          label={t('totalAds')}
+          value={loading ? '—' : announcements.length}
           iconBg="#ede9fe"
           icon={<Megaphone size={20} color="#7c3aed" />}
         />
         <StatCard
-          label="Active Applications"
-          value="214"
+          label={t('active')}
+          value={loading ? '—' : activeCount}
           iconBg="#e0f2fe"
           icon={<Users size={20} color="#0369a1" />}
         />
         <StatCard
-          label="Expiring Soon"
-          value="5"
+          label={t('expiringSoon')}
+          value={loading ? '—' : expiringSoonCount}
           iconBg="#fee2e2"
           icon={<AlarmClock size={20} color="#dc2626" />}
         />
         <StatCard
-          label="Average Applicants/Ad"
-          value="12"
+          label={t('avgApplicants')}
+          value="—"
           iconBg="#fef9c3"
           icon={<BarChart2 size={20} color="#a16207" />}
         />
       </div>
 
-      {/* ── Table Card ── */}
-      <div className="mb-6 flex-1 rounded-xl border border-border bg-card shadow-sm">
-
-        {/* Table toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
-          {/* Filter tabs */}
-          <div className="flex items-center gap-1">
-            {TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => { setActiveTab(tab); setCurrentPage(1); }}
-                className={[
-                  'rounded-lg px-4 py-1.5 text-sm font-medium transition-colors',
-                  activeTab === tab
-                    ? 'bg-primary text-white'
-                    : 'text-text-secondary hover:bg-surface hover:text-text-primary',
-                ].join(' ')}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          {/* Right controls */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface"
-            >
-              <SlidersHorizontal size={13} />
-              Filter
-            </button>
-            <span className="text-xs font-semibold uppercase tracking-widest text-text-muted">
-              Sort by: Date Added
-            </span>
-          </div>
+      {/* ── Error State ── */}
+      {error && (
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+          {error}
         </div>
+      )}
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border bg-surface/50">
-                {['Internship Title', 'Company', 'Status', 'Deadline', 'Actions'].map((col) => (
-                  <th
-                    key={col}
-                    className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted"
-                  >
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-5 py-10 text-center text-sm text-text-muted">
-                    No announcements found.
-                  </td>
+      {/* ── Loading State ── */}
+      {loading && (
+        <div className="mb-6 flex items-center justify-center rounded-xl border border-border bg-card py-16 text-sm text-text-muted">
+          Loading announcements...
+        </div>
+      )}
+
+      {/* ── Table Card ── */}
+      {!loading && !error && (
+        <div className="mb-6 flex-1 rounded-xl border border-border bg-card shadow-sm">
+
+          {/* Table toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
+            {/* Filter tabs */}
+            <div className="flex items-center gap-1">
+              {TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => { setActiveTab(tab); setCurrentPage(1); }}
+                  className={[
+                    'rounded-lg px-4 py-1.5 text-sm font-medium transition-colors',
+                    activeTab === tab
+                      ? 'bg-primary text-white'
+                      : 'text-text-secondary hover:bg-surface hover:text-text-primary',
+                  ].join(' ')}
+                >
+                  {TAB_LABELS[tab]}
+                </button>
+              ))}
+            </div>
+
+            {/* Right controls */}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface"
+              >
+                <SlidersHorizontal size={13} />
+                {t('filter')}
+              </button>
+              <span className="text-xs font-semibold uppercase tracking-widest text-text-muted">
+                {t('sortByDate')}
+              </span>
+            </div>
+          </div>
+
+          {/* Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border bg-surface/50">
+                  {[t('internshipTitle'), t('company'), t('status'), t('deadline'), t('actions')].map((col) => (
+                    <th
+                      key={col}
+                      className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted"
+                    >
+                      {col}
+                    </th>
+                  ))}
                 </tr>
-              ) : (
-                filtered.map((item) => (
-                  <tr key={item.id} className="transition-colors hover:bg-surface/50">
-                    {/* Title */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <InternshipIcon type={item.icon} />
-                        <div className="min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => setSelected(item)}
-                            className="bg-transparent border-none p-0 text-sm font-semibold text-primary hover:underline cursor-pointer text-left"
-                          >
-                            {item.title}
-                          </button>
-                          <p className="text-xs text-text-muted">{item.department}</p>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Company */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2.5">
-                        <CompanyAvatar
-                          initials={item.companyInitials}
-                          color={item.companyColor}
-                        />
-                        <span className="text-sm text-text-primary">{item.company}</span>
-                      </div>
-                    </td>
-
-                    {/* Status */}
-                    <td className="px-5 py-4">
-                      <StatusBadge status={item.status} />
-                    </td>
-
-                    {/* Deadline */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm text-text-primary">{item.deadline}</span>
-                    </td>
-
-                    {/* Actions */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          aria-label="View"
-                          onClick={() => setSelected(item)}
-                          className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text-primary"
-                        >
-                          <Eye size={15} />
-                        </button>
-                      </div>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {paginatedItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-10 text-center text-sm text-text-muted">
+                      {t('noAnnouncements')}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  paginatedItems.map((item) => (
+                    <tr key={item.id} className="transition-colors hover:bg-surface/50">
+                      {/* Title */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <InternshipIcon type={item.icon} />
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => setSelected(item)}
+                              className="bg-transparent border-none p-0 text-sm font-semibold text-primary hover:underline cursor-pointer text-left"
+                            >
+                              {item.title}
+                            </button>
+                            <p className="text-xs text-text-muted">{item.department}</p>
+                          </div>
+                        </div>
+                      </td>
 
-        {/* Table footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
-            Showing 1 to {filtered.length} of {totalCount} advertisements
-          </p>
+                      {/* Company */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-2.5">
+                          <CompanyAvatar
+                            initials={item.companyInitials}
+                            color={item.companyColor}
+                          />
+                          <span className="text-sm text-text-primary">{item.company}</span>
+                        </div>
+                      </td>
 
-          {/* Pagination */}
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40"
-            >
-              <ChevronLeft size={13} />
-            </button>
-            {[1, 2, 3].map((page) => (
+                      {/* Status */}
+                      <td className="px-5 py-4">
+                        <StatusBadge status={item.status} />
+                      </td>
+
+                      {/* Deadline */}
+                      <td className="px-5 py-4">
+                        <span className="text-sm text-text-primary">{item.deadline}</span>
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label="View"
+                            onClick={() => setSelected(item)}
+                            className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text-primary"
+                          >
+                            <Eye size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Table footer */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
+              {t('showing', {
+                from: filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1,
+                to: Math.min(currentPage * PAGE_SIZE, filtered.length),
+                total: filtered.length,
+              })}
+            </p>
+
+            {/* Pagination */}
+            <div className="flex items-center gap-1">
               <button
-                key={page}
                 type="button"
-                onClick={() => setCurrentPage(page)}
-                className={[
-                  'flex h-7 w-7 items-center justify-center rounded-md text-xs font-medium transition-colors',
-                  currentPage === page
-                    ? 'bg-primary text-white'
-                    : 'border border-border text-text-secondary hover:bg-surface',
-                ].join(' ')}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40"
               >
-                {page}
+                <ChevronLeft size={13} />
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40"
-            >
-              <ChevronRight size={13} />
-            </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => setCurrentPage(page)}
+                  className={[
+                    'flex h-7 w-7 items-center justify-center rounded-md text-xs font-medium transition-colors',
+                    currentPage === page
+                      ? 'bg-primary text-white'
+                      : 'border border-border text-text-secondary hover:bg-surface',
+                  ].join(' ')}
+                >
+                  {page}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40"
+              >
+                <ChevronRight size={13} />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* ── Announcement Detail Modal ── */}
       {selected && (
@@ -480,7 +491,7 @@ export function AdvertisementsPage() {
                 {selected.deadline !== '—' && (
                   <span className="inline-flex items-center gap-1 text-xs text-text-muted">
                     <AlarmClock size={13} />
-                    Deadline: {selected.deadline}
+                    {t('deadline')}: {selected.deadline}
                   </span>
                 )}
               </div>
@@ -496,7 +507,7 @@ export function AdvertisementsPage() {
                   </p>
                 </div>
               ) : (
-                <p className="text-sm text-text-muted italic">No description available.</p>
+                <p className="text-sm text-text-muted italic">{t('noDescription')}</p>
               )}
             </div>
 
@@ -507,7 +518,7 @@ export function AdvertisementsPage() {
                 onClick={() => setSelected(null)}
                 className="h-9 px-4 rounded-control text-sm font-medium bg-surface text-text-primary border border-border hover:bg-card-hover transition-colors cursor-pointer"
               >
-                Close
+                {t('common:cancel')}
               </button>
             </div>
           </div>
