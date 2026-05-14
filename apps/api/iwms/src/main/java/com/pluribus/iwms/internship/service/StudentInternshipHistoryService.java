@@ -48,6 +48,7 @@ public class StudentInternshipHistoryService {
 
         return InternshipHistoryItemResponse.builder()
                 .internshipId(internship.getId())
+                .academicPeriodId(internship.getAcademicPeriodId())
                 .courseCode(internship.getCourseCode())
                 .title(internship.getTitle())
                 .startDate(internship.getStartDate())
