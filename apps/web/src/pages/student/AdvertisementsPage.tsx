@@ -8,129 +8,17 @@ import {
   Users,
   AlarmClock,
   BarChart2,
-  Code2,
-  BarChart,
-  PenLine,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-type FilterTab = 'All' | 'Active' | 'Expired';
-type StatusType = 'Active' | 'Expired';
-type InternshipIconType = 'code' | 'chart' | 'design';
-
-interface Announcement {
-  id: number;
-  title: string;
-  department: string;
-  company: string;
-  companyInitials: string;
-  companyColor: string;
-  status: StatusType;
-  deadline: string;
-  icon: InternshipIconType;
-  content?: string;
-  rawDeadline?: string;
-}
-
-interface ApiAnnouncement {
-  id: number;
-  title: string;
-  companyName: string;
-  applicationDeadline: string;
-  isActive: boolean;
-  content?: string;
-}
-
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
-
-const ICON_STYLES: Record<InternshipIconType, { bg: string; text: string }> = {
-  code:   { bg: '#ede9fe', text: '#7c3aed' },
-  chart:  { bg: '#e0f2fe', text: '#0369a1' },
-  design: { bg: '#ffe4e6', text: '#e11d48' },
-};
-
-function InternshipIcon({ type }: { type: InternshipIconType }) {
-  const { bg, text } = ICON_STYLES[type];
-  const iconProps = { size: 16, color: text };
-  return (
-    <div
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-      style={{ background: bg }}
-    >
-      {type === 'code'   && <Code2  {...iconProps} />}
-      {type === 'chart'  && <BarChart {...iconProps} />}
-      {type === 'design' && <PenLine  {...iconProps} />}
-    </div>
-  );
-}
-
-const STATUS_STYLES: Record<StatusType, string> = {
-  Active:  'bg-green-50 text-green-700 border border-green-200',
-  Expired: 'bg-slate-100 text-slate-500 border border-slate-200',
-};
-
-function StatusBadge({ status }: { status: StatusType }) {
-  return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[status]}`}>
-      {status}
-    </span>
-  );
-}
-
-function CompanyAvatar({ initials, color }: { initials: string; color: string }) {
-  return (
-    <div
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-      style={{ background: color }}
-    >
-      {initials}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Stat Card
-// ---------------------------------------------------------------------------
-
-interface StatCardProps {
-  label: string;
-  value: string | number;
-  icon: React.ReactNode;
-  iconBg: string;
-  badge?: string;
-  sub?: string;
-}
-
-function StatCard({ label, value, icon, iconBg, badge, sub }: StatCardProps) {
-  return (
-    <div className="relative flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-sm">
-      {badge && (
-        <span className="absolute right-4 top-4 rounded-full bg-green-100 px-1.5 py-0.5 text-xs font-semibold text-green-700">
-          {badge}
-        </span>
-      )}
-      <div
-        className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl"
-        style={{ background: iconBg }}
-      >
-        {icon}
-      </div>
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-text-muted">{label}</p>
-        <p className="mt-0.5 text-2xl font-bold text-text-primary">{value}</p>
-        {sub && <p className="mt-0.5 text-xs text-text-muted">{sub}</p>}
-      </div>
-    </div>
-  );
-}
+import type { FilterTab, Announcement, ApiAnnouncement } from './components/types';
+import { StatCard } from './components/StatCard';
+import { InternshipIcon } from './components/InternshipIcon';
+import { StatusBadge } from './components/StatusBadge';
+import { CompanyAvatar } from './components/CompanyAvatar';
+import { AnnouncementDetailModal } from './components/AnnouncementDetailModal';
+import type { InternshipIconType } from './components/types';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -451,78 +339,10 @@ export function AdvertisementsPage() {
 
       {/* ── Announcement Detail Modal ── */}
       {selected && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-          onClick={() => setSelected(null)}
-        >
-          <div
-            className="relative w-full max-w-lg rounded-xl border border-border bg-card shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal header */}
-            <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <InternshipIcon type={selected.icon} />
-                <div className="min-w-0">
-                  <h2 className="text-base font-semibold text-text-primary leading-snug">
-                    {selected.title}
-                  </h2>
-                  <p className="text-xs text-text-muted mt-0.5">{selected.company}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label="Close"
-                className="shrink-0 flex h-7 w-7 items-center justify-center rounded-md text-text-muted hover:bg-surface hover:text-text-primary transition-colors bg-transparent border-none cursor-pointer"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Modal body */}
-            <div className="px-6 py-5 space-y-4">
-              {/* Meta row */}
-              <div className="flex flex-wrap gap-3">
-                <StatusBadge status={selected.status} />
-                {selected.deadline !== '—' && (
-                  <span className="inline-flex items-center gap-1 text-xs text-text-muted">
-                    <AlarmClock size={13} />
-                    {t('deadline')}: {selected.deadline}
-                  </span>
-                )}
-              </div>
-
-              {/* Content */}
-              {selected.content ? (
-                <div className="rounded-lg bg-surface border border-border px-4 py-3">
-                  <p className="text-body-sm font-medium text-text-muted uppercase tracking-wide mb-2">
-                    Description
-                  </p>
-                  <p className="text-sm text-text-primary whitespace-pre-wrap leading-relaxed">
-                    {selected.content}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-sm text-text-muted italic">{t('noDescription')}</p>
-              )}
-            </div>
-
-            {/* Modal footer */}
-            <div className="flex justify-end border-t border-border px-6 py-4">
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="h-9 px-4 rounded-control text-sm font-medium bg-surface text-text-primary border border-border hover:bg-card-hover transition-colors cursor-pointer"
-              >
-                {t('common:cancel')}
-              </button>
-            </div>
-          </div>
-        </div>
+        <AnnouncementDetailModal
+          announcement={selected}
+          onClose={() => setSelected(null)}
+        />
       )}
     </div>
   );
