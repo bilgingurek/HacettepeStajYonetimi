@@ -45,6 +45,10 @@ import { CoordinatorCompaniesPage } from '../pages/dashboard/CoordinatorCompanie
 import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorCompanyDetailPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { InternshipHistoryPage } from '../features/student/history/pages/InternshipHistoryPage';
+import { StudentSurveyPage } from '../features/survey/pages/StudentSurveyPage';
+import { StudentSurveysPage } from '../features/survey/pages/StudentSurveysPage';
+import { SurveyManagementPage } from '../features/survey/pages/SurveyManagementPage';
+import { SurveyStatisticsPage } from '../features/survey/pages/SurveyStatisticsPage';
 
 export function AppRouter() {
     return (
@@ -299,6 +303,39 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
                             <CoordinatorCompanyDetailPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                {/* Survey — student fills, admin/coordinator manages */}
+                <Route
+                    path="/student/surveys"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <StudentSurveysPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/student/surveys/:surveyId"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <StudentSurveyPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/surveys"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <SurveyManagementPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/surveys/statistics"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <SurveyStatisticsPage />
                         </RoleProtectedRoute>
                     }
                 />

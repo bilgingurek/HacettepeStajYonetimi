@@ -36,6 +36,7 @@ const iconMap = {
   management: ShieldCheck,
   statistics: BarChart2,
   companies: Building2,
+  survey: ClipboardList,
   deadlines: CalendarClock,
   applicationStatus: ClipboardList,
 };

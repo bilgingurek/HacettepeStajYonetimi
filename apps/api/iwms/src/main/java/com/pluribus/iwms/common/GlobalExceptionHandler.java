@@ -25,6 +25,8 @@ import com.pluribus.iwms.coordinator.exception.InternshipPeriodNotFoundException
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
 import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
 import com.pluribus.iwms.notification.exception.NotificationNotFoundException;
+import com.pluribus.iwms.survey.exception.SurveyAlreadySubmittedException;
+import com.pluribus.iwms.survey.exception.SurveyNotFoundException;
 
 
 @RestControllerAdvice
@@ -33,6 +35,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(SurveyNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleSurveyNotFound(SurveyNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(SurveyAlreadySubmittedException.class)
+    public ResponseEntity<ErrorResponse> handleSurveyAlreadySubmitted(SurveyAlreadySubmittedException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
@@ -120,6 +134,8 @@ public class GlobalExceptionHandler {
             case "notEligible" -> HttpStatus.FORBIDDEN;
             case "studentProfileMissing" -> HttpStatus.FORBIDDEN;
             case "courseAlreadyCompleted" -> HttpStatus.CONFLICT;
+            case "surveyEditDeadlinePassed" -> HttpStatus.FORBIDDEN;
+            case "internshipNotCompleted" -> HttpStatus.FORBIDDEN;
             case "internshipNotFound" -> HttpStatus.NOT_FOUND;
             default -> HttpStatus.BAD_REQUEST;
         };

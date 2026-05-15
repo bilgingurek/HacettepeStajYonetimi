@@ -29,6 +29,7 @@ export type ReviewDecision = 'APPROVED' | 'REJECTED' | 'REVISION_REQUIRED';
 
 export interface InternshipHistoryItem {
   internshipId: number;
+  academicPeriodId: number | null;
   courseCode: string | null;
   title: string | null;
   startDate: string | null;

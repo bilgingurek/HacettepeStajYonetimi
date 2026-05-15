@@ -1,0 +1,193 @@
+{
+  "nav": {
+    "survey": "Anketler",
+    "statistics": "Anket İstatistikleri",
+    "manage": "Anket Yönetimi"
+  },
+  "student": {
+    "surveys": {
+      "pageTitle": "Değerlendirme Anketlerim",
+      "pageSubtitle": "Tamamlanan stajlarınız için anonim değerlendirme anketleri.",
+      "noCompleted": "Henüz tamamlanmış stajınız bulunmuyor.",
+      "noSurveyForPeriod": "Bu dönem için henüz anket açılmamış.",
+      "internshipLabel": "Staj",
+      "listTitle": "Tamamlanan Stajlar",
+      "summaryCompleted": "Tamamlanan staj",
+      "summaryPending": "Bekleyen anket",
+      "summarySubmitted": "Doldurulan anket",
+      "summaryUnavailable": "Anket açılmadı",
+      "statusSummary": "Durum Özeti",
+      "statusReady": "Doldurulacak",
+      "statusUnavailable": "Anket açılmadı",
+      "pendingHint": "{{count}} anket bekliyor",
+      "privacyTitle": "Anonim Yanıt",
+      "privacyText": "Yanıtlarınız kişisel bilgilerinizle birlikte gösterilmez.",
+      "deadlineLabel": "Cevap değiştirme son tarihi",
+      "noDeadline": "Süre sınırı yok",
+      "deadlinePassed": "Bu anketin düzenleme süresi doldu.",
+      "statusLocked": "Süre doldu",
+      "editAction": "Cevapları Düzenle",
+      "viewAction": "Cevapları Görüntüle"
+    },
+    "pending": {
+      "title": "Staj Değerlendirme Anketi",
+      "description": "Stajınız tamamlandı. Anonim anketi doldurarak deneyiminizi paylaşın.",
+      "action": "Anketi Doldur"
+    },
+    "submitted": {
+      "title": "Anket Gönderildi",
+      "description": "Teşekkürler! Anonim geri bildiriminiz kaydedildi.",
+      "badge": "Tamamlandı"
+    },
+    "noSurvey": "Bu staj dönemi için henüz bir anket oluşturulmamış.",
+    "form": {
+      "title": "Staj Değerlendirmesi",
+      "subtitle": "Cevaplarınız tamamen anonimdir.",
+      "submit": "Anketi Gönder",
+      "submitting": "Gönderiliyor...",
+      "successTitle": "Anket Gönderildi",
+      "successMessage": "Geri bildiriminiz için teşekkürler!",
+      "updateSubmit": "Değişiklikleri Kaydet",
+      "updateSuccessTitle": "Cevaplar Güncellendi",
+      "updateSuccessMessage": "Anket cevaplarınız güncellendi.",
+      "viewOnlyTitle": "Sadece görüntüleme modu",
+      "viewOnlyText": "Cevap değiştirme süresi dolduğu için cevaplarınızı değiştiremezsiniz.",
+      "viewOnlyFooter": "Cevaplarınızı görüntülüyorsunuz.",
+      "deadlineText": "{{date}} tarihine kadar cevaplarınızı değiştirebilirsiniz.",
+      "noDeadlineText": "Bu anket için düzenleme son tarihi belirlenmemiş.",
+      "progressAnswered": "cevap",
+      "rating": {
+        "label": "Puan",
+        "stars": "{{count}} yıldız"
+      },
+      "textPlaceholder": "Cevabınızı buraya yazın...",
+      "required": "Bu alan zorunludur.",
+      "errors": {
+        "surveyEditDeadlinePassed": "Bu anketin düzenleme süresi doldu.",
+        "surveyAnswersIncomplete": "Lütfen tüm soruları cevaplayın.",
+        "surveyAnswerInvalid": "Cevaplardan biri geçersiz.",
+        "surveyNotActive": "Bu anket şu anda yayında değil."
+      }
+    }
+  },
+  "admin": {
+    "title": "Anket Yönetimi",
+    "subtitle": "Akademik döneme göre staj değerlendirme anketleri oluşturun ve yönetin.",
+    "createSurvey": "Yeni Anket",
+    "noSurveys": "Henüz anket oluşturulmamış.",
+    "table": {
+      "period": "Akademik Dönem",
+      "title": "Başlık",
+      "status": "Durum",
+      "submissions": "Yanıt",
+      "actions": "İşlemler"
+    },
+    "status": {
+      "active": "Aktif",
+      "inactive": "Pasif",
+      "draft": "Taslak",
+      "published": "Yayında",
+      "publish": "Yayınla",
+      "unpublish": "Yayından Kaldır"
+    },
+    "builder": {
+      "basics": "Temel Bilgiler",
+      "basicsDesc": "Anketin başlığını ve açıklamasını düzenleyin.",
+      "questionsSection": "Sorular",
+      "questionsDesc": "Soruları ekleyin, düzenleyin ve sıralayın.",
+      "preview": "Öğrenci Önizlemesi",
+      "addQuestion": "Soru Ekle",
+      "cancelAdd": "İptal",
+      "saveBasics": "Kaydet",
+      "saving": "Kaydediliyor..."
+    },
+    "checklist": {
+      "title": "Yayınlama Kontrolü",
+      "hasTitle": "Anket başlığı mevcut",
+      "hasPeriod": "Akademik dönem seçildi",
+      "hasQuestions": "En az 1 soru eklendi",
+      "choicesHaveOptions": "Çoktan seçmeli sorularda min. 2 seçenek",
+      "ready": "✓ Yayına hazır",
+      "notReady": "Eksikler tamamlanmadı"
+    },
+    "search": {
+      "placeholder": "Anket ara...",
+      "filterAll": "Tümü"
+    },
+    "emptyState": {
+      "title": "Anket Seçilmedi",
+      "description": "Soldaki listeden bir anket seçin veya yeni bir anket oluşturun.",
+      "cta": "Yeni Anket Oluştur"
+    },
+    "create": {
+      "title": "Yeni Anket Oluştur",
+      "periodLabel": "Akademik Dönem ID",
+      "titleLabel": "Anket Başlığı",
+      "responseEditDeadlineLabel": "Cevap Değiştirme Son Tarihi",
+      "descriptionLabel": "Açıklama (isteğe bağlı)",
+      "submit": "Oluştur"
+    },
+    "edit": {
+      "title": "Anketi Düzenle",
+      "submit": "Değişiklikleri Kaydet"
+    },
+    "delete": {
+      "confirmTitle": "Anketi Sil",
+      "confirmMessage": "Bu anket ve tüm soruları kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+      "confirm": "Sil",
+      "cancel": "İptal",
+      "hasSubmissions": "Yanıt alınmış anketler silinemez. Yeni sorular ekleyebilir veya soruları arşivleyebilirsiniz."
+    },
+    "questions": {
+      "title": "Sorular",
+      "add": "Soru Ekle",
+      "noQuestions": "Henüz soru eklenmemiş.",
+      "archived": "Arşivlendi",
+      "archive": "Arşivle",
+      "archiveTitle": "Soruyu Arşivle",
+      "archiveConfirm": "Bu soruyu arşivlemek istiyor musunuz? Geçmiş cevaplar korunur ancak soru bundan sonra gösterilmez.",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "minOptions": "en az 2 seçenek gerekli",
+      "type": {
+        "RATING": "Puanlama (1–5)",
+        "MULTIPLE_CHOICE": "Çoktan Seçmeli",
+        "TEXT": "Açık Uçlu"
+      },
+      "form": {
+        "questionText": "Soru metni",
+        "questionType": "Soru türü",
+        "options": "Seçenekler",
+        "addOption": "Ekle",
+        "optionPlaceholder": "Seçenek metni girin...",
+        "submit": "Soruyu Ekle"
+      },
+      "edit": {
+        "title": "Soruyu Düzenle",
+        "submit": "Kaydet"
+      }
+    },
+    "options": {
+      "add": "Ekle",
+      "delete": "Sil"
+    }
+  },
+  "statistics": {
+    "title": "Anket İstatistikleri",
+    "subtitle": "Tamamlanan staj anketlerine ait anonim yanıt verilerini görüntüleyin.",
+    "filterPeriod": "Akademik Dönem",
+    "filterAll": "Tüm Dönemler",
+    "totalSubmissions": "Toplam Yanıt",
+    "noData": "Bu anket için henüz yanıt gelmemiş.",
+    "selectSurvey": "İstatistikleri görüntülemek için bir anket seçin.",
+    "survey": "Anket",
+    "question": {
+      "averageRating": "Ortalama Puan",
+      "responses": "{{count}} yanıt",
+      "textAnswers": "Yazılı Yanıtlar",
+      "noTextAnswers": "Henüz yazılı yanıt yok.",
+      "distribution": "Yanıt Dağılımı"
+    },
+    "archivedBadge": "Arşivlenen Soru"
+  }
+}
