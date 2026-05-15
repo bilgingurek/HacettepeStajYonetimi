@@ -19,6 +19,7 @@ import com.pluribus.iwms.coordinator.dto.request.UpdateDeadlineRequest;
 import com.pluribus.iwms.coordinator.dto.response.InternshipPeriodResponse;
 import com.pluribus.iwms.coordinator.service.InternshipPeriodService;
 
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -29,6 +30,7 @@ public class InternshipPeriodController {
 
     private final InternshipPeriodService periodService;
 
+    @Auditable(actionType = "CREATE", targetEntity = "INTERNSHIP_PERIOD")
     @PostMapping
     @PreAuthorize("hasRole('COORDINATOR')")
     public ResponseEntity<InternshipPeriodResponse> createPeriod(
@@ -49,6 +51,7 @@ public class InternshipPeriodController {
         return ResponseEntity.ok(periodService.getActivePeriods());
     }
 
+    @Auditable(actionType = "UPDATE", targetEntity = "INTERNSHIP_PERIOD")
     @PatchMapping("/{id}/deadline")
     @PreAuthorize("hasRole('COORDINATOR')")
     public ResponseEntity<InternshipPeriodResponse> updateDeadline(
@@ -57,6 +60,7 @@ public class InternshipPeriodController {
         return ResponseEntity.ok(periodService.updateDeadline(id, request));
     }
 
+    @Auditable(actionType = "DELETE", targetEntity = "INTERNSHIP_PERIOD")
     @PatchMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('COORDINATOR')")
     public ResponseEntity<InternshipPeriodResponse> deactivatePeriod(@PathVariable Long id) {

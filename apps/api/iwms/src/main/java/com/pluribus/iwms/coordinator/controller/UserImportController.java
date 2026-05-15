@@ -4,6 +4,7 @@ import com.pluribus.iwms.coordinator.dto.CreateStudentRequest;
 import com.pluribus.iwms.coordinator.dto.CreateStudentResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
 import com.pluribus.iwms.coordinator.service.UserImportService;
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,7 @@ public class UserImportController {
      * Upload an .xlsx file to import or update student accounts in bulk.
      * COORDINATOR and ADMIN only.
      */
+    @Auditable(actionType = "CREATE", targetEntity = "USER_IMPORT")
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('COORDINATOR', 'ADMIN')")
     public ResponseEntity<StudentImportResultResponse> importStudents(
@@ -41,6 +43,7 @@ public class UserImportController {
      * Create a single student account (user + profile).
      * COORDINATOR and ADMIN only.
      */
+    @Auditable(actionType = "CREATE", targetEntity = "USER")
     @PostMapping("/create")
     @PreAuthorize("hasAnyRole('COORDINATOR', 'ADMIN')")
     public ResponseEntity<CreateStudentResponse> createStudent(

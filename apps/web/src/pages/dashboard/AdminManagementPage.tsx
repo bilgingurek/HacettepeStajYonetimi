@@ -158,22 +158,6 @@ export function AdminManagementPage() {
               </button>
             </div>
 
-            <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
-              <div className="flex items-center gap-2 mb-2">
-                <BookOpen size={16} className="text-primary" />
-                <h2 className="text-h4 text-text-primary">{t('admin:management.infoCards.audit.title')}</h2>
-              </div>
-              <p className="text-body-sm text-text-secondary">
-                {t('admin:management.infoCards.audit.desc')}
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate('/admin/notifications/create')}
-                className="mt-3 text-caption font-semibold text-primary hover:underline"
-              >
-                {t('admin:management.infoCards.audit.action')}
-              </button>
-            </div>
           </div>
         </div>
       )}

@@ -109,6 +109,10 @@
       "students": {
         "label": "Öğrenci Yönetimi",
         "desc": "Öğrenci hesaplarını aktarın ve yönetin"
+      },
+      "auditLogs": {
+        "label": "Denetim Kayıtları",
+        "desc": "Sistem genelindeki tüm işlem loglarını izleyin"
       }
     },
     "quickActions": {
@@ -127,9 +131,9 @@
         "action": "Yönet →"
       },
       "audit": {
-        "title": "İhlal Denetimi",
-        "desc": "Tüm kural ihlalleri staj bazında kaydedilir. Hangi kuralların hangi başvuruları engellediğini denetlemek için değerlendirme API'sini kullanın.",
-        "action": "Bildirim Oluştur →"
+        "label": "Sistem Denetimi",
+        "desc": "Sistem genelinde gerçekleştirilen tüm kritik işlemler (ekleme, silme, güncelleme) denetim kayıtları altında tutulur. Terminal arayüzü ile logları gerçek zamanlı izleyin.",
+        "action": "Logları İzle →"
       }
     },
     "studentManagement": {
@@ -185,5 +189,30 @@
       "REQUIRED_DOCUMENTS": "Başvuru öncesinde tüm zorunlu belgelerin (Rapor ve Sonuç Belgesi) yüklendiğinden emin olur.",
       "ENGLISH_REPORT": "Yüklenen raporun uygun formatta bir PDF belgesi olduğunu doğrular."
     }
+  },
+  "auditLogs": {
+    "subtitle": "Sistem genelindeki tüm idari ve kullanıcı aktivitelerini terminal arayüzü üzerinden izleyin.",
+    "manualRefresh": "Manuel Yenile",
+    "searchPlaceholder": "E-posta, işlem veya detaylarda ara...",
+    "nodesActive": "kayıt akışı aktif",
+    "filterActions": "İşlem Türü",
+    "filterStatus": "Durum",
+    "categories": {
+      "ALL": "HEPSİ",
+      "AUTH": "YETKİ",
+      "CREATE": "OLUŞTUR",
+      "UPDATE": "GÜNCELLE",
+      "DELETE": "SİL",
+      "ERROR": "HATA",
+      "SUCCESS": "BAŞARI"
+    },
+    "nodesActive": "aktif düğüm",
+    "loading": "Akış bağlantısı başlatılıyor...",
+    "error": "BAĞLANTI_REDDEDİLDİ: Backend denetim servisi ulaşılamaz durumda",
+    "empty": "> Kriterlere uygun kayıt bulunamadı.",
+    "endOfStream": "--- Akış sonu ---",
+    "noDetails": "Detay belirtilmedi",
+    "loadMore": "ESKİ_KAYITLARI_YÜKLE.sh",
+    "metadataPayload": "Meta Veri İçeriği"
   }
 }

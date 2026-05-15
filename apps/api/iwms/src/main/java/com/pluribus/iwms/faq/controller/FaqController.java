@@ -19,6 +19,7 @@ import com.pluribus.iwms.faq.dto.request.FaqUpsertRequest;
 import com.pluribus.iwms.faq.dto.response.FaqResponse;
 import com.pluribus.iwms.faq.service.FaqService;
 
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -45,12 +46,14 @@ public class FaqController {
         return ResponseEntity.ok(faqService.getAllFaqsForAdmin());
     }
 
+    @Auditable(actionType = "CREATE", targetEntity = "FAQ")
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<FaqResponse> createFaq(@Valid @RequestBody FaqUpsertRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(faqService.createFaq(request));
     }
 
+    @Auditable(actionType = "UPDATE", targetEntity = "FAQ")
     @PutMapping("/{faqId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<FaqResponse> updateFaq(
@@ -59,12 +62,14 @@ public class FaqController {
         return ResponseEntity.ok(faqService.updateFaq(faqId, request));
     }
 
+    @Auditable(actionType = "DELETE", targetEntity = "FAQ")
     @DeleteMapping("/{faqId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<MessageResponse> deleteFaq(@PathVariable Long faqId) {
         return ResponseEntity.ok(faqService.deleteFaq(faqId));
     }
 
+    @Auditable(actionType = "DELETE", targetEntity = "FAQ")
     @DeleteMapping("/{faqId}/hard")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<MessageResponse> hardDeleteFaq(@PathVariable Long faqId) {

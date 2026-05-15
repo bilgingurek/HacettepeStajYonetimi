@@ -33,6 +33,7 @@ import { AdminFaqNewPage } from '../pages/admin/AdminFaqNewPage';
 import { AdminFaqEditPage } from '../pages/admin/AdminFaqEditPage';
 import { AdminAnnouncementsPage } from '../pages/admin/AdminAnnouncementsPage';
 import { AdminAnnouncementNewPage } from '../pages/admin/AdminAnnouncementNewPage';
+import { AuditLogsPage } from '../pages/admin/AuditLogsPage';
 import { StudentFaqPage } from '../pages/student/StudentFaqPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { CreateNotificationPage } from '../pages/notifications/CreateNotificationPage';
@@ -251,6 +252,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminManagementPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/audit-logs"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                            <AuditLogsPage />
                         </RoleProtectedRoute>
                     }
                 />

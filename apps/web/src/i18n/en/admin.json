@@ -109,6 +109,10 @@
       "students": {
         "label": "Student Management",
         "desc": "Import and manage student accounts"
+      },
+      "auditLogs": {
+        "label": "Audit Logs",
+        "desc": "Monitor system-wide action logs"
       }
     },
     "quickActions": {
@@ -127,9 +131,9 @@
         "action": "Manage →"
       },
       "audit": {
-        "title": "Violation Audit",
-        "desc": "All rule violations are persisted per internship. Use the evaluations API to audit which rules blocked which submissions.",
-        "action": "Create Notification →"
+        "title": "System Audit",
+        "desc": "All critical system actions (create, delete, update) are tracked under audit logs. Use the terminal interface to monitor logs in real-time.",
+        "action": "View Logs →"
       }
     },
     "studentManagement": {
@@ -185,5 +189,27 @@
       "REQUIRED_DOCUMENTS": "Ensures all mandatory documents (Report and Result) are uploaded before submission.",
       "ENGLISH_REPORT": "Validates that the uploaded report is a properly formatted PDF document."
     }
+  },
+  "auditLogs": {
+    "subtitle": "System-wide event stream monitoring",
+    "manualRefresh": "Manual Refresh",
+    "searchPlaceholder": "Search stream...",
+    "categories": {
+      "ALL": "ALL",
+      "AUTH": "AUTH",
+      "CREATE": "CREATE",
+      "UPDATE": "UPDATE",
+      "DELETE": "DELETE",
+      "ERROR": "ERROR",
+      "SUCCESS": "SUCCESS"
+    },
+    "nodesActive": "nodes active",
+    "loading": "Initializing stream connection...",
+    "error": "CONNECTION_REFUSED: Backend audit service unavailable",
+    "empty": "> No records matching criteria found.",
+    "endOfStream": "--- End of stream ---",
+    "noDetails": "No details provided",
+    "loadMore": "LOAD_PREVIOUS_50_RECORDS.sh",
+    "metadataPayload": "Metadata Payload"
   }
 }

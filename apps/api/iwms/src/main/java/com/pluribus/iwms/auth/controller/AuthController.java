@@ -19,6 +19,7 @@ import com.pluribus.iwms.auth.dto.response.MessageResponse;
 import com.pluribus.iwms.auth.service.AuthService;
 import com.pluribus.iwms.auth.service.SupervisorAuthService;
 
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +51,7 @@ public class AuthController {
     }
 
     // Step 3 — user submits their new password
+    @Auditable(actionType = "AUTH", targetEntity = "USER")
     @PostMapping("/set-password")
     public ResponseEntity<MessageResponse> setPassword(
             @Valid @RequestBody SetPasswordRequest request) {
@@ -58,6 +60,7 @@ public class AuthController {
     }
 
     // Step 4 — normal login from second visit onwards
+    @Auditable(actionType = "AUTH", targetEntity = "USER")
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request) {
@@ -90,6 +93,7 @@ public class AuthController {
     }
 
     // 2. AŞAMA: Supervisor mail ve kodu girer, JWT token alır
+    @Auditable(actionType = "AUTH", targetEntity = "SUPERVISOR")
     @PostMapping("/supervisor/login")
     public ResponseEntity<AuthResponse> supervisorLogin(
             @Valid @RequestBody SupervisorLoginRequest request) {
@@ -97,6 +101,7 @@ public class AuthController {
         return ResponseEntity.ok(supervisorAuthService.login(request));
     }
 
+    @Auditable(actionType = "AUTH", targetEntity = "USER")
     @PostMapping("/logout")
     public ResponseEntity<MessageResponse> logout(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");

@@ -33,6 +33,7 @@
     "admin-user-management": "Kullanıcı Yönetimi",
     "deadlines": "Son Başvuru Tarihleri",
     "student-import": "Öğrenci Aktar",
-    "statistics": "İstatistikler ve Raporlar"
+    "statistics": "İstatistikler ve Raporlar",
+    "audit-logs": "Denetim Kayıtları"
   }
 }

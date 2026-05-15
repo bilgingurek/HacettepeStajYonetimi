@@ -5,6 +5,7 @@ import com.pluribus.iwms.internship.dto.ApplicationDetailResponse;
 import com.pluribus.iwms.internship.dto.ApplicationSummaryResponse;
 import com.pluribus.iwms.internship.dto.ReviewDecisionRequest;
 import com.pluribus.iwms.internship.service.InternshipReviewService;
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -33,6 +34,7 @@ public class InternshipReviewController {
         return ResponseEntity.ok(reviewService.getDetail(id));
     }
 
+    @Auditable(actionType = "UPDATE", targetEntity = "INTERNSHIP_REVIEW")
     @PostMapping("/{id}/review")
     public ResponseEntity<ApplicationDetailResponse> review(
             @PathVariable Long id,

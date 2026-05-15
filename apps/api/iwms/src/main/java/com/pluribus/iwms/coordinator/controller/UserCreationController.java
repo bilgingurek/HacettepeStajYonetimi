@@ -3,6 +3,7 @@ package com.pluribus.iwms.coordinator.controller;
 import com.pluribus.iwms.coordinator.dto.CreateUserRequest;
 import com.pluribus.iwms.coordinator.dto.CreateUserResponse;
 import com.pluribus.iwms.coordinator.service.UserImportService;
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,7 @@ public class UserCreationController {
      * Requesting ADMIN or STUDENT roles returns 400.
      * COORDINATOR and ADMIN callers only.
      */
+    @Auditable(actionType = "CREATE", targetEntity = "USER")
     @PostMapping("/create")
     @PreAuthorize("hasAnyRole('COORDINATOR', 'ADMIN')")
     public ResponseEntity<CreateUserResponse> createUser(
