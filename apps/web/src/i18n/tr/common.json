@@ -19,8 +19,8 @@
   "search": "Staj veya belge ara...",
   "support": "Destek",
   "supportDesc": "Staj sürecinizde yardıma mı ihtiyacınız var?",
-  "contactAdvisor": "Danışmanla İletişim"
-  ,
+  "contactAdvisor": "Danışmanla İletişim",
+  "back": "Geri",
   "sidebar": {
     "dashboard": "Panel",
     "student-notifications": "Bildirimler",
@@ -30,6 +30,9 @@
     "history": "Geçmiş",
     "faq": "S.S.S",
     "advertisements": "Duyurular",
+    "student-surveys": "Anketler",
+    "survey-manage": "Anketler",
+    "survey-statistics": "Anket \u0130statistikleri",
     "admin-user-management": "Kullanıcı Yönetimi",
     "deadlines": "Son Başvuru Tarihleri",
     "student-import": "Öğrenci Aktar",

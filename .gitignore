@@ -53,3 +53,7 @@ coverage/
 
 # Uploads
 uploads/
+# ========================
+# Claude Code
+# ========================
+.claude/

@@ -14,6 +14,7 @@ import enCompanies from './en/companies.json';
 import enDeadlines from './en/deadlines.json';
 import enAdvertisements from './en/advertisements.json';
 import enProfile from './en/profile.json';
+import enSurvey from './en/survey.json';
 
 // ─── Turkish Resources ────────────────────────────────────────────────────────
 import trCommon from './tr/common.json';
@@ -28,6 +29,7 @@ import trDeadlines from './tr/deadlines.json';
 import trAdvertisements from './tr/advertisements.json';
 
 import trProfile from './tr/profile.json';
+import trSurvey from './tr/survey.json';
 
 // ─── i18n Configuration ───────────────────────────────────────────────────────
 
@@ -51,6 +53,7 @@ i18n
                 deadlines: enDeadlines,
                 advertisements: enAdvertisements,
                 profile: enProfile,
+                survey: enSurvey,
             },
             tr: {
                 common: trCommon,
@@ -64,6 +67,7 @@ i18n
                 deadlines: trDeadlines,
                 advertisements: trAdvertisements,
                 profile: trProfile,
+                survey: trSurvey,
             },
         },
         // Fallback when a translation key is missing
@@ -78,8 +82,7 @@ i18n
         },
         // Namespace separator: 'auth.login' → namespace 'auth', key 'login'
         defaultNS: 'common',
-        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin', 'statistics', 'companies', 'deadlines', 'advertisements'],
-        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin', 'statistics', 'companies', 'profile'],
+        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin', 'statistics', 'companies', 'deadlines', 'advertisements', 'profile', 'survey'],
         interpolation: {
             // React already escapes values — no need for i18next to double-escape
             escapeValue: false,

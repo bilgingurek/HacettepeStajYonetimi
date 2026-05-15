@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import com.pluribus.iwms.coordinator.dto.request.CreateInternshipPeriodRequest;
 import com.pluribus.iwms.coordinator.dto.request.UpdateDeadlineRequest;
 import com.pluribus.iwms.coordinator.dto.response.InternshipPeriodResponse;
 import com.pluribus.iwms.coordinator.service.InternshipPeriodService;
 
-import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 

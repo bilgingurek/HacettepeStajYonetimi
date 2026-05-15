@@ -1,0 +1,193 @@
+{
+  "nav": {
+    "survey": "Surveys",
+    "statistics": "Survey Statistics",
+    "manage": "Survey Management"
+  },
+  "student": {
+    "surveys": {
+      "pageTitle": "My Evaluation Surveys",
+      "pageSubtitle": "Anonymous evaluation surveys for your completed internships.",
+      "noCompleted": "You don't have any completed internships yet.",
+      "noSurveyForPeriod": "No survey has been opened for this period yet.",
+      "internshipLabel": "Internship",
+      "listTitle": "Completed Internships",
+      "summaryCompleted": "Completed internships",
+      "summaryPending": "Pending surveys",
+      "summarySubmitted": "Submitted surveys",
+      "summaryUnavailable": "No survey opened",
+      "statusSummary": "Status Summary",
+      "statusReady": "To be completed",
+      "statusUnavailable": "No survey opened",
+      "pendingHint": "{{count}} survey pending",
+      "privacyTitle": "Anonymous Response",
+      "privacyText": "Your answers are not shown together with your personal information.",
+      "deadlineLabel": "Answer change deadline",
+      "noDeadline": "No time limit",
+      "deadlinePassed": "The edit period for this survey has ended.",
+      "statusLocked": "Expired",
+      "editAction": "Edit Answers",
+      "viewAction": "View Answers"
+    },
+    "pending": {
+      "title": "Internship Evaluation Survey",
+      "description": "Your internship is complete. Please share your experience by filling out this anonymous survey.",
+      "action": "Fill Out Survey"
+    },
+    "submitted": {
+      "title": "Survey Submitted",
+      "description": "Thank you! Your anonymous feedback has been recorded.",
+      "badge": "Completed"
+    },
+    "noSurvey": "No survey is available for this internship period.",
+    "form": {
+      "title": "Internship Evaluation",
+      "subtitle": "Your answers are completely anonymous.",
+      "submit": "Submit Survey",
+      "submitting": "Submitting...",
+      "successTitle": "Survey Submitted",
+      "successMessage": "Thank you for your feedback!",
+      "updateSubmit": "Save Changes",
+      "updateSuccessTitle": "Answers Updated",
+      "updateSuccessMessage": "Your survey answers have been updated.",
+      "viewOnlyTitle": "View-only mode",
+      "viewOnlyText": "The answer change period has ended, so you cannot change your answers.",
+      "viewOnlyFooter": "You are viewing your saved answers.",
+      "deadlineText": "You can edit your answers until {{date}}.",
+      "noDeadlineText": "No edit deadline has been set for this survey.",
+      "progressAnswered": "answers",
+      "rating": {
+        "label": "Rating",
+        "stars": "{{count}} star"
+      },
+      "textPlaceholder": "Write your answer here...",
+      "required": "This field is required.",
+      "errors": {
+        "surveyEditDeadlinePassed": "The edit period for this survey has ended.",
+        "surveyAnswersIncomplete": "Please answer all questions.",
+        "surveyAnswerInvalid": "One of the answers is invalid.",
+        "surveyNotActive": "This survey is not currently published."
+      }
+    }
+  },
+  "admin": {
+    "title": "Survey Management",
+    "subtitle": "Create and manage internship evaluation surveys by academic period.",
+    "createSurvey": "New Survey",
+    "noSurveys": "No surveys have been created yet.",
+    "table": {
+      "period": "Academic Period",
+      "title": "Title",
+      "status": "Status",
+      "submissions": "Responses",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "draft": "Draft",
+      "published": "Published",
+      "publish": "Publish",
+      "unpublish": "Unpublish"
+    },
+    "builder": {
+      "basics": "Basic Information",
+      "basicsDesc": "Edit the survey title and description.",
+      "questionsSection": "Questions",
+      "questionsDesc": "Add, edit, and reorder questions.",
+      "preview": "Student Preview",
+      "addQuestion": "Add Question",
+      "cancelAdd": "Cancel",
+      "saveBasics": "Save",
+      "saving": "Saving..."
+    },
+    "checklist": {
+      "title": "Publish Checklist",
+      "hasTitle": "Survey has a title",
+      "hasPeriod": "Academic period is set",
+      "hasQuestions": "At least 1 question added",
+      "choicesHaveOptions": "Multiple choice questions have min. 2 options",
+      "ready": "✓ Ready to publish",
+      "notReady": "Some requirements are missing"
+    },
+    "search": {
+      "placeholder": "Search surveys...",
+      "filterAll": "All"
+    },
+    "emptyState": {
+      "title": "No Survey Selected",
+      "description": "Select a survey from the list or create a new one.",
+      "cta": "Create New Survey"
+    },
+    "create": {
+      "title": "Create New Survey",
+      "periodLabel": "Academic Period ID",
+      "titleLabel": "Survey Title",
+      "responseEditDeadlineLabel": "Answer Change Deadline",
+      "descriptionLabel": "Description (optional)",
+      "submit": "Create"
+    },
+    "edit": {
+      "title": "Edit Survey",
+      "submit": "Save Changes"
+    },
+    "delete": {
+      "confirmTitle": "Delete Survey",
+      "confirmMessage": "This survey and all its questions will be permanently deleted. This action cannot be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel",
+      "hasSubmissions": "Surveys with responses cannot be deleted. You may add new questions or archive existing ones."
+    },
+    "questions": {
+      "title": "Questions",
+      "add": "Add Question",
+      "noQuestions": "No questions added yet.",
+      "archived": "Archived",
+      "archive": "Archive",
+      "archiveTitle": "Archive Question",
+      "archiveConfirm": "Archive this question? Past answers will be preserved but the question will no longer appear.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "minOptions": "min. 2 options required",
+      "type": {
+        "RATING": "Rating (1–5)",
+        "MULTIPLE_CHOICE": "Multiple Choice",
+        "TEXT": "Open Text"
+      },
+      "form": {
+        "questionText": "Question text",
+        "questionType": "Question type",
+        "options": "Options",
+        "addOption": "Add",
+        "optionPlaceholder": "Enter option text...",
+        "submit": "Add Question"
+      },
+      "edit": {
+        "title": "Edit Question",
+        "submit": "Save"
+      }
+    },
+    "options": {
+      "add": "Add",
+      "delete": "Delete"
+    }
+  },
+  "statistics": {
+    "title": "Survey Statistics",
+    "subtitle": "View anonymous response data for completed internship surveys.",
+    "filterPeriod": "Academic Period",
+    "filterAll": "All Periods",
+    "totalSubmissions": "Total Responses",
+    "noData": "No submissions yet for this survey.",
+    "selectSurvey": "Select a survey to view statistics.",
+    "survey": "Survey",
+    "question": {
+      "averageRating": "Average Rating",
+      "responses": "{{count}} responses",
+      "textAnswers": "Text Answers",
+      "noTextAnswers": "No text answers yet.",
+      "distribution": "Response Distribution"
+    },
+    "archivedBadge": "Archived Question"
+  }
+}

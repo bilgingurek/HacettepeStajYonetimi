@@ -11,6 +11,7 @@ import java.time.LocalDate;
 @Builder
 public record InternshipHistoryItemResponse(
         Long internshipId,
+        Long academicPeriodId,
         CourseCode courseCode,
         String title,
         LocalDate startDate,

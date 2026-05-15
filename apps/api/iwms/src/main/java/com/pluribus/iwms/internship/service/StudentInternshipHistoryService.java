@@ -1,18 +1,20 @@
 package com.pluribus.iwms.internship.service;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.pluribus.iwms.internship.domain.Internship;
 import com.pluribus.iwms.internship.domain.InternshipReview;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
 import com.pluribus.iwms.internship.dto.InternshipHistoryItemResponse;
 import com.pluribus.iwms.internship.repository.InternshipRepository;
 import com.pluribus.iwms.internship.repository.InternshipReviewRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +50,7 @@ public class StudentInternshipHistoryService {
 
         return InternshipHistoryItemResponse.builder()
                 .internshipId(internship.getId())
+                .academicPeriodId(internship.getInternshipPeriod())
                 .courseCode(internship.getCourseCode())
                 .title(internship.getTitle())
                 .startDate(internship.getStartDate())

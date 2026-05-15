@@ -11,7 +11,7 @@ const variantClasses: Record<string, string> = {
   primary: 'bg-primary text-primary-fg border-0 shadow-sm hover:bg-primary-hover',
   secondary: 'bg-surface text-text-primary border border-border shadow-xs hover:bg-card-hover',
   dark: 'bg-primary text-primary-fg border-0 shadow-sm hover:bg-primary-hover',
-  danger: 'bg-danger text-danger-fg border-0 shadow-sm hover:bg-danger-hover',
+  danger: 'bg-red-600 text-white border-0 shadow-sm hover:bg-red-700',
 };
 
 export function Button({

@@ -40,6 +40,7 @@ const iconMap = {
   deadlines: CalendarClock,
   applicationStatus: ClipboardList,
   terminal: Terminal,
+  survey: ClipboardList,
 };
 
 export const SidebarItem = ({ label, path, icon }: SidebarItemProps) => {
