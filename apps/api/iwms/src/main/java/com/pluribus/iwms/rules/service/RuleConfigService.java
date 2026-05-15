@@ -62,7 +62,7 @@ public class RuleConfigService {
         return new RuleConfigDTO(
                 c.getId(), c.getRuleCode(), c.getParameterKey(), c.getParameterValue(),
                 c.getValueType(), c.isEnabled(), c.getScopeType(),
-                c.getAcademicPeriodId(), c.getUpdatedAt(), c.getUpdatedBy()
+                c.getInternshipPeriod(), c.getUpdatedAt(), c.getUpdatedBy()
         );
     }
 

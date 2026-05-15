@@ -15,12 +15,7 @@ import {
 import { useAuth } from "../auth/useAuth";
 import type { NotificationRecipient, StudentNotification } from "../../types/notification";
 
-const ALL_RECIPIENTS_VALUE = "__all__";
-
 const notificationComposerSchema = z.object({
-  recipientSelection: z.string().refine((value) => value !== "0", {
-    message: "dashboard:notifications.form.recipientRequired",
-  }),
   title: z
     .string()
     .trim()
@@ -71,6 +66,9 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
     tone: "success" | "error";
     key: string;
   } | null>(null);
+  const [sendToAll, setSendToAll] = useState(canSendToAll);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [recipientError, setRecipientError] = useState<string | null>(null);
 
   const {
     register,
@@ -80,7 +78,6 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
   } = useForm<NotificationComposerFormValues, undefined, NotificationComposerFormData>({
     resolver: zodResolver(notificationComposerSchema),
     defaultValues: {
-      recipientSelection: "0",
       title: "",
       message: "",
     },
@@ -146,24 +143,6 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
     };
   }, [token]);
 
-  const recipientOptions = useMemo(() => {
-    const baseOptions = recipients.map((recipient) => ({
-      value: String(recipient.userId),
-      label: `${recipient.displayName} (${recipient.email})`,
-    }));
-
-    if (canSendToAll) {
-      return [
-        {
-          value: ALL_RECIPIENTS_VALUE,
-          label: t("dashboard:notifications.form.allRecipientsOption"),
-        },
-        ...baseOptions,
-      ];
-    }
-
-    return baseOptions;
-  }, [canSendToAll, recipients, t]);
 
   const dispatchSummaries = useMemo<NotificationDispatchSummary[]>(() => {
     const recipientIdSet = new Set(recipients.map((recipient) => recipient.userId));
@@ -216,7 +195,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
           ...summary,
           isAllRecipients,
           defaultRecipientSelection: isAllRecipients
-            ? ALL_RECIPIENTS_VALUE
+            ? "__all__"
             : String(summary.recipientIds[0] ?? 0),
         };
       })
@@ -237,7 +216,6 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
     if (editingDispatchId && !editingSummary) {
       setEditingDispatchId(null);
       reset({
-        recipientSelection: "0",
         title: "",
         message: "",
       });
@@ -262,11 +240,10 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
 
   const resetComposer = () => {
     setEditingDispatchId(null);
-    reset({
-      recipientSelection: "0",
-      title: "",
-      message: "",
-    });
+    setSendToAll(canSendToAll);
+    setSelectedIds([]);
+    setRecipientError(null);
+    reset({ title: "", message: "" });
   };
 
   const refreshCreatedNotifications = async () => {
@@ -282,11 +259,8 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
   const startEditing = (summary: NotificationDispatchSummary) => {
     setEditingDispatchId(summary.dispatchGroupId);
     setFeedback(null);
-    reset({
-      recipientSelection: summary.defaultRecipientSelection,
-      title: summary.title,
-      message: summary.message,
-    });
+    setRecipientError(null);
+    reset({ title: summary.title, message: summary.message });
   };
 
   const handleDelete = async (dispatchGroupId: string) => {
@@ -322,10 +296,12 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
 
   const onSubmit = async (data: NotificationComposerFormData) => {
     if (!token) {
-      setFeedback({
-        tone: "error",
-        key: "dashboard:notifications.form.error",
-      });
+      setFeedback({ tone: "error", key: "dashboard:notifications.form.error" });
+      return;
+    }
+
+    if (!editingDispatchId && !sendToAll && selectedIds.length === 0) {
+      setRecipientError(t("dashboard:notifications.form.recipientRequired"));
       return;
     }
 
@@ -338,13 +314,8 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
           message: data.message.trim(),
         });
       } else {
-        const sendToAll =
-          canSendToAll && data.recipientSelection === ALL_RECIPIENTS_VALUE;
-
         await createStudentNotification(token, {
-          recipientUserId: sendToAll
-            ? undefined
-            : Number(data.recipientSelection),
+          recipientUserIds: sendToAll ? undefined : selectedIds,
           sendToAll,
           title: data.title.trim(),
           message: data.message.trim(),
@@ -421,43 +392,90 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
             className="flex flex-col gap-form-field-gap"
             noValidate
           >
-            <div className="flex flex-col gap-form-label-gap">
-              <label className="text-label text-text-primary">
-                {t("dashboard:notifications.form.recipientLabel")}
-              </label>
-              <select
-                className={[
-                  "h-11 rounded-control border border-border bg-surface px-control-padding-x text-body text-text-primary",
-                  "focus:outline-none focus:shadow-focus",
-                  errors.recipientSelection ? "border-danger" : "",
-                  editingDispatchId ? "cursor-not-allowed opacity-70" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                defaultValue="0"
-                disabled={Boolean(editingDispatchId)}
-                {...register("recipientSelection")}
-              >
-                <option value="0">
-                  {recipientsState === "loading"
-                    ? t("dashboard:notifications.form.recipientLoading")
-                    : t("dashboard:notifications.form.recipientPlaceholder")}
-                </option>
-                {recipientOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              {errors.recipientSelection ? (
-                <span className="text-body-sm text-danger">
-                  {t(
-                    errors.recipientSelection.message ??
-                      "dashboard:notifications.form.recipientRequired",
-                  )}
-                </span>
-              ) : null}
-            </div>
+            {!editingDispatchId && (
+              <div className="flex flex-col gap-form-label-gap">
+                <label className="text-label text-text-primary">
+                  {t("dashboard:notifications.form.recipientLabel")}
+                </label>
+
+                {/* Send to All toggle */}
+                {canSendToAll && (
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={sendToAll}
+                      onClick={() => {
+                        setSendToAll((prev) => !prev);
+                        setSelectedIds([]);
+                        setRecipientError(null);
+                      }}
+                      className={[
+                        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:shadow-focus",
+                        sendToAll ? "bg-primary" : "bg-slate-300",
+                      ].join(" ")}
+                    >
+                      <span
+                        className={[
+                          "pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform",
+                          sendToAll ? "translate-x-5" : "translate-x-0",
+                        ].join(" ")}
+                      />
+                    </button>
+                    <span className="text-body-sm text-text-primary">
+                      {t("dashboard:notifications.form.allRecipientsOption")}
+                    </span>
+                  </div>
+                )}
+
+                {/* Individual recipient checkboxes */}
+                {!sendToAll && (
+                  <div className="max-h-52 overflow-y-auto rounded-control border border-border bg-surface">
+                    {recipientsState === "loading" && (
+                      <div className="px-3 py-3 text-body-sm text-text-muted">
+                        {t("dashboard:notifications.form.recipientLoading")}
+                      </div>
+                    )}
+                    {recipientsState === "success" && recipients.length === 0 && (
+                      <div className="px-3 py-3 text-body-sm text-text-muted">
+                        {t("dashboard:notifications.form.recipientPlaceholder")}
+                      </div>
+                    )}
+                    {recipientsState === "success" &&
+                      recipients.map((recipient) => (
+                        <label
+                          key={recipient.userId}
+                          className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-card"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(recipient.userId)}
+                            onChange={(e) => {
+                              setSelectedIds((prev) =>
+                                e.target.checked
+                                  ? [...prev, recipient.userId]
+                                  : prev.filter((id) => id !== recipient.userId),
+                              );
+                              setRecipientError(null);
+                            }}
+                            className="h-4 w-4 rounded border-border accent-primary"
+                          />
+                          <span className="text-body-sm text-text-primary">
+                            {recipient.displayName}
+                          </span>
+                          <span className="text-caption text-text-muted">
+                            ({recipient.email})
+                          </span>
+                        </label>
+                      ))}
+                  </div>
+                )}
+
+                {recipientError && (
+                  <span className="text-body-sm text-danger">{recipientError}</span>
+                )}
+              </div>
+            )}
 
             <InputField
               label={t("dashboard:notifications.form.subjectLabel")}
@@ -499,7 +517,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
               ) : null}
             </div>
 
-            {recipientsState === "error" ? (
+            {!editingDispatchId && recipientsState === "error" ? (
               <div className="rounded-control border border-border bg-warning-subtle px-control-padding-x py-control-padding-y text-body-sm text-text-primary">
                 {t("dashboard:notifications.form.recipientError")}
               </div>
@@ -518,7 +536,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
               <Button
                 type="submit"
                 loading={isSubmitting}
-                disabled={!editingDispatchId && recipientsState !== "success"}
+                disabled={!editingDispatchId && recipientsState === "loading"}
               >
                 {editingDispatchId
                   ? t("dashboard:notifications.manage.saveChanges")

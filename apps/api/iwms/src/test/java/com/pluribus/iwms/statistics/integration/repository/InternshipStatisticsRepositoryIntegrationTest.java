@@ -27,7 +27,7 @@ class InternshipStatisticsRepositoryIntegrationTest {
     @Autowired private RuleViolationRepository ruleViolationRepository;
 
     @Test
-    void countByStatus_filtersByAcademicPeriod() {
+    void countByStatus_filtersByInternshipPeriod() {
         Map<String, Long> counts = toMap(internshipRepository.countByStatus(1L));
 
         assertThat(counts).containsEntry("COMPLETED", 1L);

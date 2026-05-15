@@ -130,7 +130,7 @@ class StudentSurveyControllerIntegrationTest {
         Internship internship = mock(Internship.class, RETURNS_DEEP_STUBS);
         when(internship.getStudent().getUser().getEmail()).thenReturn(email);
         when(internship.getCurrentStatus()).thenReturn(InternshipStatus.COMPLETED);
-        when(internship.getAcademicPeriodId()).thenReturn(periodId);
+        when(internship.getInternshipPeriod()).thenReturn(periodId);
         when(internshipRepository.findById(INTERNSHIP_ID)).thenReturn(Optional.of(internship));
     }
 

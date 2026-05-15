@@ -39,8 +39,8 @@ public class RuleConfig {
     @Builder.Default
     private String scopeType = "GLOBAL";
 
-    @Column(name = "academic_period_id")
-    private Long academicPeriodId;
+    @Column(name = "internship_period")
+    private Long internshipPeriod;
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;

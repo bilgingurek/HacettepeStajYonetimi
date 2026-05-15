@@ -104,19 +104,19 @@ class SurveyServiceTest {
         Internship i = mock(Internship.class, RETURNS_DEEP_STUBS);
         lenient().when(i.getStudent().getUser().getEmail()).thenReturn(email);
         lenient().when(i.getCurrentStatus()).thenReturn(status);
-        lenient().when(i.getAcademicPeriodId()).thenReturn(periodId);
+        lenient().when(i.getInternshipPeriod()).thenReturn(periodId);
         return i;
     }
 
     private SubmitSurveyRequest buildSubmitRequest(Long questionId, Integer rating) {
         SubmitSurveyRequest.AnswerItem item = mock(SubmitSurveyRequest.AnswerItem.class);
-        when(item.getQuestionId()).thenReturn(questionId);
-        when(item.getRatingValue()).thenReturn(rating);
+        lenient().when(item.getQuestionId()).thenReturn(questionId);
+        lenient().when(item.getRatingValue()).thenReturn(rating);
         lenient().when(item.getOptionId()).thenReturn(null);
         lenient().when(item.getTextValue()).thenReturn(null);
 
         SubmitSurveyRequest req = mock(SubmitSurveyRequest.class);
-        when(req.getAnswers()).thenReturn(List.of(item));
+        lenient().when(req.getAnswers()).thenReturn(List.of(item));
         return req;
     }
 
@@ -131,7 +131,7 @@ class SurveyServiceTest {
         void happyPath_savesAndReturnsDetail() {
             CreateSurveyRequest req = mock(CreateSurveyRequest.class);
             when(req.getAcademicPeriodId()).thenReturn(1L);
-            when(req.getTitle()).thenReturn("Anket");
+            lenient().when(req.getTitle()).thenReturn("Anket");
             lenient().when(req.getDescription()).thenReturn(null);
             lenient().when(req.getResponseEditDeadline()).thenReturn(null);
 
@@ -153,7 +153,7 @@ class SurveyServiceTest {
         void duplicatePeriod_throwsIllegalArgument() {
             CreateSurveyRequest req = mock(CreateSurveyRequest.class);
             when(req.getAcademicPeriodId()).thenReturn(1L);
-            when(req.getTitle()).thenReturn("Anket");
+            lenient().when(req.getTitle()).thenReturn("Anket");
 
             when(surveyRepository.existsByAcademicPeriodId(1L)).thenReturn(true);
 

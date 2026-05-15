@@ -23,10 +23,10 @@ public class StatisticsController {
 
     @GetMapping
     public ResponseEntity<InternshipStatisticsResponse> getStatistics(
-            @RequestParam(required = false) Long academicPeriodId,
+            @RequestParam(required = false) Long internshipPeriod,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
-        return ResponseEntity.ok(statisticsService.getStatistics(academicPeriodId, startDate, endDate));
+        return ResponseEntity.ok(statisticsService.getStatistics(internshipPeriod, startDate, endDate));
     }
 }

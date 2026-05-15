@@ -17,7 +17,9 @@ export type SidebarIconKey =
     | 'management'
     | 'statistics'
     | 'companies'
-    | 'survey';
+    | 'survey'
+    | 'deadlines'
+    | 'applicationStatus';
 
 export interface SidebarItemConfig {
   id: string;
@@ -109,6 +111,15 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     },
   },
   {
+    id: 'application-status',
+    label: 'Application status',
+    icon: 'applicationStatus',
+    allowedRoles: ['STUDENT'],
+    pathByRole: {
+      STUDENT: '/student/application-status',
+    },
+  },
+  {
     id: 'applications',
     label: 'Applications',
     icon: 'applications',
@@ -176,6 +187,15 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     pathByRole: {
       ADMIN: '/coordinator/surveys/statistics',
       COORDINATOR: '/coordinator/surveys/statistics',
+    },
+  },
+  {
+    id: 'deadlines',
+    label: 'Deadlines',
+    icon: 'deadlines',
+    allowedRoles: ['COORDINATOR'],
+    pathByRole: {
+      COORDINATOR: '/coordinator/deadlines',
     },
   },
   {

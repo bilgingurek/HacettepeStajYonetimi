@@ -11,6 +11,8 @@ import enApplications from './en/applications.json';
 import enAdmin from './en/admin.json';
 import enStatistics from './en/statistics.json';
 import enCompanies from './en/companies.json';
+import enDeadlines from './en/deadlines.json';
+import enAdvertisements from './en/advertisements.json';
 import enProfile from './en/profile.json';
 import enSurvey from './en/survey.json';
 
@@ -23,6 +25,9 @@ import trApplications from './tr/applications.json';
 import trAdmin from './tr/admin.json';
 import trStatistics from './tr/statistics.json';
 import trCompanies from './tr/companies.json';
+import trDeadlines from './tr/deadlines.json';
+import trAdvertisements from './tr/advertisements.json';
+
 import trProfile from './tr/profile.json';
 import trSurvey from './tr/survey.json';
 
@@ -45,6 +50,8 @@ i18n
                 admin: enAdmin,
                 statistics: enStatistics,
                 companies: enCompanies,
+                deadlines: enDeadlines,
+                advertisements: enAdvertisements,
                 profile: enProfile,
                 survey: enSurvey,
             },
@@ -57,6 +64,8 @@ i18n
                 admin: trAdmin,
                 statistics: trStatistics,
                 companies: trCompanies,
+                deadlines: trDeadlines,
+                advertisements: trAdvertisements,
                 profile: trProfile,
                 survey: trSurvey,
             },
@@ -73,7 +82,7 @@ i18n
         },
         // Namespace separator: 'auth.login' → namespace 'auth', key 'login'
         defaultNS: 'common',
-        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin', 'statistics', 'companies', 'profile', 'survey'],
+        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin', 'statistics', 'companies', 'deadlines', 'advertisements', 'profile', 'survey'],
         interpolation: {
             // React already escapes values — no need for i18next to double-escape
             escapeValue: false,

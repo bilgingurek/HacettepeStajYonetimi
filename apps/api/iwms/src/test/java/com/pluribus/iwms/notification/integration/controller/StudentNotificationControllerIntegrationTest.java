@@ -24,7 +24,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Map;
+import static org.hamcrest.Matchers.hasItem;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -100,7 +102,7 @@ class StudentNotificationControllerIntegrationTest {
                         .header("Authorization", "Bearer " + coordinatorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(Map.of(
-                                "recipientUserId", student1.getId(),
+                                "recipientUserIds", List.of(student1.getId()),
                                 "sendToAll", false,
                                 "title", "Staj Başvurusu",
                                 "message", "Staj başvuru sürecinizi tamamlayınız."
@@ -108,7 +110,6 @@ class StudentNotificationControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].title", is("Staj Başvurusu")))
-                .andExpect(jsonPath("$[0].recipientUserId", is(student1.getId().intValue())))
                 .andExpect(jsonPath("$[0].read", is(false)))
                 .andExpect(jsonPath("$[0].dispatchGroupId", notNullValue()));
     }
@@ -148,7 +149,7 @@ class StudentNotificationControllerIntegrationTest {
                         .header("Authorization", "Bearer " + student1Token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(Map.of(
-                                "recipientUserId", student2.getId(),
+                                "recipientUserIds", List.of(student2.getId()),
                                 "sendToAll", false,
                                 "title", "Test",
                                 "message", "Test mesajı"
@@ -163,7 +164,7 @@ class StudentNotificationControllerIntegrationTest {
                         .header("Authorization", "Bearer " + coordinatorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(Map.of(
-                                "recipientUserId", student1.getId(),
+                                "recipientUserIds", List.of(student1.getId()),
                                 "sendToAll", false,
                                 "title", "",
                                 "message", "Mesaj içeriği"
@@ -178,7 +179,7 @@ class StudentNotificationControllerIntegrationTest {
                         .header("Authorization", "Bearer " + coordinatorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(Map.of(
-                                "recipientUserId", student1.getId(),
+                                "recipientUserIds", List.of(student1.getId()),
                                 "sendToAll", false,
                                 "title", "Başlık",
                                 "message", ""

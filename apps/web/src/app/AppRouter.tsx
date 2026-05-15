@@ -13,7 +13,9 @@ import { HelpPage } from '../pages/HelpPage';
 
 import { StudentDashboardPage } from '../pages/dashboard/StudentDashboardPage';
 import { AdvertisementsPage } from '../pages/student/AdvertisementsPage';
+import { ApplicationsPage } from '../pages/student/ApplicationsPage';
 import { CoordinatorDashboardPage } from '../pages/dashboard/CoordinatorDashboardPage';
+import { DeadlinesPage } from '../pages/coordinator/DeadlinesPage';
 import { SupervisorDashboardPage } from '../pages/dashboard/SupervisorDashboardPage';
 import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
 import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
@@ -93,6 +95,14 @@ export function AppRouter() {
                     }
                 />
                 <Route
+                    path="/student/application-status"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <ApplicationsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
                     path="/student/applications"
                     element={
                         <RoleProtectedRoute allowedRoles={['STUDENT']}>
@@ -125,6 +135,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
                             <CreateNotificationPage role="COORDINATOR" />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/deadlines"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <DeadlinesPage />
                         </RoleProtectedRoute>
                     }
                 />

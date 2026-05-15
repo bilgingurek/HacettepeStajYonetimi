@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   BarChart2,
   Building2,
+  CalendarClock,
   ClipboardList,
 } from 'lucide-react';
 import type { SidebarIconKey } from './sidebar.config';
@@ -36,6 +37,8 @@ const iconMap = {
   statistics: BarChart2,
   companies: Building2,
   survey: ClipboardList,
+  deadlines: CalendarClock,
+  applicationStatus: ClipboardList,
 };
 
 export const SidebarItem = ({ label, path, icon }: SidebarItemProps) => {

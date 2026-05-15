@@ -134,7 +134,6 @@ public class StudentNotificationService {
             if (!canSendToAllStudents(creator)) {
                 throw new IllegalArgumentException("Only admins and coordinators can send notifications to all students");
             }
-
             List<User> students = userRepository.findAllByRoleName(RoleName.STUDENT);
             if (students.isEmpty()) {
                 throw new IllegalArgumentException("No student recipients found");
@@ -142,15 +141,18 @@ public class StudentNotificationService {
             return students;
         }
 
-        if (request.getRecipientUserId() == null) {
-            throw new IllegalArgumentException("Recipient user id is required");
+        List<Long> ids = request.getRecipientUserIds();
+        if (ids == null || ids.isEmpty()) {
+            throw new IllegalArgumentException("At least one recipient is required");
         }
 
-        User recipientUser = userRepository.findByIdWithRoles(request.getRecipientUserId())
-                .orElseThrow(() -> new UserNotFoundException(request.getRecipientUserId().toString()));
+        List<User> recipients = ids.stream()
+                .map(id -> userRepository.findByIdWithRoles(id)
+                        .orElseThrow(() -> new UserNotFoundException(id.toString())))
+                .toList();
 
-        validateRecipientUser(recipientUser);
-        return List.of(recipientUser);
+        recipients.forEach(this::validateRecipientUser);
+        return recipients;
     }
 
     private void validateRecipientUser(User recipientUser) {

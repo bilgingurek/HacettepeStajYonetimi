@@ -205,7 +205,7 @@ public class SurveyService {
             Long academicPeriodId,
             String studentEmail) {
         Internship internship = findStudentInternship(internshipId, studentEmail);
-        if (!Objects.equals(internship.getAcademicPeriodId(), academicPeriodId)) {
+        if (!Objects.equals(internship.getInternshipPeriod(), academicPeriodId)) {
             throw new IllegalArgumentException("surveyPeriodMismatch");
         }
 
@@ -331,7 +331,7 @@ public class SurveyService {
     }
 
     private void assertSurveyMatchesInternship(Survey survey, Internship internship) {
-        if (!Objects.equals(survey.getAcademicPeriodId(), internship.getAcademicPeriodId())) {
+        if (!Objects.equals(survey.getAcademicPeriodId(), internship.getInternshipPeriod())) {
             throw new IllegalArgumentException("surveyPeriodMismatch");
         }
     }
