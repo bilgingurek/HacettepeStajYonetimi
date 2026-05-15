@@ -1,0 +1,52 @@
+package com.pluribus.iwms.internship.controller;
+
+import com.pluribus.iwms.internship.domain.enums.InternshipDocumentType;
+import com.pluribus.iwms.internship.dto.ApplicationDetailResponse;
+import com.pluribus.iwms.internship.dto.ApplicationSummaryResponse;
+import com.pluribus.iwms.internship.dto.ReviewDecisionRequest;
+import com.pluribus.iwms.internship.service.InternshipReviewService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/review/internship-applications")
+@PreAuthorize("hasRole('COORDINATOR') or hasRole('TEACHING_ASSISTANT')")
+@RequiredArgsConstructor
+public class InternshipReviewController {
+
+    private final InternshipReviewService reviewService;
+
+    @GetMapping
+    public ResponseEntity<List<ApplicationSummaryResponse>> listApplications() {
+        return ResponseEntity.ok(reviewService.listApplications());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApplicationDetailResponse> getDetail(@PathVariable Long id) {
+        return ResponseEntity.ok(reviewService.getDetail(id));
+    }
+
+    @PostMapping("/{id}/review")
+    public ResponseEntity<ApplicationDetailResponse> review(
+            @PathVariable Long id,
+            @Valid @RequestBody ReviewDecisionRequest req,
+            @AuthenticationPrincipal String reviewerEmail
+    ) {
+        return ResponseEntity.ok(reviewService.submitReview(id, req, reviewerEmail));
+    }
+
+    @GetMapping("/{id}/documents/{type}/download")
+    public ResponseEntity<Resource> downloadDocument(
+            @PathVariable Long id,
+            @PathVariable InternshipDocumentType type
+    ) {
+        return reviewService.downloadDocument(id, type);
+    }
+}

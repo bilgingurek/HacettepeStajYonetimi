@@ -9,6 +9,11 @@ import enDashboard from './en/dashboard.json';
 import enStudentImport from './en/studentImport.json';
 import enApplications from './en/applications.json';
 import enAdmin from './en/admin.json';
+import enStatistics from './en/statistics.json';
+import enCompanies from './en/companies.json';
+import enDeadlines from './en/deadlines.json';
+import enAdvertisements from './en/advertisements.json';
+import enProfile from './en/profile.json';
 
 // ─── Turkish Resources ────────────────────────────────────────────────────────
 import trCommon from './tr/common.json';
@@ -17,6 +22,12 @@ import trDashboard from './tr/dashboard.json';
 import trStudentImport from './tr/studentImport.json';
 import trApplications from './tr/applications.json';
 import trAdmin from './tr/admin.json';
+import trStatistics from './tr/statistics.json';
+import trCompanies from './tr/companies.json';
+import trDeadlines from './tr/deadlines.json';
+import trAdvertisements from './tr/advertisements.json';
+
+import trProfile from './tr/profile.json';
 
 // ─── i18n Configuration ───────────────────────────────────────────────────────
 
@@ -35,6 +46,11 @@ i18n
                 studentImport: enStudentImport,
                 applications: enApplications,
                 admin: enAdmin,
+                statistics: enStatistics,
+                companies: enCompanies,
+                deadlines: enDeadlines,
+                advertisements: enAdvertisements,
+                profile: enProfile,
             },
             tr: {
                 common: trCommon,
@@ -43,6 +59,11 @@ i18n
                 studentImport: trStudentImport,
                 applications: trApplications,
                 admin: trAdmin,
+                statistics: trStatistics,
+                companies: trCompanies,
+                deadlines: trDeadlines,
+                advertisements: trAdvertisements,
+                profile: trProfile,
             },
         },
         // Fallback when a translation key is missing
@@ -57,7 +78,8 @@ i18n
         },
         // Namespace separator: 'auth.login' → namespace 'auth', key 'login'
         defaultNS: 'common',
-        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin'],
+        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin', 'statistics', 'companies', 'deadlines', 'advertisements'],
+        ns: ['common', 'auth', 'dashboard', 'applications', 'studentImport', 'admin', 'statistics', 'companies', 'profile'],
         interpolation: {
             // React already escapes values — no need for i18next to double-escape
             escapeValue: false,

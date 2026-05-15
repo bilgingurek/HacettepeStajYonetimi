@@ -7,7 +7,10 @@ import { useNavigate } from 'react-router-dom';
 import { Languages } from 'lucide-react';
 import { Button } from '../../../components/Button';
 import { InputField } from '../../../components/InputField';
-import type { FaqUpsertRequest } from '../../../types/faq';
+import { useAuth } from '../../../features/auth/useAuth';
+import { getFaqCategories } from '../../../services/faq';
+import { useQuery } from '@tanstack/react-query';
+import type { FaqResponse, FaqUpsertRequest } from '../../../types/faq';
 
 async function translateText(text: string): Promise<string> {
   const res = await fetch(
@@ -28,14 +31,7 @@ const faqSchema = z.object({
 
 type FaqFormData = z.infer<typeof faqSchema>;
 
-const FAQ_CATEGORIES = [
-  'General',
-  'Application',
-  'Documents',
-  'Technical',
-  'Company',
-  'Evaluation',
-];
+// Removed hardcoded FAQ_CATEGORIES as we fetch them from backend
 
 interface AdminFaqFormProps {
   defaultValues?: Partial<FaqFormData>;
@@ -83,8 +79,17 @@ export function AdminFaqForm({
   mode,
 }: AdminFaqFormProps) {
   const { t } = useTranslation(['admin']);
+  const { token } = useAuth();
   const navigate = useNavigate();
   const [isTranslating, setIsTranslating] = useState(false);
+
+  const { data: categoryList } = useQuery({
+    queryKey: ['faq-categories'],
+    queryFn: () => getFaqCategories(token!),
+    enabled: !!token,
+  });
+
+  const categories = categoryList || ['General'];
 
   const {
     register,
@@ -145,8 +150,8 @@ export function AdminFaqForm({
               {...register('category')}
               className="w-full px-4 py-3 rounded-control border border-border bg-surface text-text-primary text-body font-sans focus:outline-none focus:shadow-focus"
             >
-              {FAQ_CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
+              {categories.map(cat => (
+                <option key={cat} value={cat}>{t(`admin:faq.categories.${cat}`)}</option>
               ))}
             </select>
             {errors.category && <span className="text-body-sm text-danger">{errors.category.message}</span>}

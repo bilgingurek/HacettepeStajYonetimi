@@ -84,7 +84,15 @@
     "delete": "Sil",
     "autoTranslate": "Otomatik çevir EN → TR",
     "translating": "Çevriliyor...",
-    "serverError": "Bir hata oluştu. Lütfen tekrar deneyin."
+    "serverError": "Bir hata oluştu. Lütfen tekrar deneyin.",
+    "categories": {
+      "General": "Genel",
+      "Application": "Başvuru",
+      "Documents": "Belgeler",
+      "Technical": "Teknik",
+      "Company": "Şirket",
+      "Evaluation": "Değerlendirme"
+    }
   },
   "management": {
     "title": "Yönetim Paneli",

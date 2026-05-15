@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/useAuth';
-import { getAdminFaqs, hardDeleteFaq } from '../../services/faq';
+import { getAdminFaqs, hardDeleteFaq, getFaqCategories } from '../../services/faq';
 import { Button } from '../../components/Button';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import i18n from '../../i18n/i18n';
@@ -24,7 +24,13 @@ export function AdminFaqListPage() {
     enabled: !!token,
   });
 
-  const categories = ['All', ...Array.from(new Set(faqs?.map(f => f.category) || []))];
+  const { data: categoryList, isLoading: isCatsLoading } = useQuery({
+    queryKey: ['faq-categories'],
+    queryFn: () => getFaqCategories(token!),
+    enabled: !!token,
+  });
+
+  const categories = ['All', ...(categoryList || [])];
 
   const filteredFaqs = faqs?.filter((faq) => {
     const isTr = i18n.language?.startsWith('tr');
@@ -86,7 +92,9 @@ export function AdminFaqListPage() {
             className="w-full px-4 py-2 rounded-control border border-border bg-surface text-text-primary text-body focus:outline-none focus:shadow-focus"
           >
             {categories.map(cat => (
-              <option key={cat} value={cat}>{cat === 'All' ? t('admin:faq.categoryAll') : cat}</option>
+              <option key={cat} value={cat}>
+                {cat === 'All' ? t('admin:faq.categoryAll') : t(`admin:faq.categories.${cat}`)}
+              </option>
             ))}
           </select>
         </div>
@@ -146,7 +154,7 @@ export function AdminFaqListPage() {
                   </td>
                   <td className="px-6 py-4">
                     <span className="px-2 py-1 rounded-badge bg-bg-subtle text-caption text-text-secondary border border-border">
-                      {faq.category}
+                      {t(`admin:faq.categories.${faq.category}`)}
                     </span>
                   </td>
                   <td className="px-6 py-4">

@@ -163,7 +163,8 @@ class FaqRepositoryIntegrationTest {
         fetched.setAnswer("Updated answer");
         Faq updated = faqRepository.saveAndFlush(fetched);
 
-        assertThat(updated.getCreatedAt()).isEqualTo(originalCreatedAt);
+        assertThat(updated.getCreatedAt().truncatedTo(java.time.temporal.ChronoUnit.MILLIS))
+                .isEqualTo(originalCreatedAt.truncatedTo(java.time.temporal.ChronoUnit.MILLIS));
         assertThat(updated.getUpdatedAt()).isAfter(originalUpdatedAt);
     }
 
@@ -215,6 +216,46 @@ class FaqRepositoryIntegrationTest {
         faqRepository.flush();
 
         assertThat(saved.isActive()).isTrue();
+    }
+
+    @Test
+    @DisplayName("save: category default 'General' olmalı")
+    void save_defaultCategoryIsGeneral() {
+        Faq saved = faqRepository.save(Faq.builder()
+                .question("Q")
+                .answer("A")
+                .build());
+        faqRepository.flush();
+
+        assertThat(saved.getCategory()).isEqualTo("General");
+    }
+
+    @Test
+    @DisplayName("save: belirtilen category kalıcı şekilde persist edilir")
+    void save_withCustomCategory_persistsCorrectly() {
+        Faq faq = faqRepository.save(Faq.builder()
+                .question("Tech question?")
+                .answer("Tech answer.")
+                .category("Technical")
+                .active(true)
+                .build());
+        faqRepository.flush();
+        entityManager.clear();
+
+        Faq found = faqRepository.findById(faq.getId()).orElseThrow();
+        assertThat(found.getCategory()).isEqualTo("Technical");
+    }
+
+    @Test
+    @DisplayName("save: category güncellenebilir")
+    void save_categoryCanBeUpdated() {
+        Faq saved = save("Q", "A", true);
+        saved.setCategory("Documents");
+        faqRepository.saveAndFlush(saved);
+        entityManager.clear();
+
+        Faq updated = faqRepository.findById(saved.getId()).orElseThrow();
+        assertThat(updated.getCategory()).isEqualTo("Documents");
     }
 
     // =======================================================================

@@ -10,7 +10,9 @@ import com.pluribus.iwms.faq.domain.Faq;
 import com.pluribus.iwms.faq.dto.request.FaqUpsertRequest;
 import com.pluribus.iwms.faq.dto.response.FaqResponse;
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
+import com.pluribus.iwms.faq.domain.FaqCategory;
 import com.pluribus.iwms.faq.repository.FaqRepository;
+import java.util.Arrays;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,6 +21,13 @@ import lombok.RequiredArgsConstructor;
 public class FaqService {
 
     private final FaqRepository faqRepository;
+
+    @Transactional(readOnly = true)
+    public List<String> getAvailableCategories() {
+        return Arrays.stream(FaqCategory.values())
+                .map(FaqCategory::getValue)
+                .toList();
+    }
 
     @Transactional(readOnly = true)
     public List<FaqResponse> getActiveFaqs() {

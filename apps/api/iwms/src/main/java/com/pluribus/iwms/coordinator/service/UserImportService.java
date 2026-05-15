@@ -8,15 +8,23 @@ import com.pluribus.iwms.auth.domain.UserRole;
 import com.pluribus.iwms.auth.repository.RoleRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
 import com.pluribus.iwms.auth.repository.UserRoleRepository;
+import com.pluribus.iwms.coordinator.domain.CoordinatorProfile;
 import com.pluribus.iwms.coordinator.dto.CreateStudentRequest;
 import com.pluribus.iwms.coordinator.dto.CreateStudentResponse;
+import com.pluribus.iwms.coordinator.dto.CreateUserRequest;
+import com.pluribus.iwms.coordinator.dto.CreateUserResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportErrorItem;
 import com.pluribus.iwms.coordinator.dto.StudentImportResultResponse;
 import com.pluribus.iwms.coordinator.dto.StudentImportRow;
 import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
+import com.pluribus.iwms.coordinator.repository.CoordinatorProfileRepository;
 import com.pluribus.iwms.internship.domain.enums.MandatoryInternshipEligibilityStatus;
 import com.pluribus.iwms.student.domain.StudentProfile;
 import com.pluribus.iwms.student.repository.StudentProfileRepository;
+import com.pluribus.iwms.supervisor.domain.SupervisorProfile;
+import com.pluribus.iwms.supervisor.repository.SupervisorProfileRepository;
+import com.pluribus.iwms.user.domain.TeachingAssistantProfile;
+import com.pluribus.iwms.user.repository.TeachingAssistantProfileRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -30,7 +38,7 @@ import java.util.Optional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class StudentImportService {
+public class UserImportService {
 
     private final ExcelStudentParser parser;
     private final StudentImportValidationService validationService;
@@ -38,6 +46,9 @@ public class StudentImportService {
     private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
     private final StudentProfileRepository studentProfileRepository;
+    private final CoordinatorProfileRepository coordinatorProfileRepository;
+    private final SupervisorProfileRepository supervisorProfileRepository;
+    private final TeachingAssistantProfileRepository teachingAssistantProfileRepository;
 
     @Transactional
     public StudentImportResultResponse importStudents(MultipartFile file) {
@@ -138,6 +149,115 @@ public class StudentImportService {
                 .studentNumber(req.getStudentNumber())
                 .message("Student account created successfully")
                 .build();
+    }
+
+    // ─── Generic User Creation (COORDINATOR / SUPERVISOR / TEACHING_ASSISTANT) ───
+
+    /**
+     * Creates a single non-student user account (user + role-specific profile).
+     * <p>
+     * ADMIN creation is explicitly rejected. Use the dedicated student endpoint
+     * ({@code POST /api/coordinator/students/create}) for STUDENT accounts.
+     * </p>
+     *
+     * @throws IllegalArgumentException  if the requested role is ADMIN or STUDENT
+     * @throws DuplicateStudentException if the email is already registered
+     * @throws IllegalStateException     if a required role is not seeded in the database
+     */
+    @Transactional
+    public CreateUserResponse createUser(CreateUserRequest req) {
+        RoleName roleName = req.getRole();
+
+        if (roleName == RoleName.ADMIN) {
+            throw new IllegalArgumentException(
+                    "Creating ADMIN users is not allowed from this endpoint");
+        }
+
+        if (roleName == RoleName.STUDENT) {
+            throw new IllegalArgumentException(
+                    "Use POST /api/coordinator/students/create to create student accounts");
+        }
+
+        // Duplicate email check (consistent with createStudent)
+        if (userRepository.findByEmail(req.getEmail()).isPresent()) {
+            throw new DuplicateStudentException("email",
+                    "A user with email '" + req.getEmail() + "' already exists");
+        }
+
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new IllegalStateException(
+                        roleName + " role is not seeded in the database."));
+
+        User user = User.builder()
+                .email(req.getEmail())
+                .firstName(req.getFirstName())
+                .lastName(req.getLastName())
+                .accountStatus(AccountStatus.PENDING)
+                .enabled(true)
+                .build();
+
+        user = userRepository.save(user);
+        ensureRole(user, role);
+
+        // COORDINATOR requires a non-blank department (coordinator_profiles.department NOT NULL)
+        if (roleName == RoleName.COORDINATOR
+                && (req.getDepartment() == null || req.getDepartment().isBlank())) {
+            throw new IllegalArgumentException(
+                    "Department is required for COORDINATOR accounts");
+        }
+
+        switch (roleName) {
+            case COORDINATOR -> coordinatorProfileRepository.save(
+                    CoordinatorProfile.builder()
+                            .user(user)
+                            .department(req.getDepartment().trim())   // guaranteed non-blank above
+                            .build());
+            case SUPERVISOR -> supervisorProfileRepository.save(
+                    SupervisorProfile.builder()
+                            .user(user)
+                            .department(blankToNull(req.getDepartment()))
+                            .build());
+            case TEACHING_ASSISTANT -> teachingAssistantProfileRepository.save(
+                    TeachingAssistantProfile.builder()
+                            .user(user)
+                            .department(blankToNull(req.getDepartment()))
+                            .build());
+            default -> throw new IllegalArgumentException("Unsupported role: " + roleName);
+        }
+
+
+        log.info("User created: userId={}, email={}, role={}",
+                user.getId(), user.getEmail(), roleName);
+
+        return CreateUserResponse.builder()
+                .userId(user.getId())
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .role(roleName.name())
+                .message(roleName.name() + " account created successfully")
+                .build();
+    }
+
+    // ─── Private helpers ──────────────────────────────────────────────────────
+
+    /**
+     * Ensures {@code role} is linked to {@code user}, skipping a redundant INSERT
+     * if the association is already present in-memory or in the database.
+     * Used exclusively by {@link #createUser}.
+     */
+    private void ensureRole(User user, Role role) {
+        boolean alreadyInMemory = user.getUserRoles().stream()
+                .anyMatch(ur -> ur.getRole().getId().equals(role.getId()));
+        if (alreadyInMemory) {
+            return;
+        }
+        boolean existsInDb = user.getId() != null
+                && userRoleRepository.existsByUserIdAndRoleId(user.getId(), role.getId());
+        if (existsInDb) {
+            return;
+        }
+        userRoleRepository.save(UserRole.builder().user(user).role(role).build());
     }
 
     private List<StudentImportErrorItem> checkEmailConflicts(List<StudentImportRow> rows) {

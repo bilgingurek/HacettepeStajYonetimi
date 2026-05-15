@@ -34,6 +34,11 @@ public class FaqController {
         return ResponseEntity.ok(faqService.getActiveFaqs());
     }
 
+    @GetMapping("/categories")
+    public ResponseEntity<List<String>> getAvailableCategories() {
+        return ResponseEntity.ok(faqService.getAvailableCategories());
+    }
+
     @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<FaqResponse>> getAllFaqsForAdmin() {

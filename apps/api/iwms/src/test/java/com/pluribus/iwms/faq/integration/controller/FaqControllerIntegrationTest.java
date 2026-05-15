@@ -241,6 +241,7 @@ class FaqControllerIntegrationTest {
                 "answer", "Visit the portal.",
                 "questionTr", "Nasıl başvurulur?",
                 "answerTr", "Portalı ziyaret edin.",
+                "category", "Application",
                 "isActive", true
         ));
 
@@ -252,6 +253,7 @@ class FaqControllerIntegrationTest {
                 .andExpect(jsonPath("$.id", notNullValue()))
                 .andExpect(jsonPath("$.question", is("How to apply?")))
                 .andExpect(jsonPath("$.questionTr", is("Nasıl başvurulur?")))
+                .andExpect(jsonPath("$.category", is("Application")))
                 .andExpect(jsonPath("$.isActive", is(true)))
                 .andExpect(jsonPath("$.createdAt", notNullValue()))
                 .andExpect(jsonPath("$.updatedAt", notNullValue()));
@@ -270,6 +272,7 @@ class FaqControllerIntegrationTest {
                 "answer", "  Trimmed answer.  ",
                 "questionTr", "  Kırpılmış soru?  ",
                 "answerTr", "  Kırpılmış cevap.  ",
+                "category", "General",
                 "isActive", true
         ));
 
@@ -289,7 +292,8 @@ class FaqControllerIntegrationTest {
     void createFaq_missingIsActive_defaultsToTrue() throws Exception {
         String body = toJson(Map.of(
                 "question", "Q",
-                "answer", "A"
+                "answer", "A",
+                "category", "General"
         ));
 
         mockMvc.perform(post("/api/faqs")
@@ -306,6 +310,7 @@ class FaqControllerIntegrationTest {
         String body = toJson(Map.of(
                 "question", "Q",
                 "answer", "A",
+                "category", "General",
                 "isActive", false
         ));
 
@@ -320,7 +325,7 @@ class FaqControllerIntegrationTest {
     @Test
     @DisplayName("POST /api/faqs - STUDENT erişemez, 403 ve DB'ye yazılmaz")
     void createFaq_asStudent_returns403AndDoesNotPersist() throws Exception {
-        String body = toJson(Map.of("question", "Q", "answer", "A"));
+        String body = toJson(Map.of("question", "Q", "answer", "A", "category", "General"));
 
         mockMvc.perform(post("/api/faqs")
                         .header("Authorization", "Bearer " + studentToken)
@@ -334,7 +339,7 @@ class FaqControllerIntegrationTest {
     @Test
     @DisplayName("POST /api/faqs - ADMIN geçersiz body (boş question) ile 400 alır, DB'ye yazılmaz")
     void createFaq_blankQuestion_returns400() throws Exception {
-        String body = toJson(Map.of("question", "", "answer", "A"));
+        String body = toJson(Map.of("question", "", "answer", "A", "category", "General"));
 
         mockMvc.perform(post("/api/faqs")
                         .header("Authorization", "Bearer " + adminToken)
@@ -357,6 +362,7 @@ class FaqControllerIntegrationTest {
         String body = toJson(Map.of(
                 "question", "New Q",
                 "answer", "New A",
+                "category", "Technical",
                 "isActive", false
         ));
 
@@ -368,6 +374,7 @@ class FaqControllerIntegrationTest {
                 .andExpect(jsonPath("$.id", is(existing.getId().intValue())))
                 .andExpect(jsonPath("$.question", is("New Q")))
                 .andExpect(jsonPath("$.answer", is("New A")))
+                .andExpect(jsonPath("$.category", is("Technical")))
                 .andExpect(jsonPath("$.isActive", is(false)));
 
         Faq updated = faqRepository.findById(existing.getId()).orElseThrow();
@@ -378,7 +385,7 @@ class FaqControllerIntegrationTest {
     @Test
     @DisplayName("PUT /api/faqs/{id} - olmayan id için 404")
     void updateFaq_nonExistentId_returns404() throws Exception {
-        String body = toJson(Map.of("question", "Q", "answer", "A"));
+        String body = toJson(Map.of("question", "Q", "answer", "A", "category", "General"));
 
         mockMvc.perform(put("/api/faqs/99999")
                         .header("Authorization", "Bearer " + adminToken)
@@ -392,7 +399,7 @@ class FaqControllerIntegrationTest {
     @DisplayName("PUT /api/faqs/{id} - STUDENT güncelleyemez, 403 ve DB değişmez")
     void updateFaq_asStudent_returns403AndDoesNotModify() throws Exception {
         Faq existing = persistFaq("Original Q", "Original A", true);
-        String body = toJson(Map.of("question", "Hacked", "answer", "Hacked"));
+        String body = toJson(Map.of("question", "Hacked", "answer", "Hacked", "category", "General"));
 
         mockMvc.perform(put("/api/faqs/" + existing.getId())
                         .header("Authorization", "Bearer " + studentToken)
@@ -408,7 +415,7 @@ class FaqControllerIntegrationTest {
     @DisplayName("PUT /api/faqs/{id} - geçersiz body ile 400")
     void updateFaq_blankAnswer_returns400() throws Exception {
         Faq existing = persistFaq("Q", "A", true);
-        String body = toJson(Map.of("question", "Valid?", "answer", ""));
+        String body = toJson(Map.of("question", "Valid?", "answer", "", "category", "General"));
 
         mockMvc.perform(put("/api/faqs/" + existing.getId())
                         .header("Authorization", "Bearer " + adminToken)
@@ -537,6 +544,7 @@ class FaqControllerIntegrationTest {
         String createBody = toJson(Map.of(
                 "question", "Original Q",
                 "answer", "Original A",
+                "category", "General",
                 "isActive", true
         ));
         String createResponse = mockMvc.perform(post("/api/faqs")
@@ -559,6 +567,7 @@ class FaqControllerIntegrationTest {
         String updateBody = toJson(Map.of(
                 "question", "Updated Q",
                 "answer", "Updated A",
+                "category", "Technical",
                 "isActive", true
         ));
         mockMvc.perform(put("/api/faqs/" + id)

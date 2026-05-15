@@ -104,6 +104,11 @@ export function SingleUserForm({ allowedRoles, onSuccess }: SingleUserFormProps)
                         data.role === 'TEACHING_ASSISTANT'
                             ? { department: data.department ?? '' }
                             : undefined,
+                    // SUPERVISOR: department is passed via coordinatorFields which maps
+                    // to the top-level `department` field in CreateGenericUserApiRequest
+                    ...(data.role === 'SUPERVISOR' && data.department
+                        ? { coordinatorFields: { department: data.department } }
+                        : {}),
                 },
                 token ?? ''
             );
@@ -114,10 +119,10 @@ export function SingleUserForm({ allowedRoles, onSuccess }: SingleUserFormProps)
         } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : 'serverError';
             setStatus('error');
-            if (msg === 'notImplemented') {
-                setErrorMessage(t('form.notImplemented'));
+            if (msg === 'adminNotAllowed') {
+                setErrorMessage(t('form.adminNotAllowed'));
             } else if (msg.toLowerCase().includes('already exists') || msg.toLowerCase().includes('already in use')) {
-                setErrorMessage(msg); // Use the server's descriptive message directly
+                setErrorMessage(msg);
             } else {
                 setErrorMessage(t('form.errorTitle'));
             }

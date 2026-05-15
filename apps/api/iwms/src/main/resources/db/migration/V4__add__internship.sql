@@ -3,7 +3,7 @@ CREATE TABLE internships (
                              student_id BIGINT NOT NULL,
                              internship_type VARCHAR(30) NOT NULL,
                              course_code VARCHAR(20),
-                             academic_period_id BIGINT,
+                             internship_period BIGINT,
                              company_id BIGINT,
 
                              title VARCHAR(150),

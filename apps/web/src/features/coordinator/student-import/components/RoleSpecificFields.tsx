@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { UserManagementRole } from '../types/studentImport';
 import { InputField } from '../../../../components/InputField';
 import { SelectField } from '../../../../components/SelectField';
-import { AlertCircle } from 'lucide-react';
 
 interface RoleSpecificFieldsProps {
     role: UserManagementRole | '';
@@ -18,20 +17,9 @@ export function RoleSpecificFields({ role, register, errors }: RoleSpecificField
 
     if (!role || role === 'ADMIN') return null;
 
-    if (role === 'SUPERVISOR') {
-        return (
-            <div className="flex items-start gap-3 rounded-card border border-warning-subtle bg-warning-subtle p-4">
-                <AlertCircle size={18} className="mt-0.5 shrink-0 text-warning" strokeWidth={2} />
-                <p className="text-body-sm text-text-secondary">
-                    {t('form.supervisorUnsupported')}
-                </p>
-            </div>
-        );
-    }
-
     return (
         <div className="space-y-4">
-            {(role === 'COORDINATOR' || role === 'TEACHING_ASSISTANT') && (
+            {(role === 'COORDINATOR' || role === 'TEACHING_ASSISTANT' || role === 'SUPERVISOR') && (
                 <InputField
                     label={t('form.department')}
                     placeholder={t('form.departmentPlaceholder')}

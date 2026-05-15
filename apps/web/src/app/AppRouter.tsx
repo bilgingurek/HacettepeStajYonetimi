@@ -13,7 +13,9 @@ import { HelpPage } from '../pages/HelpPage';
 
 import { StudentDashboardPage } from '../pages/dashboard/StudentDashboardPage';
 import { AdvertisementsPage } from '../pages/student/AdvertisementsPage';
+import { ApplicationsPage } from '../pages/student/ApplicationsPage';
 import { CoordinatorDashboardPage } from '../pages/dashboard/CoordinatorDashboardPage';
+import { DeadlinesPage } from '../pages/coordinator/DeadlinesPage';
 import { SupervisorDashboardPage } from '../pages/dashboard/SupervisorDashboardPage';
 import { AdminDashboardPage } from '../pages/dashboard/AdminDashboardPage';
 import { TADashboardPage } from '../pages/dashboard/TADashboardPage';
@@ -36,6 +38,13 @@ import { RegisterPage } from '../pages/RegisterPage';
 import { CreateNotificationPage } from '../pages/notifications/CreateNotificationPage';
 import { StudentNotificationsPage } from '../pages/notifications/StudentNotificationsPage';
 import { RuleEnginePage } from '../features/rules/pages/RuleEnginePage';
+import { ApplicationsListPage } from '../features/coordinator/review/pages/ApplicationsListPage';
+import { ApplicationDetailPage } from '../features/coordinator/review/pages/ApplicationDetailPage';
+import { CoordinatorStatisticsPage } from '../pages/dashboard/CoordinatorStatisticsPage';
+import { CoordinatorCompaniesPage } from '../pages/dashboard/CoordinatorCompaniesPage';
+import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorCompanyDetailPage';
+import { ProfilePage } from '../features/profile/ProfilePage';
+import { InternshipHistoryPage } from '../features/student/history/pages/InternshipHistoryPage';
 
 export function AppRouter() {
     return (
@@ -82,6 +91,14 @@ export function AppRouter() {
                     }
                 />
                 <Route
+                    path="/student/application-status"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <ApplicationsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
                     path="/student/applications"
                     element={
                         <RoleProtectedRoute allowedRoles={['STUDENT']}>
@@ -93,6 +110,14 @@ export function AppRouter() {
                     <Route path="report-upload" element={<StudentInternshipReportUploadPage />} />
                     <Route path="review" element={<StudentInternshipReviewPage />} />
                 </Route>
+                <Route
+                    path="/student/history"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <InternshipHistoryPage />
+                        </RoleProtectedRoute>
+                    }
+                />
                 <Route
                     path="/coordinator/dashboard"
                     element={
@@ -106,6 +131,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
                             <CreateNotificationPage role="COORDINATOR" />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/deadlines"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <DeadlinesPage />
                         </RoleProtectedRoute>
                     }
                 />
@@ -226,6 +259,55 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
                             <CoordinatorManagementPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/applications"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'TEACHING_ASSISTANT']}>
+                            <ApplicationsListPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/applications/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'TEACHING_ASSISTANT']}>
+                            <ApplicationDetailPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/statistics"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
+                            <CoordinatorStatisticsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/companies"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
+                            <CoordinatorCompaniesPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/companies/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
+                            <CoordinatorCompanyDetailPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                {/* Profile — all authenticated roles */}
+                <Route
+                    path="/profile"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT', 'COORDINATOR', 'SUPERVISOR', 'ADMIN', 'TEACHING_ASSISTANT']}>
+                            <ProfilePage />
                         </RoleProtectedRoute>
                     }
                 />

@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
@@ -20,6 +21,7 @@ import com.pluribus.iwms.auth.exception.InvalidTokenException;
 import com.pluribus.iwms.auth.exception.PendingSetupException;
 import com.pluribus.iwms.auth.exception.UserNotFoundException;
 import com.pluribus.iwms.coordinator.exception.DuplicateStudentException;
+import com.pluribus.iwms.coordinator.exception.InternshipPeriodNotFoundException;
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
 import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
 import com.pluribus.iwms.notification.exception.NotificationNotFoundException;
@@ -82,6 +84,12 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
+    @ExceptionHandler(InternshipPeriodNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleInternshipPeriodNotFound(InternshipPeriodNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
     @ExceptionHandler(DuplicateStudentException.class)
     public ResponseEntity<ErrorResponse> handleDuplicateStudent(DuplicateStudentException ex) {
         Map<String, String> fieldErrors = new HashMap<>();
@@ -94,6 +102,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleNotReadable(HttpMessageNotReadableException ex) {
+        // Covers unrecognised enum values and other deserialization failures
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse("Invalid request body: " + ex.getMostSpecificCause().getMessage()));
     }
 
     @ExceptionHandler(IllegalStateException.class)
@@ -124,13 +139,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public void handleAccessDenied(AccessDeniedException ex) throws AccessDeniedException {
-        // Re-throw so Spring Security's ExceptionTranslationFilter handles it (→ 403)
         throw ex;
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public void handleAuthentication(AuthenticationException ex) throws AuthenticationException {
-        // Re-throw so Spring Security's ExceptionTranslationFilter handles it (→ 401)
         throw ex;
     }
 

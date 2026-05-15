@@ -84,7 +84,15 @@
     "delete": "Delete",
     "autoTranslate": "Auto-translate EN → TR",
     "translating": "Translating...",
-    "serverError": "Something went wrong. Please try again."
+    "serverError": "Something went wrong. Please try again.",
+    "categories": {
+      "General": "General",
+      "Application": "Application",
+      "Documents": "Documents",
+      "Technical": "Technical",
+      "Company": "Company",
+      "Evaluation": "Evaluation"
+    }
   },
   "management": {
     "title": "Administration",

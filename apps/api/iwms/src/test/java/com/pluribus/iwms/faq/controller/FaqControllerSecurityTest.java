@@ -67,6 +67,7 @@ class FaqControllerSecurityTest {
                 .answer("Internship management system.")
                 .questionTr("IWMS nedir?")
                 .answerTr("Staj yönetim sistemi.")
+                .category("General")
                 .isActive(true)
                 .createdAt(NOW)
                 .updatedAt(NOW)
@@ -78,6 +79,7 @@ class FaqControllerSecurityTest {
                 .id(2L)
                 .question("Old FAQ?")
                 .answer("Old answer.")
+                .category("General")
                 .isActive(false)
                 .createdAt(NOW)
                 .updatedAt(NOW)
@@ -86,7 +88,7 @@ class FaqControllerSecurityTest {
 
     private String validBody() {
         return """
-                {"question": "What is IWMS?", "answer": "Internship management system.", "isActive": true}
+                {"question": "What is IWMS?", "answer": "Internship management system.", "category": "General", "isActive": true}
                 """;
     }
 
@@ -102,6 +104,7 @@ class FaqControllerSecurityTest {
 
         when(faqService.getActiveFaqs()).thenReturn(List.of(activeFaqResponse()));
         when(faqService.getAllFaqsForAdmin()).thenReturn(List.of(activeFaqResponse(), inactiveFaqResponse()));
+        when(faqService.getAvailableCategories()).thenReturn(List.of("General", "Application", "Documents", "Technical", "Company", "Evaluation"));
         when(faqService.createFaq(any())).thenReturn(activeFaqResponse());
         when(faqService.updateFaq(anyLong(), any())).thenReturn(activeFaqResponse());
         when(faqService.deleteFaq(anyLong())).thenReturn(new MessageResponse("FAQ deactivated successfully"));
@@ -159,6 +162,36 @@ class FaqControllerSecurityTest {
         mockMvc.perform(get("/api/faqs"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(faqService);
+    }
+
+    // =======================================================================
+    // GET /api/faqs/categories — tüm kimlik doğrulanmış kullanıcılar
+    // =======================================================================
+
+    @Test
+    @DisplayName("GET /api/faqs/categories - STUDENT erişebilir, 200 + kategori listesi")
+    @WithMockUser(roles = "STUDENT")
+    void getCategories_asStudent_returns200() throws Exception {
+        mockMvc.perform(get("/api/faqs/categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$[0]").value("General"));
+    }
+
+    @Test
+    @DisplayName("GET /api/faqs/categories - ADMIN erişebilir, 200")
+    @WithMockUser(roles = "ADMIN")
+    void getCategories_asAdmin_returns200() throws Exception {
+        mockMvc.perform(get("/api/faqs/categories"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("GET /api/faqs/categories - kimlik doğrulama yoksa 403")
+    void getCategories_unauthenticated_returns403() throws Exception {
+        mockMvc.perform(get("/api/faqs/categories"))
+                .andExpect(status().isForbidden());
     }
 
     // =======================================================================
@@ -272,7 +305,7 @@ class FaqControllerSecurityTest {
     @WithMockUser(roles = "ADMIN")
     void createFaq_blankQuestion_returns400() throws Exception {
         String body = """
-                {"question": "   ", "answer": "Some answer."}
+                {"question": "   ", "answer": "Some answer.", "category": "General"}
                 """;
         mockMvc.perform(post("/api/faqs")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -286,7 +319,7 @@ class FaqControllerSecurityTest {
     @WithMockUser(roles = "ADMIN")
     void createFaq_blankAnswer_returns400() throws Exception {
         String body = """
-                {"question": "Valid question?", "answer": ""}
+                {"question": "Valid question?", "answer": "", "category": "General"}
                 """;
         mockMvc.perform(post("/api/faqs")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -300,7 +333,7 @@ class FaqControllerSecurityTest {
     @WithMockUser(roles = "ADMIN")
     void createFaq_missingQuestion_returns400() throws Exception {
         String body = """
-                {"answer": "Answer only"}
+                {"answer": "Answer only", "category": "General"}
                 """;
         mockMvc.perform(post("/api/faqs")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -314,7 +347,7 @@ class FaqControllerSecurityTest {
     @WithMockUser(roles = "ADMIN")
     void createFaq_missingAnswer_returns400() throws Exception {
         String body = """
-                {"question": "Question only?"}
+                {"question": "Question only?", "category": "General"}
                 """;
         mockMvc.perform(post("/api/faqs")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -324,11 +357,25 @@ class FaqControllerSecurityTest {
     }
 
     @Test
+    @DisplayName("POST /api/faqs - category alanı eksik ise 400")
+    @WithMockUser(roles = "ADMIN")
+    void createFaq_missingCategory_returns400() throws Exception {
+        String body = """
+                {"question": "Valid Q?", "answer": "Valid A"}
+                """;
+        mockMvc.perform(post("/api/faqs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.category").exists());
+    }
+
+    @Test
     @DisplayName("POST /api/faqs - question 500 karakteri aşarsa 400")
     @WithMockUser(roles = "ADMIN")
     void createFaq_questionExceeds500Chars_returns400() throws Exception {
         String longQuestion = "Q".repeat(501);
-        String body = String.format("{\"question\": \"%s\", \"answer\": \"Some answer.\"}", longQuestion);
+        String body = String.format("{\"question\": \"%s\", \"answer\": \"Some answer.\", \"category\": \"General\"}", longQuestion);
         mockMvc.perform(post("/api/faqs")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -342,7 +389,7 @@ class FaqControllerSecurityTest {
     void createFaq_questionTrExceeds500Chars_returns400() throws Exception {
         String longTr = "T".repeat(501);
         String body = String.format(
-                "{\"question\": \"Q\", \"answer\": \"A\", \"questionTr\": \"%s\"}",
+                "{\"question\": \"Q\", \"answer\": \"A\", \"category\": \"General\", \"questionTr\": \"%s\"}",
                 longTr
         );
         mockMvc.perform(post("/api/faqs")
@@ -357,7 +404,7 @@ class FaqControllerSecurityTest {
     @WithMockUser(roles = "ADMIN")
     void createFaq_questionExactly500Chars_returns201() throws Exception {
         String exact500 = "Q".repeat(500);
-        String body = String.format("{\"question\": \"%s\", \"answer\": \"Some answer.\"}", exact500);
+        String body = String.format("{\"question\": \"%s\", \"answer\": \"Some answer.\", \"category\": \"General\"}", exact500);
         mockMvc.perform(post("/api/faqs")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))

@@ -14,7 +14,11 @@ export type SidebarIconKey =
     | 'faq'
     | 'users'
     | 'advertisements'
-    | 'management';
+    | 'management'
+    | 'statistics'
+    | 'companies'
+    | 'deadlines'
+    | 'applicationStatus';
 
 export interface SidebarItemConfig {
   id: string;
@@ -68,6 +72,26 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     },
   },
   {
+    id: 'statistics',
+    label: 'Statistics & Reports',
+    icon: 'statistics',
+    allowedRoles: ['COORDINATOR', 'ADMIN'],
+    pathByRole: {
+      COORDINATOR: '/coordinator/statistics',
+      ADMIN: '/coordinator/statistics',
+    },
+  },
+  {
+    id: 'companies',
+    label: 'Şirketler',
+    icon: 'companies',
+    allowedRoles: ['COORDINATOR', 'ADMIN'],
+    pathByRole: {
+      COORDINATOR: '/coordinator/companies',
+      ADMIN: '/coordinator/companies',
+    },
+  },
+  {
     id: 'admin-user-management',
     label: 'User Management',
     icon: 'users',
@@ -83,6 +107,15 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     allowedRoles: ['COORDINATOR'],
     pathByRole: {
       COORDINATOR: '/coordinator/student-import',
+    },
+  },
+  {
+    id: 'application-status',
+    label: 'Application status',
+    icon: 'applicationStatus',
+    allowedRoles: ['STUDENT'],
+    pathByRole: {
+      STUDENT: '/student/application-status',
     },
   },
   {
@@ -124,6 +157,15 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     pathByRole: {
       STUDENT: '/student/advertisements',
       ADMIN: '/admin/advertisements',
+    },
+  },
+  {
+    id: 'deadlines',
+    label: 'Deadlines',
+    icon: 'deadlines',
+    allowedRoles: ['COORDINATOR'],
+    pathByRole: {
+      COORDINATOR: '/coordinator/deadlines',
     },
   },
   {

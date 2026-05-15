@@ -9,6 +9,14 @@ export async function getActiveFaqs(token: string): Promise<FaqResponse[]> {
   return res.json();
 }
 
+export async function getFaqCategories(token: string): Promise<string[]> {
+  const res = await fetch(`${API_BASE_URL}/api/faqs/categories`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('serverError');
+  return res.json();
+}
+
 function authHeaders(token: string) {
   return {
     'Content-Type': 'application/json',
