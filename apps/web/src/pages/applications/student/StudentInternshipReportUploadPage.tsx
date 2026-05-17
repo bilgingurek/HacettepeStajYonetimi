@@ -29,6 +29,7 @@ export function StudentInternshipReportUploadPage() {
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [reportEnglish, setReportEnglish] = useState(false);
@@ -80,6 +81,7 @@ export function StudentInternshipReportUploadPage() {
 
     setSaving(true);
     setError(null);
+    setSuccess(null);
     try {
       const wd = typeof workingDays === 'string' ? Number(workingDays) : workingDays;
       if (!title.trim() || !startDate || !endDate || !wd || !supervisorEmail.trim() || !supervisorName.trim() || !companyName.trim()) {
@@ -109,6 +111,10 @@ export function StudentInternshipReportUploadPage() {
         companyName,
       });
       setData(res);
+      setSuccess('progressSavedSuccessfully');
+      setTimeout(() => {
+        setSuccess(null);
+      }, 4000);
     } catch (e: unknown) {
       setError(String((e as { message?: unknown })?.message ?? 'serverError'));
     } finally {
@@ -128,6 +134,7 @@ export function StudentInternshipReportUploadPage() {
     }
 
     setError(null);
+    setSuccess(null);
     try {
       const res = await uploadInternshipDocument(internshipId, type, file);
       setData(res);
@@ -143,6 +150,7 @@ export function StudentInternshipReportUploadPage() {
 
     setSubmitting(true);
     setError(null);
+    setSuccess(null);
     try {
       const wd = typeof workingDays === 'string' ? Number(workingDays) : workingDays;
       if (!title.trim() || !startDate || !endDate || !wd || !supervisorEmail.trim() || !supervisorName.trim() || !companyName.trim()) {
@@ -248,6 +256,17 @@ export function StudentInternshipReportUploadPage() {
             <AlertTriangle size={18} className="mt-0.5 text-danger" />
             <p className="text-body-sm text-text-primary">
               {error.startsWith('applications:') ? t(error) : t(`applications:errors.${error}`, error)}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {success && (
+        <div className="rounded-card bg-success-subtle p-card-padding border border-success-border animate-fade-in">
+          <div className="flex items-start gap-3 animate-pulse-subtle">
+            <Check size={18} className="mt-0.5 text-success-fg" />
+            <p className="text-body-sm font-medium text-success-fg">
+              {t('applications:reportUpload.status.progressSaved', 'Progress saved successfully!')}
             </p>
           </div>
         </div>
