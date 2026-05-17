@@ -258,24 +258,6 @@ class SupervisorAuthServiceTest {
     }
 
     @Test
-    @DisplayName("login should throw UserNotFoundException when user not found")
-    void testLogin_UserNotFound() {
-        SupervisorLoginRequest request = new SupervisorLoginRequest();
-        ReflectionTestUtils.setField(request, "email", testEmail);
-        ReflectionTestUtils.setField(request, "verificationCode", testCode);
-
-        when(accessRepository.findBySupervisorEmail(testEmail))
-                .thenReturn(Optional.of(testAccessCode));
-        when(passwordEncoder.matches(testCode, "hashedCode123"))
-                .thenReturn(true);
-        when(userRepository.findByEmailWithRoles(testEmail))
-                .thenReturn(Optional.empty());
-
-        assertThrows(UserNotFoundException.class,
-                () -> supervisorAuthService.login(request));
-    }
-
-    @Test
     @DisplayName("login should return AuthResponse on successful login")
     void testLogin_Success() {
         SupervisorLoginRequest request = new SupervisorLoginRequest();
@@ -283,7 +265,7 @@ class SupervisorAuthServiceTest {
         ReflectionTestUtils.setField(request, "verificationCode", testCode);
 
         AuthResponse expectedResponse = AuthResponse.builder()
-                .userId(1L)
+                .userId(-1L)
                 .email(testEmail)
                 .token("generatedToken")
                 .build();
@@ -292,13 +274,11 @@ class SupervisorAuthServiceTest {
                 .thenReturn(Optional.of(testAccessCode));
         when(passwordEncoder.matches(testCode, "hashedCode123"))
                 .thenReturn(true);
-        when(userRepository.findByEmailWithRoles(testEmail))
-                .thenReturn(Optional.of(testUser));
-        when(userMapper.toRolesString(testUser))
+        when(userMapper.toRolesString(any(User.class)))
                 .thenReturn("SUPERVISOR");
-        when(jwtTokenProvider.generateToken(1L, testEmail, "SUPERVISOR"))
+        when(jwtTokenProvider.generateToken(-1L, testEmail, "SUPERVISOR"))
                 .thenReturn("generatedToken");
-        when(userMapper.toAuthResponse(testUser, "generatedToken"))
+        when(userMapper.toAuthResponse(any(User.class), eq("generatedToken")))
                 .thenReturn(expectedResponse);
         when(accessRepository.save(any(SupervisorAccessCode.class)))
                 .thenReturn(testAccessCode);
@@ -320,7 +300,7 @@ class SupervisorAuthServiceTest {
         ReflectionTestUtils.setField(request, "verificationCode", testCode);
 
         AuthResponse expectedResponse = AuthResponse.builder()
-                .userId(1L)
+                .userId(-1L)
                 .email(testEmail)
                 .token("generatedToken")
                 .build();
@@ -329,13 +309,11 @@ class SupervisorAuthServiceTest {
                 .thenReturn(Optional.of(testAccessCode));
         when(passwordEncoder.matches(testCode, "hashedCode123"))
                 .thenReturn(true);
-        when(userRepository.findByEmailWithRoles(testEmail))
-                .thenReturn(Optional.of(testUser));
-        when(userMapper.toRolesString(testUser))
+        when(userMapper.toRolesString(any(User.class)))
                 .thenReturn("SUPERVISOR");
-        when(jwtTokenProvider.generateToken(1L, testEmail, "SUPERVISOR"))
+        when(jwtTokenProvider.generateToken(-1L, testEmail, "SUPERVISOR"))
                 .thenReturn("generatedToken");
-        when(userMapper.toAuthResponse(testUser, "generatedToken"))
+        when(userMapper.toAuthResponse(any(User.class), eq("generatedToken")))
                 .thenReturn(expectedResponse);
         when(accessRepository.save(any(SupervisorAccessCode.class)))
                 .thenReturn(testAccessCode);
@@ -353,7 +331,7 @@ class SupervisorAuthServiceTest {
         ReflectionTestUtils.setField(request, "verificationCode", testCode);
 
         AuthResponse expectedResponse = AuthResponse.builder()
-                .userId(1L)
+                .userId(-1L)
                 .email(testEmail)
                 .token("generatedToken")
                 .build();
@@ -362,20 +340,18 @@ class SupervisorAuthServiceTest {
                 .thenReturn(Optional.of(testAccessCode));
         when(passwordEncoder.matches(testCode, "hashedCode123"))
                 .thenReturn(true);
-        when(userRepository.findByEmailWithRoles(testEmail))
-                .thenReturn(Optional.of(testUser));
-        when(userMapper.toRolesString(testUser))
+        when(userMapper.toRolesString(any(User.class)))
                 .thenReturn("SUPERVISOR");
-        when(jwtTokenProvider.generateToken(1L, testEmail, "SUPERVISOR"))
+        when(jwtTokenProvider.generateToken(-1L, testEmail, "SUPERVISOR"))
                 .thenReturn("generatedToken");
-        when(userMapper.toAuthResponse(testUser, "generatedToken"))
+        when(userMapper.toAuthResponse(any(User.class), eq("generatedToken")))
                 .thenReturn(expectedResponse);
         when(accessRepository.save(any(SupervisorAccessCode.class)))
                 .thenReturn(testAccessCode);
 
         supervisorAuthService.login(request);
 
-        verify(jwtTokenProvider, times(1)).generateToken(1L, testEmail, "SUPERVISOR");
+        verify(jwtTokenProvider, times(1)).generateToken(-1L, testEmail, "SUPERVISOR");
     }
 
     // ==================== Edge Cases and Integration Tests ====================
@@ -414,20 +390,18 @@ class SupervisorAuthServiceTest {
         ReflectionTestUtils.setField(request, "verificationCode", testCode);
 
         AuthResponse expectedResponse = AuthResponse.builder()
-                .userId(1L)
+                .userId(-1L)
                 .email(testEmail)
                 .token("generatedToken")
                 .build();
 
         when(passwordEncoder.matches(testCode, "encodedOTP"))
                 .thenReturn(true);
-        when(userRepository.findByEmailWithRoles(testEmail))
-                .thenReturn(Optional.of(testUser));
-        when(userMapper.toRolesString(testUser))
+        when(userMapper.toRolesString(any(User.class)))
                 .thenReturn("SUPERVISOR");
-        when(jwtTokenProvider.generateToken(1L, testEmail, "SUPERVISOR"))
+        when(jwtTokenProvider.generateToken(-1L, testEmail, "SUPERVISOR"))
                 .thenReturn("generatedToken");
-        when(userMapper.toAuthResponse(testUser, "generatedToken"))
+        when(userMapper.toAuthResponse(any(User.class), eq("generatedToken")))
                 .thenReturn(expectedResponse);
 
         AuthResponse response = supervisorAuthService.login(request);

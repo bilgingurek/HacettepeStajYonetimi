@@ -267,7 +267,10 @@ class StudentInternshipApplicationServiceTest {
                 "New Title",
                 LocalDate.of(2024, 6, 1),
                 LocalDate.of(2024, 8, 31),
-                60
+                60,
+                "supervisor@test.com",
+                "John Doe",
+                "Acme Corp"
         );
         when(internshipRepository.findById(INTERNSHIP_ID)).thenReturn(Optional.of(internship));
         when(internshipRepository.save(any())).thenReturn(internship);
@@ -285,7 +288,10 @@ class StudentInternshipApplicationServiceTest {
                 "Title",
                 LocalDate.of(2024, 6, 1),
                 LocalDate.of(2024, 8, 31),
-                10
+                10,
+                "supervisor@test.com",
+                "John Doe",
+                "Acme Corp"
         );
         when(internshipRepository.findById(INTERNSHIP_ID)).thenReturn(Optional.of(internship));
 
@@ -300,7 +306,10 @@ class StudentInternshipApplicationServiceTest {
                 "Title",
                 LocalDate.of(2024, 9, 1),
                 LocalDate.of(2024, 8, 31),
-                20
+                20,
+                "supervisor@test.com",
+                "John Doe",
+                "Acme Corp"
         );
         when(internshipRepository.findById(INTERNSHIP_ID)).thenReturn(Optional.of(internship));
 

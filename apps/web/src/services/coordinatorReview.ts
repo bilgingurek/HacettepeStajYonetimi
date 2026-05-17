@@ -51,6 +51,9 @@ export interface ApplicationDetail {
   startDate: string | null;
   endDate: string | null;
   workingDays: number | null;
+  supervisorEmail: string | null;
+  supervisorName: string | null;
+  companyName: string | null;
   reportUploaded: boolean;
   reportFileName: string | null;
   resultUploaded: boolean;

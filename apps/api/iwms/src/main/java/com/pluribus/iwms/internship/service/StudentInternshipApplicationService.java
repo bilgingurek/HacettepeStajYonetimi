@@ -131,6 +131,9 @@ public class StudentInternshipApplicationService {
                 .startDate(internship.getStartDate())
                 .endDate(internship.getEndDate())
                 .workingDays(internship.getWorkingDays())
+                .supervisorEmail(internship.getSupervisorEmail())
+                .supervisorName(internship.getSupervisorName())
+                .companyName(internship.getCompanyName())
                 .reportUploaded(reportUploaded)
                 .reportFileName(reportDoc.map(InternshipDocument::getOriginalFilename).orElse(null))
                 .resultUploaded(resultUploaded)
@@ -155,6 +158,9 @@ public class StudentInternshipApplicationService {
         internship.setStartDate(req.startDate());
         internship.setEndDate(req.endDate());
         internship.setWorkingDays(req.workingDays());
+        internship.setSupervisorEmail(req.supervisorEmail());
+        internship.setSupervisorName(req.supervisorName());
+        internship.setCompanyName(req.companyName());
         internshipRepository.save(internship);
 
         return details(email, internshipId);
@@ -308,6 +314,7 @@ public class StudentInternshipApplicationService {
                     .startDate(internship.getStartDate())
                     .endDate(internship.getEndDate())
                     .workingDays(internship.getWorkingDays())
+                    .supervisorEmail(internship.getSupervisorEmail())
                     .reportUploaded(doc_report.isPresent())
                     .reportFileName(doc_report.map(InternshipDocument::getOriginalFilename).orElse(null))
                     .resultUploaded(doc_result.isPresent())
@@ -331,6 +338,7 @@ public class StudentInternshipApplicationService {
                 .startDate(baseResponse.startDate())
                 .endDate(baseResponse.endDate())
                 .workingDays(baseResponse.workingDays())
+                .supervisorEmail(baseResponse.supervisorEmail())
                 .reportUploaded(baseResponse.reportUploaded())
                 .reportFileName(baseResponse.reportFileName())
                 .resultUploaded(baseResponse.resultUploaded())

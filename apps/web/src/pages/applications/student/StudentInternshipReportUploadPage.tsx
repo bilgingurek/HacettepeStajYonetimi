@@ -37,6 +37,9 @@ export function StudentInternshipReportUploadPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [workingDays, setWorkingDays] = useState<number | ''>('');
+  const [supervisorEmail, setSupervisorEmail] = useState('');
+  const [supervisorName, setSupervisorName] = useState('');
+  const [companyName, setCompanyName] = useState('');
 
   const reportInputRef = useRef<HTMLInputElement | null>(null);
   const resultInputRef = useRef<HTMLInputElement | null>(null);
@@ -64,6 +67,9 @@ export function StudentInternshipReportUploadPage() {
         setStartDate(res.startDate ?? '');
         setEndDate(res.endDate ?? '');
         setWorkingDays(res.workingDays ?? '');
+        setSupervisorEmail(res.supervisorEmail ?? '');
+        setSupervisorName(res.supervisorName ?? '');
+        setCompanyName(res.companyName ?? '');
       })
       .catch((e) => setError(String(e?.message ?? 'serverError')))
       .finally(() => setLoading(false));
@@ -76,8 +82,13 @@ export function StudentInternshipReportUploadPage() {
     setError(null);
     try {
       const wd = typeof workingDays === 'string' ? Number(workingDays) : workingDays;
-      if (!title.trim() || !startDate || !endDate || !wd) {
+      if (!title.trim() || !startDate || !endDate || !wd || !supervisorEmail.trim() || !supervisorName.trim() || !companyName.trim()) {
         setError('internshipDetailsIncomplete');
+        return;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(supervisorEmail)) {
+        setError('invalidEmailFormat');
         return;
       }
       if (wd < 20) {
@@ -93,6 +104,9 @@ export function StudentInternshipReportUploadPage() {
         startDate,
         endDate,
         workingDays: wd,
+        supervisorEmail,
+        supervisorName,
+        companyName,
       });
       setData(res);
     } catch (e: unknown) {
@@ -131,8 +145,13 @@ export function StudentInternshipReportUploadPage() {
     setError(null);
     try {
       const wd = typeof workingDays === 'string' ? Number(workingDays) : workingDays;
-      if (!title.trim() || !startDate || !endDate || !wd) {
+      if (!title.trim() || !startDate || !endDate || !wd || !supervisorEmail.trim() || !supervisorName.trim() || !companyName.trim()) {
         setError('internshipDetailsIncomplete');
+        return;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(supervisorEmail)) {
+        setError('invalidEmailFormat');
         return;
       }
       if (wd < 20) {
@@ -149,6 +168,9 @@ export function StudentInternshipReportUploadPage() {
         startDate,
         endDate,
         workingDays: wd,
+        supervisorEmail,
+        supervisorName,
+        companyName,
       });
 
       const res = await submitInternshipDocuments(internshipId, {
@@ -266,6 +288,28 @@ export function StudentInternshipReportUploadPage() {
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
             type="date"
+            disabled={data?.deadlinePassed}
+          />
+          <InputField
+            label="Supervisor Email"
+            value={supervisorEmail}
+            onChange={(e) => setSupervisorEmail(e.target.value)}
+            type="email"
+            placeholder="e.g., supervisor@company.com"
+            disabled={data?.deadlinePassed}
+          />
+          <InputField
+            label="Supervisor Name"
+            value={supervisorName}
+            onChange={(e) => setSupervisorName(e.target.value)}
+            placeholder="e.g., John Doe"
+            disabled={data?.deadlinePassed}
+          />
+          <InputField
+            label="Company Name"
+            value={companyName}
+            onChange={(e) => setCompanyName(e.target.value)}
+            placeholder="e.g., Acme Corporation"
             disabled={data?.deadlinePassed}
           />
         </div>
@@ -544,6 +588,9 @@ export function StudentInternshipReportUploadPage() {
             !workingDays ||
             Number(workingDays) < 20 ||
             startDate > endDate ||
+            !supervisorEmail.trim() ||
+            !supervisorName.trim() ||
+            !companyName.trim() ||
             !disclaimerAccepted ||
             !reportEnglish
           }

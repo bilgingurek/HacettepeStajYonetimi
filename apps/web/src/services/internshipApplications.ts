@@ -29,6 +29,9 @@ export interface InternshipDetailsResponse {
   startDate: string | null; // YYYY-MM-DD
   endDate: string | null; // YYYY-MM-DD
   workingDays: number | null;
+  supervisorEmail: string | null;
+  supervisorName: string | null;
+  companyName: string | null;
   reportUploaded: boolean;
   reportFileName: string | null;
   resultUploaded: boolean;
@@ -88,6 +91,9 @@ export async function updateInternshipDetails(internshipId: number, data: {
   startDate: string;
   endDate: string;
   workingDays: number;
+  supervisorEmail: string;
+  supervisorName: string;
+  companyName: string;
 }): Promise<InternshipDetailsResponse> {
   const res = await fetch(`${API_BASE_URL}/api/student/internship-applications/${internshipId}`, {
     method: 'PUT',
