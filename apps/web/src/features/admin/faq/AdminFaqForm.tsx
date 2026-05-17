@@ -7,10 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import { Languages } from 'lucide-react';
 import { Button } from '../../../components/Button';
 import { InputField } from '../../../components/InputField';
-import { useAuth } from '../../../features/auth/useAuth';
-import { getFaqCategories } from '../../../services/faq';
-import { useQuery } from '@tanstack/react-query';
-import type { FaqResponse, FaqUpsertRequest } from '../../../types/faq';
+
+import type { FaqUpsertRequest } from '../../../types/faq';
 
 async function translateText(text: string): Promise<string> {
   const res = await fetch(
@@ -25,13 +23,10 @@ const faqSchema = z.object({
   answer: z.string().min(1),
   questionTr: z.string().max(500).optional(),
   answerTr: z.string().optional(),
-  category: z.string().min(1),
   isActive: z.boolean(),
 });
 
 type FaqFormData = z.infer<typeof faqSchema>;
-
-// Removed hardcoded FAQ_CATEGORIES as we fetch them from backend
 
 interface AdminFaqFormProps {
   defaultValues?: Partial<FaqFormData>;
@@ -79,17 +74,10 @@ export function AdminFaqForm({
   mode,
 }: AdminFaqFormProps) {
   const { t } = useTranslation(['admin']);
-  const { token } = useAuth();
   const navigate = useNavigate();
   const [isTranslating, setIsTranslating] = useState(false);
 
-  const { data: categoryList } = useQuery({
-    queryKey: ['faq-categories'],
-    queryFn: () => getFaqCategories(token!),
-    enabled: !!token,
-  });
 
-  const categories = categoryList || ['General'];
 
   const {
     register,
@@ -100,7 +88,7 @@ export function AdminFaqForm({
     formState: { errors },
   } = useForm<FaqFormData>({
     resolver: zodResolver(faqSchema),
-    defaultValues: { question: '', answer: '', questionTr: '', answerTr: '', category: 'General', isActive: true, ...defaultValues },
+    defaultValues: { question: '', answer: '', questionTr: '', answerTr: '', isActive: true, ...defaultValues },
   });
 
   const isActive = watch('isActive');
@@ -130,7 +118,7 @@ export function AdminFaqForm({
     <form onSubmit={handleSubmit(onFormSubmit)} noValidate>
       <div className="space-y-6">
 
-        {/* Action bar: auto-translate + visibility toggle */}
+        {/* Action bar: auto-translate */}
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -141,25 +129,13 @@ export function AdminFaqForm({
             <Languages size={16} />
             {isTranslating ? t('admin:faq.translating') : t('admin:faq.autoTranslate')}
           </button>
+        </div>
 
-        {/* Settings row (Category + Visibility) */}
-        <div className="grid grid-cols-2 gap-6 bg-card rounded-card border border-border p-5 shadow-sm">
-          <div className="flex flex-col gap-form-label-gap">
-            <label className="text-label text-text-primary font-sans">{t('admin:faq.category')}</label>
-            <select
-              {...register('category')}
-              className="w-full px-4 py-3 rounded-control border border-border bg-surface text-text-primary text-body font-sans focus:outline-none focus:shadow-focus"
-            >
-              {categories.map(cat => (
-                <option key={cat} value={cat}>{t(`admin:faq.categories.${cat}`)}</option>
-              ))}
-            </select>
-            {errors.category && <span className="text-body-sm text-danger">{errors.category.message}</span>}
-          </div>
-
-          <div className="flex flex-col gap-form-label-gap">
+        {/* Settings row (Visibility only) */}
+        <div className="bg-card rounded-card border border-border p-5 shadow-sm">
+          <div className="flex flex-col gap-form-label-gap max-w-xs">
             <label className="text-label text-text-primary font-sans">{t('admin:faq.visibility')}</label>
-            <div className="flex p-1 bg-bg-subtle rounded-control border border-border h-full items-center">
+            <div className="flex p-1 bg-bg-subtle rounded-control border border-border items-center">
               <button
                 type="button"
                 onClick={() => setValue('isActive', true)}
@@ -182,7 +158,6 @@ export function AdminFaqForm({
               </button>
             </div>
           </div>
-        </div>
         </div>
 
         {/* Unified bilingual card */}

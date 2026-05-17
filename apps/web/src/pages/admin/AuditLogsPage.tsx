@@ -6,7 +6,7 @@ import { getAuditLogs } from '../../services/audit';
 import type { AuditLog } from '../../types/audit';
 import {
   Search, Terminal, ShieldAlert, CheckCircle2, XCircle, 
-  Trash2, PlusCircle, RefreshCw, LogIn, ChevronRight, Filter, ChevronDown, Database, History, X
+  Trash2, PlusCircle, RefreshCw, LogIn, ChevronRight, ChevronDown, Database, History, X
 } from 'lucide-react';
 
 // ─── Terminal Theme Constants ────────────────────────────────────────────────

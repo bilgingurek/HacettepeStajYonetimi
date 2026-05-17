@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import i18n from '../../i18n/i18n';
 import { useAuth } from '../../features/auth/useAuth';
-import { getActiveFaqs, getFaqCategories } from '../../services/faq';
+import { getActiveFaqs } from '../../services/faq';
 import type { FaqResponse } from '../../types/faq';
 
 function FaqItem({ faq, index, isOpen, onToggle }: { faq: FaqResponse; index: number; isOpen: boolean; onToggle: () => void }) {
@@ -62,8 +62,9 @@ export function StudentFaqPage() {
   const { t } = useTranslation(['admin']);
   const { token } = useAuth();
 
+
+
   const [openId, setOpenId] = useState<number | null>(null);
-  const [filterCategory, setFilterCategory] = useState('All');
 
   const { data: faqs, isLoading, isError } = useQuery({
     queryKey: ['active-faqs'],
@@ -71,42 +72,9 @@ export function StudentFaqPage() {
     enabled: !!token,
   });
 
-  const { data: categoryList } = useQuery({
-    queryKey: ['faq-categories'],
-    queryFn: () => getFaqCategories(token!),
-    enabled: !!token,
-  });
-
-  const categories = ['All', ...(categoryList || [])];
-
-  const filteredFaqs = faqs?.filter((faq) => {
-    return filterCategory === 'All' || faq.category === filterCategory;
-  });
-
   return (
     <div className="space-y-8">
       <h1 className="text-h1 text-text-primary">{t('admin:studentFaq.title')}</h1>
-
-      {/* Filter Chips */}
-      <div className="flex flex-wrap gap-2">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => {
-              setFilterCategory(cat);
-              setOpenId(null);
-            }}
-            className={[
-              'px-4 py-2 rounded-full text-caption font-semibold transition-all duration-200 border cursor-pointer',
-              filterCategory === cat
-                ? 'bg-primary text-primary-fg border-primary shadow-sm'
-                : 'bg-card text-text-secondary border-border hover:border-primary-subtle'
-            ].join(' ')}
-          >
-            {cat === 'All' ? t('admin:faq.categoryAll') : t(`admin:faq.categories.${cat}`)}
-          </button>
-        ))}
-      </div>
 
       {/* FAQ List */}
       <div className="space-y-3">
@@ -122,13 +90,13 @@ export function StudentFaqPage() {
           </p>
         )}
 
-        {!isLoading && !isError && filteredFaqs?.length === 0 && (
+        {!isLoading && !isError && faqs?.length === 0 && (
           <p className="text-body text-text-muted py-6 text-center">
             {t('admin:studentFaq.empty')}
           </p>
         )}
 
-        {filteredFaqs?.map((faq, i) => (
+        {faqs?.map((faq, i) => (
           <FaqItem
             key={faq.id}
             faq={faq}

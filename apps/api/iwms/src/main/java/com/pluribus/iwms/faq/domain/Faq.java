@@ -41,9 +41,7 @@ public class Faq {
     @Column(name = "answer_tr", columnDefinition = "TEXT")
     private String answerTr;
 
-    @Column(nullable = false, length = 50)
-    @Builder.Default
-    private String category = "General";
+
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default

@@ -61,8 +61,6 @@
     "visibility": "Görünürlük Durumu",
     "visibilityPublic": "Herkese Açık",
     "visibilityInternal": "Yalnızca Dahili",
-    "category": "Kategori",
-    "categoryAll": "Tüm Kategoriler",
     "search": "Ara",
     "searchPlaceholder": "Soru metninde ara...",
     "publish": "Yayınla",
@@ -84,15 +82,7 @@
     "delete": "Sil",
     "autoTranslate": "Otomatik çevir EN → TR",
     "translating": "Çevriliyor...",
-    "serverError": "Bir hata oluştu. Lütfen tekrar deneyin.",
-    "categories": {
-      "General": "Genel",
-      "Application": "Başvuru",
-      "Documents": "Belgeler",
-      "Technical": "Teknik",
-      "Company": "Şirket",
-      "Evaluation": "Değerlendirme"
-    }
+    "serverError": "Bir hata oluştu. Lütfen tekrar deneyin."
   },
   "management": {
     "title": "Yönetim Paneli",

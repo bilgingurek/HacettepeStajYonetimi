@@ -58,48 +58,16 @@ class FaqServiceTest {
     private FaqUpsertRequest mockRequest(String question, String answer,
                                          String questionTr, String answerTr,
                                          Boolean isActive) {
-        return mockRequest(question, answer, questionTr, answerTr, isActive, "General");
-    }
-
-    private FaqUpsertRequest mockRequest(String question, String answer,
-                                         String questionTr, String answerTr,
-                                         Boolean isActive, String category) {
         FaqUpsertRequest req = mock(FaqUpsertRequest.class);
         lenient().when(req.getQuestion()).thenReturn(question);
         lenient().when(req.getAnswer()).thenReturn(answer);
         lenient().when(req.getQuestionTr()).thenReturn(questionTr);
         lenient().when(req.getAnswerTr()).thenReturn(answerTr);
         lenient().when(req.getIsActive()).thenReturn(isActive);
-        lenient().when(req.getCategory()).thenReturn(category);
         return req;
     }
 
-    // -----------------------------------------------------------------------
-    // getAvailableCategories
-    // -----------------------------------------------------------------------
 
-    @Nested
-    @DisplayName("getAvailableCategories()")
-    class GetAvailableCategories {
-
-        @Test
-        @DisplayName("FaqCategory enum'undaki tüm değerleri döner")
-        void returnsAllCategoryValues() {
-            List<String> result = faqService.getAvailableCategories();
-
-            assertThat(result).hasSize(6);
-            assertThat(result).containsExactly(
-                    "General", "Application", "Documents", "Technical", "Company", "Evaluation");
-        }
-
-        @Test
-        @DisplayName("repository ile etkileşim yapmaz")
-        void doesNotInteractWithRepository() {
-            faqService.getAvailableCategories();
-
-            verifyNoInteractions(faqRepository);
-        }
-    }
 
     // -----------------------------------------------------------------------
     // getActiveFaqs
@@ -210,31 +178,7 @@ class FaqServiceTest {
             verify(faqRepository).save(any(Faq.class));
         }
 
-        @Test
-        @DisplayName("kategori belirtilirse o kategori ile kaydeder")
-        void withCategory_savesWithGivenCategory() {
-            var req = mockRequest("Q", "A", null, null, true, "Technical");
-            when(faqRepository.save(any(Faq.class))).thenAnswer(inv -> inv.getArgument(0));
 
-            faqService.createFaq(req);
-
-            ArgumentCaptor<Faq> captor = ArgumentCaptor.forClass(Faq.class);
-            verify(faqRepository).save(captor.capture());
-            assertThat(captor.getValue().getCategory()).isEqualTo("Technical");
-        }
-
-        @Test
-        @DisplayName("kategori null ise varsayılan olarak 'General' kaydedilir")
-        void nullCategory_defaultsToGeneral() {
-            var req = mockRequest("Q", "A", null, null, true, null);
-            when(faqRepository.save(any(Faq.class))).thenAnswer(inv -> inv.getArgument(0));
-
-            faqService.createFaq(req);
-
-            ArgumentCaptor<Faq> captor = ArgumentCaptor.forClass(Faq.class);
-            verify(faqRepository).save(captor.capture());
-            assertThat(captor.getValue().getCategory()).isEqualTo("General");
-        }
 
         @Test
         @DisplayName("isActive=null ise varsayılan olarak aktif kaydedilir")
@@ -330,7 +274,7 @@ class FaqServiceTest {
         @DisplayName("tüm alanları günceller ve response döner")
         void updatesAllFieldsAndReturnsResponse() {
             Faq existing = faqEntity(1L, "Old Q", "Old A", true);
-            var req = mockRequest("New Q", "New A", "Yeni S", "Yeni C", false, "Technical");
+            var req = mockRequest("New Q", "New A", "Yeni S", "Yeni C", false);
 
             when(faqRepository.findById(1L)).thenReturn(Optional.of(existing));
             when(faqRepository.save(existing)).thenAnswer(inv -> inv.getArgument(0));
@@ -341,23 +285,7 @@ class FaqServiceTest {
             assertThat(result.getAnswer()).isEqualTo("New A");
             assertThat(result.getQuestionTr()).isEqualTo("Yeni S");
             assertThat(result.getAnswerTr()).isEqualTo("Yeni C");
-            assertThat(result.getCategory()).isEqualTo("Technical");
             assertThat(result.isActive()).isFalse();
-        }
-
-        @Test
-        @DisplayName("kategori null geldiğinde 'General' olarak günceller")
-        void nullCategory_updatesToGeneral() {
-            Faq existing = faqEntity(1L, "Q", "A", true);
-            existing.setCategory("Technical");
-            var req = mockRequest("Q2", "A2", null, null, true, null);
-
-            when(faqRepository.findById(1L)).thenReturn(Optional.of(existing));
-            when(faqRepository.save(existing)).thenReturn(existing);
-
-            faqService.updateFaq(1L, req);
-
-            assertThat(existing.getCategory()).isEqualTo("General");
         }
 
         @Test

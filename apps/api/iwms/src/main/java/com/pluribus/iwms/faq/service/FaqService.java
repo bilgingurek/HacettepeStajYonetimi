@@ -10,7 +10,7 @@ import com.pluribus.iwms.faq.domain.Faq;
 import com.pluribus.iwms.faq.dto.request.FaqUpsertRequest;
 import com.pluribus.iwms.faq.dto.response.FaqResponse;
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
-import com.pluribus.iwms.faq.domain.FaqCategory;
+
 import com.pluribus.iwms.faq.repository.FaqRepository;
 import java.util.Arrays;
 
@@ -22,12 +22,7 @@ public class FaqService {
 
     private final FaqRepository faqRepository;
 
-    @Transactional(readOnly = true)
-    public List<String> getAvailableCategories() {
-        return Arrays.stream(FaqCategory.values())
-                .map(FaqCategory::getValue)
-                .toList();
-    }
+
 
     @Transactional(readOnly = true)
     public List<FaqResponse> getActiveFaqs() {
@@ -50,7 +45,7 @@ public class FaqService {
                 .answer(request.getAnswer().trim())
                 .questionTr(request.getQuestionTr() != null ? request.getQuestionTr().trim() : null)
                 .answerTr(request.getAnswerTr() != null ? request.getAnswerTr().trim() : null)
-                .category(request.getCategory() != null ? request.getCategory() : "General")
+
                 .active(request.getIsActive() == null || request.getIsActive())
                 .build();
 
@@ -64,7 +59,7 @@ public class FaqService {
         faq.setAnswer(request.getAnswer().trim());
         faq.setQuestionTr(request.getQuestionTr() != null ? request.getQuestionTr().trim() : null);
         faq.setAnswerTr(request.getAnswerTr() != null ? request.getAnswerTr().trim() : null);
-        faq.setCategory(request.getCategory() != null ? request.getCategory() : "General");
+
         faq.setActive(request.getIsActive() == null || request.getIsActive());
 
         return FaqResponse.fromEntity(faqRepository.save(faq));

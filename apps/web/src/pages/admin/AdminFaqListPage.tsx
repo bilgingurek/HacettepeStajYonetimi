@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/useAuth';
-import { getAdminFaqs, hardDeleteFaq, getFaqCategories } from '../../services/faq';
+import { getAdminFaqs, hardDeleteFaq } from '../../services/faq';
 import { Button } from '../../components/Button';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import i18n from '../../i18n/i18n';
@@ -16,28 +16,16 @@ export function AdminFaqListPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterCategory, setFilterCategory] = useState('All');
-
   const { data: faqs, isLoading, isError } = useQuery({
     queryKey: ['admin-faqs'],
     queryFn: () => getAdminFaqs(token!),
     enabled: !!token,
   });
 
-  const { data: categoryList, isLoading: isCatsLoading } = useQuery({
-    queryKey: ['faq-categories'],
-    queryFn: () => getFaqCategories(token!),
-    enabled: !!token,
-  });
-
-  const categories = ['All', ...(categoryList || [])];
-
   const filteredFaqs = faqs?.filter((faq) => {
     const isTr = i18n.language?.startsWith('tr');
     const question = (isTr && faq.questionTr ? faq.questionTr : faq.question).toLowerCase();
-    const matchesSearch = question.includes(searchTerm.toLowerCase());
-    const matchesCategory = filterCategory === 'All' || faq.category === filterCategory;
-    return matchesSearch && matchesCategory;
+    return question.includes(searchTerm.toLowerCase());
   });
 
   const deleteMutation = useMutation({
@@ -73,7 +61,7 @@ export function AdminFaqListPage() {
       </div>
 
       {/* Filters bar */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card p-4 rounded-card border border-border shadow-sm">
+      <div className="bg-card p-4 rounded-card border border-border shadow-sm">
         <div className="flex flex-col gap-1.5">
           <label className="text-caption font-semibold text-text-muted uppercase">{t('admin:faq.search')}</label>
           <input
@@ -83,20 +71,6 @@ export function AdminFaqListPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full px-4 py-2 rounded-control border border-border bg-surface text-text-primary text-body focus:outline-none focus:shadow-focus transition-all"
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-caption font-semibold text-text-muted uppercase">{t('admin:faq.category')}</label>
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="w-full px-4 py-2 rounded-control border border-border bg-surface text-text-primary text-body focus:outline-none focus:shadow-focus"
-          >
-            {categories.map(cat => (
-              <option key={cat} value={cat}>
-                {cat === 'All' ? t('admin:faq.categoryAll') : t(`admin:faq.categories.${cat}`)}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -127,9 +101,6 @@ export function AdminFaqListPage() {
                 <th className="px-6 py-3 text-left text-caption text-text-muted font-semibold uppercase tracking-wider">
                   {t('admin:faq.tableQuestion')}
                 </th>
-                <th className="px-6 py-3 text-left text-caption text-text-muted font-semibold uppercase tracking-wider w-32">
-                  {t('admin:faq.category')}
-                </th>
                 <th className="px-6 py-3 text-left text-caption text-text-muted font-semibold uppercase tracking-wider w-28">
                   {t('admin:faq.tableStatus')}
                 </th>
@@ -150,11 +121,6 @@ export function AdminFaqListPage() {
                   <td className="px-6 py-4">
                     <span className="text-body text-text-primary font-medium line-clamp-2">
                       {displayQuestion}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="px-2 py-1 rounded-badge bg-bg-subtle text-caption text-text-secondary border border-border">
-                      {t(`admin:faq.categories.${faq.category}`)}
                     </span>
                   </td>
                   <td className="px-6 py-4">
