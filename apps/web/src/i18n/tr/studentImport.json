@@ -99,5 +99,33 @@
   "empty": {
     "title": "Henüz öğrenci yok",
     "desc": "Yukarıdaki düğmeyi kullanarak ilk öğrencinizi ekleyin."
-  }
+  },
+  "table": {
+    "name": "Ad Soyad",
+    "email": "E-posta",
+    "role": "Rol",
+    "status": "Durum",
+    "studentNumber": "Öğrenci No.",
+    "department": "Bölüm",
+    "actions": "İşlemler"
+  },
+  "filters": {
+    "searchPlaceholder": "Ad veya e-posta ile ara...",
+    "allRoles": "Tüm Roller",
+    "allStatuses": "Tüm Durumlar",
+    "status": {
+      "ACTIVE": "Aktif",
+      "PENDING": "Beklemede",
+      "SUSPENDED": "Askıya Alındı"
+    }
+  },
+  "pagination": {
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "of": "/",
+    "page": "Sayfa"
+  },
+  "loadingUsers": "Kullanıcılar yükleniyor...",
+  "errorLoadingUsers": "Kullanıcılar yüklenemedi.",
+  "noResults": "Mevcut filtrelere uyan kullanıcı bulunamadı."
 }
