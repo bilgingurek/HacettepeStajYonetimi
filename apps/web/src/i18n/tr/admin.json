@@ -80,5 +80,44 @@
     "autoTranslate": "Otomatik çevir EN → TR",
     "translating": "Çevriliyor...",
     "serverError": "Bir hata oluştu. Lütfen tekrar deneyin."
+  },
+  "audit": {
+    "subtitle": "Uyumluluk ve izlenebilirlik için tüm yönetimsel işlemleri takip edin.",
+    "error": "Denetim kayıtları yüklenemedi.",
+    "noResults": "Eşleşen denetim kaydı bulunamadı.",
+    "stats": {
+      "total": "Toplam Kayıt",
+      "today": "Bugün",
+      "failed": "Başarısız",
+      "failedSub": "İnceleme gerekebilir",
+      "failedSubOk": "Sorun yok",
+      "successRate": "Başarı Oranı"
+    },
+    "filters": {
+      "searchPlaceholder": "E-posta, işlem veya detay ara...",
+      "allModules": "Tüm Modüller",
+      "allStatuses": "Tüm Durumlar",
+      "success": "Başarılı",
+      "failed": "Başarısız"
+    },
+    "table": {
+      "time": "Zaman",
+      "user": "Kullanıcı",
+      "action": "İşlem",
+      "description": "Açıklama",
+      "status": "Durum",
+      "statusSuccess": "Başarılı",
+      "statusFailed": "Başarısız",
+      "unknown": "Bilinmiyor"
+    },
+    "footer": "{{count}} kayıt gösteriliyor",
+    "footerFiltered": "{{count}} kayıt gösteriliyor (toplam {{total}})"
+  },
+  "management": {
+    "tabs": {
+      "auditLogs": {
+        "label": "Denetim Kayıtları"
+      }
+    }
   }
 }

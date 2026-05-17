@@ -84,7 +84,7 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
   },
   {
     id: 'companies',
-    label: 'Şirketler',
+    label: 'Companies',
     icon: 'companies',
     allowedRoles: ['COORDINATOR', 'ADMIN'],
     pathByRole: {
@@ -128,17 +128,6 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
       STUDENT: '/student/applications',
       COORDINATOR: '/coordinator/applications',
       TEACHING_ASSISTANT: '/ta/applications',
-    },
-  },
-  {
-    id: 'documents',
-    label: 'Documents',
-    icon: 'documents',
-    allowedRoles: ['STUDENT', 'COORDINATOR', 'ADMIN'],
-    pathByRole: {
-      STUDENT: '/student/documents',
-      COORDINATOR: '/coordinator/documents',
-      ADMIN: '/admin/documents',
     },
   },
   {

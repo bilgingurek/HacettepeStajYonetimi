@@ -47,16 +47,6 @@ export function InternshipHistoryPage() {
 
   return (
     <div className="flex flex-col gap-section-gap">
-      <section className="flex items-start gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-control bg-primary-subtle text-primary">
-          <History size={20} />
-        </div>
-        <div>
-          <h1 className="text-h1 text-text-primary">{t('history.pageTitle')}</h1>
-          <p className="mt-0.5 text-body-sm text-text-secondary">{t('history.subtitle')}</p>
-        </div>
-      </section>
-
       <div className="rounded-card border border-border bg-card shadow-card overflow-hidden">
         {loading && (
           <div className="px-6 py-12 text-center text-body text-text-muted">

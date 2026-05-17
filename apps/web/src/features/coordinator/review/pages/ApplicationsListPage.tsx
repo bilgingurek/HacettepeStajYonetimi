@@ -48,10 +48,6 @@ export function ApplicationsListPage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-control bg-primary-subtle text-primary">
             <ClipboardList size={20} />
           </div>
-          <div>
-            <h1 className="text-h1 text-text-primary">{t('review.pageTitle')}</h1>
-            <p className="mt-0.5 text-body-sm text-text-secondary">{t('review.subtitle')}</p>
-          </div>
         </div>
       </section>
 

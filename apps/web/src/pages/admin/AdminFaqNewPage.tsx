@@ -31,7 +31,6 @@ export function AdminFaqNewPage() {
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb + title */}
       <div>
         <nav className="flex gap-2 text-caption text-text-muted mb-1">
           <button
@@ -44,7 +43,6 @@ export function AdminFaqNewPage() {
           <span>/</span>
           <span className="text-text-primary font-medium">{t('admin:faq.breadcrumbNew')}</span>
         </nav>
-        <h1 className="text-h1 text-text-primary">{t('admin:faq.createTitle')}</h1>
       </div>
 
       <AdminFaqForm

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/useAuth';
 import { getAuditLogs } from '../../services/audit';
 import type { AuditLog } from '../../types/audit';
+import { SelectField } from '../../components/SelectField';
 import {
   Search, Filter, Clock, User, CheckCircle2, XCircle,
   FileQuestion, Megaphone, Bell, ShieldCheck, ChevronDown, ChevronUp, ScrollText
@@ -69,7 +70,7 @@ function LogRow({ log, lang }: { log: AuditLog; lang: string }) {
   const variant = actionVariant(log.actionType);
   const label = log.actionType
     ? (ACTION_LABELS[log.actionType]?.[lang as 'tr' | 'en'] ?? log.actionType)
-    : 'Bilinmiyor';
+    : t('admin:audit.table.unknown');
 
   const shortDetails = log.details?.split(' | Method:')[0] ?? '';
 
@@ -128,11 +129,11 @@ function LogRow({ log, lang }: { log: AuditLog; lang: string }) {
           <div className="flex items-center justify-between gap-3">
             {log.status === 'SUCCESS' ? (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-badge bg-success-subtle text-success-fg text-[10px] font-bold">
-                <CheckCircle2 size={10} /> Başarılı
+                <CheckCircle2 size={10} /> {t('admin:audit.table.statusSuccess')}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-badge bg-danger-subtle text-danger text-[10px] font-bold">
-                <XCircle size={10} /> Başarısız
+                <XCircle size={10} /> {t('admin:audit.table.statusFailed')}
               </span>
             )}
             {log.details && (
@@ -215,18 +216,17 @@ export function AuditLogsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Header – breadcrumb replaces H1 */}
       <div>
-        <h1 className="text-h1 text-text-primary">{t('admin:management.tabs.auditLogs.label')}</h1>
-        <p className="text-body text-text-secondary mt-1">{t('admin:audit.subtitle')}</p>
+        <p className="text-body text-text-secondary">{t('admin:audit.subtitle')}</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label="Toplam Kayıt" value={totalCount} />
-        <StatCard label="Bugün" value={todayCount} />
-        <StatCard label="Başarısız" value={failedCount} sub={failedCount > 0 ? 'İnceleme gerekebilir' : 'Sorun yok'} />
-        <StatCard label="Başarı Oranı" value={`%${successRate}`} />
+        <StatCard label={t('admin:audit.stats.total')} value={totalCount} />
+        <StatCard label={t('admin:audit.stats.today')} value={todayCount} />
+        <StatCard label={t('admin:audit.stats.failed')} value={failedCount} sub={failedCount > 0 ? t('admin:audit.stats.failedSub') : t('admin:audit.stats.failedSubOk')} />
+        <StatCard label={t('admin:audit.stats.successRate')} value={`%${successRate}`} />
       </div>
 
       {/* Filters */}
@@ -236,7 +236,7 @@ export function AuditLogsPage() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
           <input
             type="text"
-            placeholder="E-posta, işlem veya detay ara..."
+            placeholder={t('admin:audit.filters.searchPlaceholder')}
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-control border border-border bg-surface text-text-primary text-body-sm focus:outline-none focus:shadow-focus transition-all"
@@ -246,30 +246,30 @@ export function AuditLogsPage() {
         {/* Entity filter */}
         <div className="flex items-center gap-2">
           <Filter size={15} className="text-text-muted shrink-0" />
-          <select
+          <SelectField
             value={filterEntity}
             onChange={e => setFilterEntity(e.target.value)}
-            className="w-full px-3 py-2 rounded-control border border-border bg-surface text-text-primary text-body-sm focus:outline-none focus:shadow-focus"
+            className="w-full"
           >
-            <option value="All">Tüm Modüller</option>
+            <option value="All">{t('admin:audit.filters.allModules')}</option>
             {entities.slice(1).map(e => (
               <option key={e} value={e}>{e}</option>
             ))}
-          </select>
+          </SelectField>
         </div>
 
         {/* Status filter */}
         <div className="flex items-center gap-2">
           <CheckCircle2 size={15} className="text-text-muted shrink-0" />
-          <select
+          <SelectField
             value={filterStatus}
             onChange={e => setFilterStatus(e.target.value)}
-            className="w-full px-3 py-2 rounded-control border border-border bg-surface text-text-primary text-body-sm focus:outline-none focus:shadow-focus"
+            className="w-full"
           >
-            <option value="All">Tüm Durumlar</option>
-            <option value="SUCCESS">Başarılı</option>
-            <option value="FAILED">Başarısız</option>
-          </select>
+            <option value="All">{t('admin:audit.filters.allStatuses')}</option>
+            <option value="SUCCESS">{t('admin:audit.filters.success')}</option>
+            <option value="FAILED">{t('admin:audit.filters.failed')}</option>
+          </SelectField>
         </div>
       </div>
 
@@ -291,11 +291,11 @@ export function AuditLogsPage() {
               <thead>
                 <tr className="bg-bg-subtle border-b border-border">
                   {[
-                    { icon: <Clock size={13} />, label: 'Zaman' },
-                    { icon: <User size={13} />, label: 'Kullanıcı' },
-                    { icon: null, label: 'İşlem' },
-                    { icon: null, label: 'Açıklama' },
-                    { icon: null, label: 'Durum' },
+                    { icon: <Clock size={13} />, label: t('admin:audit.table.time') },
+                    { icon: <User size={13} />, label: t('admin:audit.table.user') },
+                    { icon: null, label: t('admin:audit.table.action') },
+                    { icon: null, label: t('admin:audit.table.description') },
+                    { icon: null, label: t('admin:audit.table.status') },
                   ].map(col => (
                     <th key={col.label} className="px-5 py-3.5 text-[10px] font-bold text-text-muted uppercase tracking-widest">
                       <div className="flex items-center gap-1.5">{col.icon}{col.label}</div>
@@ -323,7 +323,9 @@ export function AuditLogsPage() {
             {/* Footer */}
             {(filteredLogs?.length ?? 0) > 0 && (
               <div className="px-5 py-3 border-t border-border bg-bg-subtle text-caption text-text-muted">
-                {filteredLogs?.length} kayıt gösteriliyor{filteredLogs?.length !== totalCount ? ` (toplam ${totalCount})` : ''}
+                {filteredLogs?.length !== totalCount
+                  ? t('admin:audit.footerFiltered', { count: filteredLogs?.length, total: totalCount })
+                  : t('admin:audit.footer', { count: filteredLogs?.length })}
               </div>
             )}
           </div>

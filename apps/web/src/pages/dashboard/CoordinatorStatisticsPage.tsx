@@ -91,13 +91,7 @@ export function CoordinatorStatisticsPage() {
     <div className="mx-auto max-w-7xl space-y-6 pb-16">
 
       {/* Header */}
-      <header className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-h1 text-text-primary flex items-center gap-2">
-            <BarChart2 size={26} className="text-primary" />
-            {t('pageTitle')}
-          </h1>
-        </div>
+      <header className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex gap-2 items-center flex-wrap">
           <button
             type="button"

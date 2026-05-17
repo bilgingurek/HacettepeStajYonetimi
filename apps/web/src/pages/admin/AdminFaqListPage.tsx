@@ -36,11 +36,7 @@ export function AdminFaqListPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-h1 text-text-primary">{t('admin:faq.title')}</h1>
-        </div>
+      <div className="flex items-center justify-end">
         <Button onClick={() => navigate('/admin/faq/new')}>
           {t('admin:faq.newEntry')}
         </Button>

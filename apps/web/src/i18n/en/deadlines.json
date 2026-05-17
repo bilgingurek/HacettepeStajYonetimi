@@ -3,11 +3,6 @@
     "dashboard": "Dashboard",
     "deadlines": "Submission Deadlines"
   },
-  "title": "Submission Deadlines",
-  "subtitle": "Define academic periods and manage internship submission windows for students.",
-  "actions": {
-    "newPeriod": "New Period"
-  },
   "stats": {
     "totalPeriods": "Total Periods",
     "activePeriods": "Active Periods",

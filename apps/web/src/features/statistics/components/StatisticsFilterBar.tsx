@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SelectField } from '../../../components/SelectField';
 import type { StatisticsFilter } from '../types';
 
 interface StatisticsFilterBarProps {
@@ -52,20 +53,17 @@ export function StatisticsFilterBar({ onApply }: StatisticsFilterBarProps) {
 
         {/* Semester */}
         <div className="flex flex-col gap-1 min-w-[160px]">
-          <label className="text-caption font-medium text-text-muted uppercase tracking-wide">
-            {t('filter.semester')}
-          </label>
-          <select
+          <SelectField
+            label={t('filter.semester')}
             value={periodId}
             onChange={(e) => setPeriodId(e.target.value)}
-            className="rounded-control border border-border bg-surface px-3 py-2 text-body-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
           >
             {SEMESTER_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {t(`filter.semesterOptions.${o.key}`)}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
 
         {/* Date Range */}
@@ -95,20 +93,17 @@ export function StatisticsFilterBar({ onApply }: StatisticsFilterBarProps) {
 
         {/* Department */}
         <div className="flex flex-col gap-1 min-w-[180px]">
-          <label className="text-caption font-medium text-text-muted uppercase tracking-wide">
-            {t('filter.department')}
-          </label>
-          <select
+          <SelectField
+            label={t('filter.department')}
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
-            className="rounded-control border border-border bg-surface px-3 py-2 text-body-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
           >
             {DEPT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {t(`filter.deptOptions.${o.key}`)}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
 
         {/* Actions */}

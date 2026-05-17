@@ -15,6 +15,8 @@ export const Sidebar = ({
         item.allowedRoles.includes(currentUserRole)
     );
 
+    const isStudent = currentUserRole === "STUDENT";
+
     return (
         <aside className="fixed left-0 top-0 flex h-screen w-60 flex-col border-r border-border bg-surface">
             <div className="px-5 pb-5 pt-6">
@@ -25,7 +27,7 @@ export const Sidebar = ({
 
                     <div className="min-w-0">
                         <h1 className="text-h4 text-text-primary">IWMS</h1>
-                        <p className="text-caption text-text-muted">Internship Portal</p>
+                        <p className="text-caption text-text-muted">{t('sidebar.internshipPortal')}</p>
                     </div>
                 </div>
             </div>
@@ -48,9 +50,11 @@ export const Sidebar = ({
                 </div>
             </nav>
 
-            <div className="mt-auto border-t border-border/70 px-3 py-4">
-                <SidebarSupportCard />
-            </div>
+            {isStudent && (
+                <div className="mt-auto border-t border-border/70 px-3 py-4">
+                    <SidebarSupportCard />
+                </div>
+            )}
         </aside>
     );
 };

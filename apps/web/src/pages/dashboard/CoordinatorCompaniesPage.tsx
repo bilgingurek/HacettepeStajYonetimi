@@ -42,14 +42,6 @@ export function CoordinatorCompaniesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-16">
 
-      {/* Header */}
-      <header>
-        <h1 className="text-h1 text-text-primary flex items-center gap-2">
-          <Building2 size={26} className="text-primary" />
-          {t('pageTitle')}
-        </h1>
-      </header>
-
       {/* Search */}
       <div className="relative max-w-sm">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />

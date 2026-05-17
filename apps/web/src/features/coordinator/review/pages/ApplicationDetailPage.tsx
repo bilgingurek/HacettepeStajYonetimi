@@ -120,10 +120,6 @@ export function ApplicationDetailPage() {
         </button>
       </div>
 
-      <div>
-        <h1 className="text-h1 text-text-primary">{t('review.detailTitle')}</h1>
-        <p className="mt-1 text-body-sm text-text-secondary">{t('review.detailSubtitle')}</p>
-      </div>
 
       <div className="grid gap-content-gap lg:grid-cols-3">
         {/* Left column */}
@@ -134,7 +130,7 @@ export function ApplicationDetailPage() {
             <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
               <InfoField label={t('review.tableStudentName')} value={detail.studentName} />
               <InfoField label={t('review.tableStudentNumber')} value={detail.studentNumber} />
-              <InfoField label="Email" value={detail.studentEmail} />
+              <InfoField label={t('appDetail.emailLabel')} value={detail.studentEmail} />
             </div>
           </SectionCard>
 
@@ -142,10 +138,10 @@ export function ApplicationDetailPage() {
           <SectionCard icon={Briefcase} title={t('review.applicationInfo')}>
             <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
               <InfoField label={t('review.tableCourse')} value={detail.courseCode} />
-              <InfoField label="Title" value={detail.title} />
-              <InfoField label="Start Date" value={detail.startDate} />
-              <InfoField label="End Date" value={detail.endDate} />
-              <InfoField label="Working Days" value={detail.workingDays} />
+              <InfoField label={t('appDetail.titleLabel')} value={detail.title} />
+              <InfoField label={t('appDetail.startDateLabel')} value={detail.startDate} />
+              <InfoField label={t('appDetail.endDateLabel')} value={detail.endDate} />
+              <InfoField label={t('appDetail.workingDaysLabel')} value={detail.workingDays} />
               <InfoField
                 label={t('review.tableSubmitted')}
                 value={new Date(detail.submittedAt).toLocaleDateString()}
@@ -164,7 +160,7 @@ export function ApplicationDetailPage() {
                     <div className="flex items-center gap-3">
                       <FileText size={16} className="text-primary" />
                       <div>
-                        <p className="text-body-sm font-semibold text-text-primary">Report</p>
+                        <p className="text-body-sm font-semibold text-text-primary">{t('appDetail.reportLabel')}</p>
                         {detail.reportFileName && (
                           <p className="text-caption text-text-muted">{detail.reportFileName}</p>
                         )}
@@ -184,7 +180,7 @@ export function ApplicationDetailPage() {
                     <div className="flex items-center gap-3">
                       <FileText size={16} className="text-primary" />
                       <div>
-                        <p className="text-body-sm font-semibold text-text-primary">Result</p>
+                        <p className="text-body-sm font-semibold text-text-primary">{t('appDetail.resultLabel')}</p>
                         {detail.resultFileName && (
                           <p className="text-caption text-text-muted">{detail.resultFileName}</p>
                         )}

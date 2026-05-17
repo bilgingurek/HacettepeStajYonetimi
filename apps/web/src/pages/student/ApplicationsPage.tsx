@@ -287,23 +287,6 @@ export function ApplicationsPage() {
   return (
     <div className="space-y-6">
 
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-text-muted">
-        <Link to="/student/dashboard" className="transition-colors hover:text-text-primary">
-          Dashboard
-        </Link>
-        <span className="text-border-strong">›</span>
-        <span className="font-medium text-text-primary">My Applications</span>
-      </nav>
-
-      {/* Header */}
-      <div>
-        <h1 className="text-h1 font-bold text-text-primary">My Internship Applications</h1>
-        <p className="mt-1 text-body-sm text-text-muted">
-          Track the status of all your internship applications in real time.
-        </p>
-      </div>
-
       {/* Active period banner */}
       {activePeriods.length > 0 && (
         <ActivePeriodBanner period={activePeriods[0]} />

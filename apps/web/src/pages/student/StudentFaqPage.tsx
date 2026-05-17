@@ -72,7 +72,6 @@ export function StudentFaqPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-h1 text-text-primary">{t('admin:studentFaq.title')}</h1>
 
       {/* FAQ List */}
       <div className="space-y-3">

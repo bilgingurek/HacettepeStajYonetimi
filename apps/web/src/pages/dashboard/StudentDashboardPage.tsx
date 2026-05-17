@@ -65,14 +65,6 @@ export function StudentDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section>
-        <h1 className="text-h1 text-text-primary">
-          {t('dashboard:welcomeBack', { name: 'Student' })}
-        </h1>
-        <p className="mt-1 text-body-sm text-text-secondary">
-          {t('dashboard:subtitle')}
-        </p>
-      </section>
 
       <div className="grid grid-cols-3 gap-6">
         <div className="col-span-2 space-y-6">
@@ -87,12 +79,12 @@ export function StudentDashboardPage() {
           {/* Application Status Card */}
           <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
             <div className="flex items-center justify-between">
-              <h2 className="text-h3 text-text-primary">Internship Application</h2>
+              <h2 className="text-h3 text-text-primary">{t('dashboard:student.internshipApplicationTitle')}</h2>
               <Link
                 to="/student/application-status"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                View all →
+                {t('dashboard:student.viewAll')}
               </Link>
             </div>
 
@@ -115,11 +107,11 @@ export function StudentDashboardPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs text-text-muted">
                   <span>
-                    Start:{' '}
+                    {t('dashboard:student.start')}{' '}
                     <span className="font-medium text-text-primary">{formatDate(latestApp.startDate)}</span>
                   </span>
                   <span>
-                    End:{' '}
+                    {t('dashboard:student.end')}{' '}
                     <span className="font-medium text-text-primary">{formatDate(latestApp.endDate)}</span>
                   </span>
                 </div>
@@ -128,12 +120,12 @@ export function StudentDashboardPage() {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface"
                 >
                   <FileText size={13} />
-                  Track Status
+                  {t('dashboard:student.trackStatus')}
                 </Link>
               </div>
             ) : (
               <p className="mt-2 text-body text-text-secondary">
-                Create, edit and submit your internship application from here.
+                {t('dashboard:student.noApplicationDesc')}
               </p>
             )}
           </div>
@@ -152,7 +144,7 @@ export function StudentDashboardPage() {
                 <div className="flex items-center gap-2 text-xs text-text-muted">
                   <CalendarClock size={13} />
                   <span>
-                    Deadline:{' '}
+                    {t('dashboard:student.deadlineLabel')}{' '}
                     <span className="font-medium text-text-primary">
                       {formatDate(currentPeriod.submissionDeadline)}
                     </span>
@@ -169,7 +161,7 @@ export function StudentDashboardPage() {
                     }`}
                   >
                     {days > 0 && days <= 7 && <AlertTriangle size={12} />}
-                    {days < 0 ? 'Deadline passed' : days === 0 ? 'Due today!' : `${days} days left`}
+                    {days < 0 ? t('dashboard:student.deadlinePassed') : days === 0 ? t('dashboard:student.deadlineToday') : t('dashboard:student.daysLeft', { count: days })}
                   </div>
                 )}
               </div>
@@ -184,13 +176,13 @@ export function StudentDashboardPage() {
             <div className="mt-3 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1.5 text-text-muted">
-                  <FileText size={13} /> Total Applications
+                  <FileText size={13} /> {t('dashboard:student.totalApplications')}
                 </span>
                 <span className="font-semibold text-text-primary">{applications.length}</span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1.5 text-text-muted">
-                  <Clock size={13} /> In Progress
+                  <Clock size={13} /> {t('dashboard:student.inProgress')}
                 </span>
                 <span className="font-semibold text-text-primary">
                   {
@@ -203,7 +195,7 @@ export function StudentDashboardPage() {
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1.5 text-text-muted">
-                  <CheckCircle2 size={13} /> Approved
+                  <CheckCircle2 size={13} /> {t('dashboard:student.approved')}
                 </span>
                 <span className="font-semibold text-green-600">
                   {
@@ -219,7 +211,7 @@ export function StudentDashboardPage() {
               className="mt-4 flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white hover:bg-primary/90"
             >
               <FileText size={13} />
-              View My Applications
+              {t('dashboard:student.viewMyApplications')}
             </Link>
           </div>
         </div>
