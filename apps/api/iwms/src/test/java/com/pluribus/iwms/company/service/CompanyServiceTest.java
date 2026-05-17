@@ -187,7 +187,7 @@ class CompanyServiceTest {
         Company company = company(1L, "Delete Me Ltd", CompanyStatus.APPROVED);
 
         when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
-        when(internshipRepository.findByCompanyId(1L)).thenReturn(List.of());
+        when(internshipRepository.existsByCompanyId(1L)).thenReturn(false);
 
         companyService.deleteCompany(1L);
 
@@ -197,10 +197,9 @@ class CompanyServiceTest {
     @Test
     void deleteCompany_rejectsCompanyWithInternships() {
         Company company = company(1L, "ASELSAN Test", CompanyStatus.APPROVED);
-        Internship internship = Internship.builder().id(10L).companyId(1L).build();
 
         when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
-        when(internshipRepository.findByCompanyId(1L)).thenReturn(List.of(internship));
+        when(internshipRepository.existsByCompanyId(1L)).thenReturn(true);
 
         assertThatThrownBy(() -> companyService.deleteCompany(1L))
                 .isInstanceOf(IllegalStateException.class)

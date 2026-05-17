@@ -4,6 +4,7 @@ import com.pluribus.iwms.internship.domain.enums.CourseCode;
 import com.pluribus.iwms.internship.domain.enums.InternshipDocumentType;
 import com.pluribus.iwms.internship.dto.*;
 import com.pluribus.iwms.internship.service.StudentInternshipApplicationService;
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -44,6 +45,7 @@ public class StudentInternshipApplicationController {
         return ResponseEntity.ok(service.details(email, internshipId));
     }
 
+    @Auditable(actionType = "UPDATE", targetEntity = "INTERNSHIP")
     @PutMapping("/{internshipId}")
     public ResponseEntity<InternshipDetailsResponse> updateDetails(
             @AuthenticationPrincipal String email,
@@ -53,6 +55,7 @@ public class StudentInternshipApplicationController {
         return ResponseEntity.ok(service.updateDetails(email, internshipId, req));
     }
 
+    @Auditable(actionType = "CREATE", targetEntity = "INTERNSHIP_DOCUMENT")
     @PostMapping("/{internshipId}/documents/{type}")
     public ResponseEntity<InternshipDetailsResponse> uploadDocument(
             @AuthenticationPrincipal String email,
@@ -72,6 +75,7 @@ public class StudentInternshipApplicationController {
         return service.downloadDocument(email, internshipId, type);
     }
 
+    @Auditable(actionType = "DELETE", targetEntity = "INTERNSHIP_DOCUMENT")
     @DeleteMapping("/{internshipId}/documents/{type}")
     public ResponseEntity<InternshipDetailsResponse> deleteDocument(
             @AuthenticationPrincipal String email,
@@ -81,6 +85,7 @@ public class StudentInternshipApplicationController {
         return ResponseEntity.ok(service.deleteDocument(email, internshipId, type));
     }
 
+    @Auditable(actionType = "CREATE", targetEntity = "INTERNSHIP_SUBMISSION")
     @PostMapping("/{internshipId}/submit")
     public ResponseEntity<InternshipDetailsResponse> submit(
             @AuthenticationPrincipal String email,

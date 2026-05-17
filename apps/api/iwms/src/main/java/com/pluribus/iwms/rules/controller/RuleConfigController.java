@@ -4,6 +4,7 @@ import com.pluribus.iwms.rules.dto.RuleConfigDTO;
 import com.pluribus.iwms.rules.dto.RuleResultDTO;
 import com.pluribus.iwms.rules.dto.UpdateRuleConfigRequest;
 import com.pluribus.iwms.rules.service.RuleConfigService;
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,7 @@ public class RuleConfigController {
         return ResponseEntity.ok(ruleConfigService.getAllConfigs());
     }
 
+    @Auditable(actionType = "UPDATE", targetEntity = "RULE_ENGINE")
     @PutMapping("/configs/{id}")
     public ResponseEntity<RuleConfigDTO> updateConfig(
             @PathVariable Long id,

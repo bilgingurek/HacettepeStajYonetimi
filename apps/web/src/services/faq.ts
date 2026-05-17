@@ -9,6 +9,8 @@ export async function getActiveFaqs(token: string): Promise<FaqResponse[]> {
   return res.json();
 }
 
+
+
 function authHeaders(token: string) {
   return {
     'Content-Type': 'application/json',

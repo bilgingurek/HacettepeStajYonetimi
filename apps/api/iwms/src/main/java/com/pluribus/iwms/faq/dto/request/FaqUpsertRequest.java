@@ -23,6 +23,8 @@ public class FaqUpsertRequest {
 
     private String answerTr;
 
+
+
     @JsonProperty("isActive")
     private Boolean isActive;
 }

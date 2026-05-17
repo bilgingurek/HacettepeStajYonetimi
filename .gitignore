@@ -51,6 +51,8 @@ coverage/
 *.swp
 *.swo
 
+# Uploads
+uploads/
 # ========================
 # Claude Code
 # ========================

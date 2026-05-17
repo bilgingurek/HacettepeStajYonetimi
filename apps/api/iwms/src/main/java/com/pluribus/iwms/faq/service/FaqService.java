@@ -10,7 +10,9 @@ import com.pluribus.iwms.faq.domain.Faq;
 import com.pluribus.iwms.faq.dto.request.FaqUpsertRequest;
 import com.pluribus.iwms.faq.dto.response.FaqResponse;
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
+
 import com.pluribus.iwms.faq.repository.FaqRepository;
+import java.util.Arrays;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,6 +21,8 @@ import lombok.RequiredArgsConstructor;
 public class FaqService {
 
     private final FaqRepository faqRepository;
+
+
 
     @Transactional(readOnly = true)
     public List<FaqResponse> getActiveFaqs() {
@@ -41,6 +45,7 @@ public class FaqService {
                 .answer(request.getAnswer().trim())
                 .questionTr(request.getQuestionTr() != null ? request.getQuestionTr().trim() : null)
                 .answerTr(request.getAnswerTr() != null ? request.getAnswerTr().trim() : null)
+
                 .active(request.getIsActive() == null || request.getIsActive())
                 .build();
 
@@ -54,6 +59,7 @@ public class FaqService {
         faq.setAnswer(request.getAnswer().trim());
         faq.setQuestionTr(request.getQuestionTr() != null ? request.getQuestionTr().trim() : null);
         faq.setAnswerTr(request.getAnswerTr() != null ? request.getAnswerTr().trim() : null);
+
         faq.setActive(request.getIsActive() == null || request.getIsActive());
 
         return FaqResponse.fromEntity(faqRepository.save(faq));

@@ -18,6 +18,7 @@ import com.pluribus.iwms.internshipannouncement.dto.request.CreateAnnouncementRe
 import com.pluribus.iwms.internshipannouncement.dto.response.AnnouncementResponse;
 import com.pluribus.iwms.internshipannouncement.service.InternshipAnnouncementService;
 
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +29,7 @@ public class InternshipAnnouncementController {
 
     private final InternshipAnnouncementService announcementService;
 
+    @Auditable(actionType = "CREATE", targetEntity = "ANNOUNCEMENT")
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AnnouncementResponse> createAnnouncement(
@@ -48,6 +50,7 @@ public class InternshipAnnouncementController {
         return ResponseEntity.ok(announcementService.getAllAnnouncementsForAdmin());
     }
 
+    @Auditable(actionType = "DELETE", targetEntity = "ANNOUNCEMENT")
     @PatchMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AnnouncementResponse> deactivateAnnouncement(@PathVariable Long id) {

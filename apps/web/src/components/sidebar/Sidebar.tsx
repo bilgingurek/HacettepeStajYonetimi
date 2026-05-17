@@ -41,6 +41,7 @@ export const Sidebar = ({
 
                         return (
                             <SidebarItem
+                                key={item.id}
                                 label={t(`sidebar.${item.id}`, item.label)}
                                 path={path}
                                 icon={item.icon}

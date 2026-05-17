@@ -114,6 +114,35 @@ export interface BulkUploadError {
     message: string;
 }
 
+// ─── User Listing ─────────────────────────────────────────────────────────────
+
+export interface UserListItem {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    roles: string[];
+    accountStatus: string;
+    enabled: boolean;
+    createdAt: string;
+    studentNumber: string | null;
+    department: string | null;
+}
+
+export interface UserListResponse {
+    content: UserListItem[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+}
+
+export interface UserStats {
+    totalUsers: number;
+    activeStudents: number;
+    pendingSetup: number;
+}
+
 // ─── Form Values (flat — controller transforms before API call) ────────────────
 
 export interface SingleUserFormValues {

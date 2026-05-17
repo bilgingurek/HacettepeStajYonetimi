@@ -22,6 +22,7 @@ import com.pluribus.iwms.notification.dto.response.NotificationRecipientResponse
 import com.pluribus.iwms.notification.dto.response.StudentNotificationResponse;
 import com.pluribus.iwms.notification.service.StudentNotificationService;
 
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -32,6 +33,7 @@ public class StudentNotificationController {
 
     private final StudentNotificationService studentNotificationService;
 
+    @Auditable(actionType = "CREATE", targetEntity = "NOTIFICATION")
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
     public ResponseEntity<List<StudentNotificationResponse>> createNotification(
@@ -68,6 +70,7 @@ public class StudentNotificationController {
         return ResponseEntity.ok(studentNotificationService.markAsRead(notificationId, email));
     }
 
+    @Auditable(actionType = "UPDATE", targetEntity = "NOTIFICATION")
     @PutMapping("/dispatch/{dispatchGroupId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
     public ResponseEntity<List<StudentNotificationResponse>> updateDispatchGroup(
@@ -77,6 +80,7 @@ public class StudentNotificationController {
         return ResponseEntity.ok(studentNotificationService.updateDispatchGroup(dispatchGroupId, request, email));
     }
 
+    @Auditable(actionType = "DELETE", targetEntity = "NOTIFICATION")
     @DeleteMapping("/dispatch/{dispatchGroupId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
     public ResponseEntity<Void> deleteDispatchGroup(
