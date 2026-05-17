@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
 
 const FAQ_KEYS: Array<{ key: string; to?: string }> = [
@@ -83,11 +82,7 @@ export function HelpPage(){
           })}
         </div>
 
-        <div style={{ marginTop: '40px' }}>
-          <Button variant="secondary" onClick={() => navigate(-1)}>
-            ← {t('auth:backToLogin')}
-          </Button>
-        </div>
+
       </div>
     </div>
   );

@@ -17,31 +17,34 @@ export function LoginPage() {
     <AuthLayout subtitle={t('auth:appSubtitle')} showControls showFooter>
       {/* Üst Butonlar: Mod Seçimi */}
       <div className="flex flex-col gap-[10px]">
-        <Button 
-          variant={mode === 'INTERNAL' ? 'primary' : 'secondary'} 
-          fullWidth 
+        <button 
           type="button" 
           onClick={() => setMode('INTERNAL')}
+          className={[
+            'h-11 px-5 rounded-control text-sm font-semibold font-sans cursor-pointer flex items-center justify-center gap-2 transition-all duration-150 w-full',
+            mode === 'INTERNAL' 
+              ? 'bg-[var(--color-primary-subtle)] text-primary border border-[var(--color-primary)] shadow-sm'
+              : 'bg-surface text-text-secondary border border-border shadow-xs hover:bg-card-hover'
+          ].join(' ')}
         >
-          {t('auth:universityLogin')} {/* "Hacettepe University Login" */}
-        </Button>
+          {t('auth:universityLogin')}
+        </button>
         
-        <Button 
-          variant={mode === 'SUPERVISOR' ? 'primary' : 'secondary'} 
-          fullWidth 
+        <button 
           type="button" 
           onClick={() => setMode('SUPERVISOR')}
+          className={[
+            'h-11 px-5 rounded-control text-sm font-semibold font-sans cursor-pointer flex items-center justify-center gap-2 transition-all duration-150 w-full',
+            mode === 'SUPERVISOR' 
+              ? 'bg-[var(--color-primary-subtle)] text-primary border border-[var(--color-primary)] shadow-sm'
+              : 'bg-surface text-text-secondary border border-border shadow-xs hover:bg-card-hover'
+          ].join(' ')}
         >
-          {t('auth:supervisorEntry')} {/* "Supervisor Entry" */}
-        </Button>
+          {t('auth:supervisorEntry')}
+        </button>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="flex-1 h-px bg-border" />
-        <span className="text-caption text-text-muted font-medium tracking-widest uppercase">
-          {mode === 'INTERNAL' ? t('auth:internalAccess') : t('auth:externalAccess')}        </span>
-        <div className="flex-1 h-px bg-border" />
-      </div>
+
 
       {/* Dinamik Form Alanı */}
       {mode === 'INTERNAL' ? (

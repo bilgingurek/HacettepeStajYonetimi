@@ -69,7 +69,6 @@ export function ForgotPasswordPage(){
         <>
           <div>
             <h2 className="text-h3 text-text-primary mb-1">{t('auth:forgotPasswordTitle')}</h2>
-            <p className="text-body text-text-muted leading-normal">{t('auth:forgotPasswordDesc')}</p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-form-field-gap" noValidate>
@@ -96,7 +95,7 @@ export function ForgotPasswordPage(){
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="bg-transparent border-none text-text-muted text-body cursor-pointer font-sans text-center p-0"
+            className="bg-transparent border-none text-primary hover:text-primary-hover text-body cursor-pointer font-sans text-center p-0 font-medium transition-colors duration-150"
           >
             ← {t('auth:backToLogin')}
           </button>
