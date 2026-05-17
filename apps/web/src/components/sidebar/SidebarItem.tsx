@@ -16,6 +16,7 @@ import {
   CalendarClock,
   ClipboardList,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { SidebarIconKey } from './sidebar.config';
 
 interface SidebarItemProps {
@@ -24,10 +25,11 @@ interface SidebarItemProps {
   icon: SidebarIconKey;
 }
 
-const iconMap = {
+const iconMap: Record<SidebarIconKey, LucideIcon> = {
   dashboard: LayoutDashboard,
   notifications: BellRing,
   applications: FileText,
+  documents: FolderOpen,
   history: History,
   faq: HelpCircle,
   advertisements: Megaphone,

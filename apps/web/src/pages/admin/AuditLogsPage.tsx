@@ -66,6 +66,7 @@ function relativeTime(iso: string, lang: string): string {
 
 // ─── Row ──────────────────────────────────────────────────────────────────────
 function LogRow({ log, lang }: { log: AuditLog; lang: string }) {
+  const { t } = useTranslation(['admin']);
   const [expanded, setExpanded] = useState(false);
   const variant = actionVariant(log.actionType);
   const label = log.actionType

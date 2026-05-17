@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ClipboardList, Plus, Trash2, AlertTriangle, X } from 'lucide-react';
+import { BarChart2, ClipboardList, Plus, Trash2, AlertTriangle, X } from 'lucide-react';
 import { Button } from '../../../components/Button';
 import { InputField } from '../../../components/InputField';
 import { ConfirmModal } from '../../../components/ConfirmModal';
@@ -18,6 +19,8 @@ import {
   getSurveyDetail,
   addQuestion,
   archiveQuestion,
+  restoreQuestion,
+  deleteQuestion,
   moveQuestionUp,
   moveQuestionDown,
   addOption,
@@ -135,12 +138,25 @@ function CreateSurveyModal({
 export function SurveyManagementPage() {
   const { t } = useTranslation('survey');
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const surveyBasePath = location.pathname.startsWith('/coordinator')
+    ? '/coordinator/surveys'
+    : '/admin/surveys';
+  const surveyIdParam = new URLSearchParams(location.search).get('surveyId');
+  const parsedSurveyId = Number(surveyIdParam);
+  const selectedSurveyId = Number.isFinite(parsedSurveyId) && parsedSurveyId > 0
+    ? parsedSurveyId
+    : null;
+  const navigateToSurvey = (id: number | null) => {
+    navigate(id ? `${surveyBasePath}?surveyId=${id}` : surveyBasePath, { replace: true });
+  };
 
-  const [selectedSurveyId, setSelectedSurveyId] = useState<number | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showAddQuestion, setShowAddQuestion] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [archiveConfirmId, setArchiveConfirmId] = useState<number | null>(null);
+  const [questionDeleteConfirmId, setQuestionDeleteConfirmId] = useState<number | null>(null);
 
   const { data: surveys = [], isLoading } = useQuery<SurveySummary[]>({
     queryKey: ['admin-surveys'],
@@ -155,8 +171,11 @@ export function SurveyManagementPage() {
 
   const invalidateSurveys = () => qc.invalidateQueries({ queryKey: ['admin-surveys'] });
   const invalidateDetail = () => {
-    if (selectedSurveyId)
+    if (selectedSurveyId) {
       qc.invalidateQueries({ queryKey: ['admin-survey-detail', selectedSurveyId] });
+      qc.invalidateQueries({ queryKey: ['survey-statistics', selectedSurveyId] });
+      qc.invalidateQueries({ queryKey: ['student-survey'] });
+    }
   };
   const invalidateAll = () => {
     invalidateSurveys();
@@ -169,7 +188,7 @@ export function SurveyManagementPage() {
     mutationFn: deleteSurvey,
     onSuccess: () => {
       invalidateSurveys();
-      setSelectedSurveyId(null);
+      navigateToSurvey(null);
       setDeleteConfirmId(null);
     },
   });
@@ -210,6 +229,19 @@ export function SurveyManagementPage() {
     onSuccess: () => {
       invalidateDetail();
       setArchiveConfirmId(null);
+    },
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: (qId: number) => restoreQuestion(selectedSurveyId!, qId),
+    onSuccess: invalidateDetail,
+  });
+
+  const deleteQuestionMutation = useMutation({
+    mutationFn: (qId: number) => deleteQuestion(selectedSurveyId!, qId),
+    onSuccess: () => {
+      invalidateDetail();
+      setQuestionDeleteConfirmId(null);
     },
   });
 
@@ -258,7 +290,7 @@ export function SurveyManagementPage() {
             surveys={surveys}
             selectedId={selectedSurveyId}
             onSelect={id => {
-              setSelectedSurveyId(id);
+              navigateToSurvey(id);
               setShowAddQuestion(false);
             }}
             onNew={() => setShowCreate(true)}
@@ -282,6 +314,19 @@ export function SurveyManagementPage() {
           ) : (
             <div className="p-6 space-y-6">
               <div className="flex flex-wrap items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() =>
+                    navigate(`${surveyBasePath}/${selectedSurvey.id}/statistics`, {
+                      state: { surveyTitle: selectedSurvey.title },
+                    })
+                  }
+                >
+                  <BarChart2 size={14} />
+                  {t('admin.viewStatistics')}
+                </Button>
+
                 <span
                   className={[
                     'text-xs font-medium px-2.5 py-1 rounded-full',
@@ -380,6 +425,8 @@ export function SurveyManagementPage() {
                       onMoveUp={() => moveUpMutation.mutate(q.id)}
                       onMoveDown={() => moveDownMutation.mutate(q.id)}
                       onArchive={() => setArchiveConfirmId(q.id)}
+                      onRestore={() => restoreMutation.mutate(q.id)}
+                      onDelete={() => setQuestionDeleteConfirmId(q.id)}
                       onAddOption={text => addOptionMutation.mutate({ qId: q.id, text })}
                       onDeleteOption={oId => deleteOptionMutation.mutate({ qId: q.id, oId })}
                     />
@@ -412,7 +459,7 @@ export function SurveyManagementPage() {
           onClose={() => setShowCreate(false)}
           onCreated={id => {
             invalidateSurveys();
-            setSelectedSurveyId(id);
+            navigateToSurvey(id);
             setShowCreate(false);
             setShowAddQuestion(false);
           }}
@@ -441,6 +488,20 @@ export function SurveyManagementPage() {
         cancelText={t('admin.delete.cancel')}
         variant="primary"
         isLoading={archiveMutation.isPending}
+      />
+
+      <ConfirmModal
+        isOpen={!!questionDeleteConfirmId}
+        onClose={() => setQuestionDeleteConfirmId(null)}
+        onConfirm={() =>
+          questionDeleteConfirmId !== null && deleteQuestionMutation.mutate(questionDeleteConfirmId)
+        }
+        title={t('admin.questions.deleteTitle')}
+        description={t('admin.questions.deleteConfirm')}
+        confirmText={t('admin.questions.delete')}
+        cancelText={t('admin.delete.cancel')}
+        variant="danger"
+        isLoading={deleteQuestionMutation.isPending}
       />
     </div>
   );

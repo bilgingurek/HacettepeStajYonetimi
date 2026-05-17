@@ -8,4 +8,7 @@ import java.util.List;
 
 public interface CompanyRepository extends JpaRepository<Company, Long> {
     List<Company> findByStatusOrderByNameAsc(CompanyStatus status);
+    List<Company> findAllByOrderByNameAsc();
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+    boolean existsByNameIgnoreCase(String name);
 }

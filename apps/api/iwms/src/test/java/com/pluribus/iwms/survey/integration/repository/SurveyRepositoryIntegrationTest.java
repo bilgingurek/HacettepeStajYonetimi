@@ -1,9 +1,11 @@
 package com.pluribus.iwms.survey.integration.repository;
 
 import com.pluribus.iwms.survey.domain.Survey;
+import com.pluribus.iwms.survey.domain.SurveyAnswer;
 import com.pluribus.iwms.survey.domain.SurveyQuestion;
 import com.pluribus.iwms.survey.domain.SurveySubmission;
 import com.pluribus.iwms.survey.domain.enums.QuestionType;
+import com.pluribus.iwms.survey.repository.SurveyAnswerRepository;
 import com.pluribus.iwms.survey.repository.SurveyQuestionRepository;
 import com.pluribus.iwms.survey.repository.SurveyRepository;
 import com.pluribus.iwms.survey.repository.SurveySubmissionRepository;
@@ -29,10 +31,13 @@ class SurveyRepositoryIntegrationTest {
     @Autowired private SurveyRepository surveyRepository;
     @Autowired private SurveyQuestionRepository questionRepository;
     @Autowired private SurveySubmissionRepository submissionRepository;
+    @Autowired private SurveyAnswerRepository answerRepository;
     @Autowired private EntityManager entityManager;
 
     @BeforeEach
     void setUp() {
+        answerRepository.deleteAll();
+        answerRepository.flush();
         submissionRepository.deleteAll();
         submissionRepository.flush();
         surveyRepository.deleteAll();
@@ -71,6 +76,19 @@ class SurveyRepositoryIntegrationTest {
                 .build());
         submissionRepository.flush();
         return s;
+    }
+
+    private SurveyAnswer saveAnswer(SurveySubmission submission, Long questionId,
+                                    Integer ratingValue, Long optionId, String textValue) {
+        SurveyAnswer answer = answerRepository.save(SurveyAnswer.builder()
+                .submission(submission)
+                .questionId(questionId)
+                .ratingValue(ratingValue)
+                .optionId(optionId)
+                .textValue(textValue)
+                .build());
+        answerRepository.flush();
+        return answer;
     }
 
     // =======================================================================
@@ -158,8 +176,9 @@ class SurveyRepositoryIntegrationTest {
         @DisplayName("save: @PreUpdate ile updatedAt güncellenir, createdAt değişmez")
         void save_onUpdate_updatedAtChanges() throws InterruptedException {
             Survey saved = saveSurvey("Test", 31L, false);
-            var originalCreated = saved.getCreatedAt();
-
+            entityManager.clear();
+            Survey persisted = surveyRepository.findById(saved.getId()).orElseThrow();
+            var originalCreated = persisted.getCreatedAt();
             entityManager.clear();
             Thread.sleep(10);
 
@@ -354,6 +373,41 @@ class SurveyRepositoryIntegrationTest {
             assertThat(saved.getSubmittedAt()).isNotNull();
             assertThat(saved.getCreatedAt()).isNotNull();
             assertThat(saved.getUpdatedAt()).isNotNull();
+        }
+    }
+
+    // =======================================================================
+    // SurveyAnswerRepository
+    // =======================================================================
+
+    @Nested
+    @DisplayName("SurveyAnswerRepository")
+    class SurveyAnswerRepositoryTests {
+
+        @Test
+        @DisplayName("deleteByQuestionIdAndSurveyId: sadece ilgili anketin ilgili soru cevaplarını siler")
+        void deleteByQuestionIdAndSurveyId_deletesOnlyMatchingQuestionAnswers() {
+            Survey survey = saveSurvey("Anket 1", 100L, true);
+            Survey otherSurvey = saveSurvey("Anket 2", 101L, true);
+            SurveyQuestion targetQuestion = saveQuestion(survey, "Puan?", QuestionType.RATING, 0, false);
+            SurveyQuestion otherQuestion = saveQuestion(survey, "Yorum?", QuestionType.TEXT, 1, false);
+            SurveyQuestion otherSurveyQuestion = saveQuestion(otherSurvey, "Diğer?", QuestionType.RATING, 0, false);
+            SurveySubmission firstSubmission = saveSubmission(survey, 1L);
+            SurveySubmission secondSubmission = saveSubmission(survey, 2L);
+            SurveySubmission otherSurveySubmission = saveSubmission(otherSurvey, 3L);
+            saveAnswer(firstSubmission, targetQuestion.getId(), 5, null, null);
+            saveAnswer(secondSubmission, targetQuestion.getId(), 4, null, null);
+            saveAnswer(firstSubmission, otherQuestion.getId(), null, null, "Güzel geçti");
+            saveAnswer(otherSurveySubmission, otherSurveyQuestion.getId(), 3, null, null);
+
+            answerRepository.deleteByQuestionIdAndSurveyId(targetQuestion.getId(), survey.getId());
+
+            assertThat(answerRepository.findByQuestionIdAndSurveyId(targetQuestion.getId(), survey.getId()))
+                    .isEmpty();
+            assertThat(answerRepository.findByQuestionIdAndSurveyId(otherQuestion.getId(), survey.getId()))
+                    .hasSize(1);
+            assertThat(answerRepository.findByQuestionIdAndSurveyId(otherSurveyQuestion.getId(), otherSurvey.getId()))
+                    .hasSize(1);
         }
     }
 }

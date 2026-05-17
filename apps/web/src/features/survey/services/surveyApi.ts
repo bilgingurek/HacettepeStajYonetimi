@@ -103,7 +103,19 @@ export const updateQuestion = (surveyId: number, questionId: number, questionTex
   }).then(r => handle<SurveyQuestion>(r));
 
 export const archiveQuestion = (surveyId: number, questionId: number) =>
-  fetch(`${BASE}/admin/surveys/${surveyId}/questions/${questionId}`, {
+  fetch(`${BASE}/admin/surveys/${surveyId}/questions/${questionId}/archive`, {
+    method: 'POST',
+    headers: authHeaders(),
+  }).then(r => handle<void>(r));
+
+export const restoreQuestion = (surveyId: number, questionId: number) =>
+  fetch(`${BASE}/admin/surveys/${surveyId}/questions/${questionId}/restore`, {
+    method: 'POST',
+    headers: authHeaders(),
+  }).then(r => handle<void>(r));
+
+export const deleteQuestion = (surveyId: number, questionId: number) =>
+  fetch(`${BASE}/admin/surveys/${surveyId}/questions/${questionId}/hard-delete`, {
     method: 'DELETE',
     headers: authHeaders(),
   }).then(r => handle<void>(r));

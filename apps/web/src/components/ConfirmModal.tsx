@@ -11,6 +11,7 @@ interface ConfirmModalProps {
   cancelText?: string;
   variant?: 'danger' | 'primary';
   isLoading?: boolean;
+  errorText?: string | null;
 }
 
 export function ConfirmModal({
@@ -23,6 +24,7 @@ export function ConfirmModal({
   cancelText = 'Cancel',
   variant = 'primary',
   isLoading = false,
+  errorText = null,
 }: ConfirmModalProps) {
   if (!isOpen) return null;
 
@@ -55,6 +57,9 @@ export function ConfirmModal({
             <div className="flex-1 min-w-0">
               <h3 className="text-h4 text-text-primary mb-1 truncate">{title}</h3>
               <p className="text-body-sm text-text-secondary leading-relaxed">{description}</p>
+              {errorText && (
+                <p className="mt-3 text-body-sm text-danger">{errorText}</p>
+              )}
             </div>
             <button
               type="button"
@@ -70,7 +75,7 @@ export function ConfirmModal({
               {cancelText}
             </Button>
             <Button
-              variant="primary"
+              variant={variant === 'danger' ? 'danger' : 'primary'}
               onClick={onConfirm}
               loading={isLoading}
             >

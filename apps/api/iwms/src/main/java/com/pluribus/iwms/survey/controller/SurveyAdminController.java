@@ -74,6 +74,30 @@ public class SurveyAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/{surveyId}/questions/{questionId}/archive")
+    public ResponseEntity<Void> archiveQuestionExplicit(
+            @PathVariable Long surveyId,
+            @PathVariable Long questionId) {
+        surveyService.archiveQuestion(surveyId, questionId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{surveyId}/questions/{questionId}/restore")
+    public ResponseEntity<Void> restoreQuestion(
+            @PathVariable Long surveyId,
+            @PathVariable Long questionId) {
+        surveyService.restoreQuestion(surveyId, questionId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{surveyId}/questions/{questionId}/hard-delete")
+    public ResponseEntity<Void> deleteQuestion(
+            @PathVariable Long surveyId,
+            @PathVariable Long questionId) {
+        surveyService.deleteQuestion(surveyId, questionId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{surveyId}/questions/{questionId}/move-up")
     public ResponseEntity<Void> moveUp(
             @PathVariable Long surveyId,

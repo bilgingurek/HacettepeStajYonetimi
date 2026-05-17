@@ -3,8 +3,12 @@ package com.pluribus.iwms.company.service;
 import com.pluribus.iwms.auth.domain.User;
 import com.pluribus.iwms.company.domain.Company;
 import com.pluribus.iwms.company.domain.enums.CompanyStatus;
+import com.pluribus.iwms.company.dto.ChangeStatusRequest;
 import com.pluribus.iwms.company.dto.CompanyInternshipDTO;
 import com.pluribus.iwms.company.dto.CompanyResponseDTO;
+import com.pluribus.iwms.company.dto.CreateCompanyRequest;
+import com.pluribus.iwms.company.dto.UpdateCompanyRequest;
+import com.pluribus.iwms.company.exception.CompanyNotFoundException;
 import com.pluribus.iwms.company.repository.CompanyRepository;
 import com.pluribus.iwms.internship.domain.Internship;
 import com.pluribus.iwms.internship.domain.enums.CourseCode;
@@ -18,12 +22,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -72,6 +80,131 @@ class CompanyServiceTest {
         when(companyRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThat(companyService.findById(99L)).isEmpty();
+    }
+
+    @Test
+    void findAllForAdmin_returnsCompaniesAcrossStatuses() {
+        Company approved = company(1L, "ASELSAN Test", CompanyStatus.APPROVED);
+        Company archived = company(3L, "Archived Test", CompanyStatus.ARCHIVED);
+
+        when(internshipRepository.countByCompanyId()).thenReturn(rows(row(3L, 1L)));
+        when(companyRepository.findAllByOrderByNameAsc()).thenReturn(List.of(approved, archived));
+
+        List<CompanyResponseDTO> response = companyService.findAllForAdmin();
+
+        assertThat(response).hasSize(2);
+        assertThat(response).extracting(CompanyResponseDTO::status)
+                .containsExactly("APPROVED", "ARCHIVED");
+        assertThat(response.get(1).internshipCount()).isEqualTo(1);
+    }
+
+    @Test
+    void createCompany_trimsNameNormalizesOptionalFieldsAndDefaultsApproved() {
+        CreateCompanyRequest request = createRequest("  Pluribus Tech  ");
+        ReflectionTestUtils.setField(request, "sector", "  SOFTWARE  ");
+        ReflectionTestUtils.setField(request, "description", " ");
+        ReflectionTestUtils.setField(request, "website", " https://pluribus.example ");
+
+        when(companyRepository.existsByNameIgnoreCase("Pluribus Tech")).thenReturn(false);
+        when(companyRepository.save(any(Company.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(internshipRepository.countByCompanyId()).thenReturn(List.of());
+
+        CompanyResponseDTO response = companyService.createCompany(request);
+
+        assertThat(response.name()).isEqualTo("Pluribus Tech");
+        assertThat(response.sector()).isEqualTo("SOFTWARE");
+        assertThat(response.description()).isNull();
+        assertThat(response.website()).isEqualTo("https://pluribus.example");
+        assertThat(response.status()).isEqualTo("APPROVED");
+    }
+
+    @Test
+    void createCompany_rejectsDuplicateNameAfterTrim() {
+        CreateCompanyRequest request = createRequest(" ASELSAN Test ");
+        when(companyRepository.existsByNameIgnoreCase("ASELSAN Test")).thenReturn(true);
+
+        assertThatThrownBy(() -> companyService.createCompany(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("companyNameAlreadyExists");
+    }
+
+    @Test
+    void updateCompany_updatesProvidedFieldsAndClearsBlankOptionalFields() {
+        Company company = company(1L, "Old Name", CompanyStatus.APPROVED);
+        UpdateCompanyRequest request = updateRequest(" New Name ");
+        ReflectionTestUtils.setField(request, "sector", " ");
+        ReflectionTestUtils.setField(request, "description", " New description ");
+
+        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(companyRepository.existsByNameIgnoreCaseAndIdNot("New Name", 1L)).thenReturn(false);
+        when(companyRepository.save(company)).thenReturn(company);
+        when(internshipRepository.countByCompanyId()).thenReturn(List.of());
+
+        CompanyResponseDTO response = companyService.updateCompany(1L, request);
+
+        assertThat(response.name()).isEqualTo("New Name");
+        assertThat(response.sector()).isNull();
+        assertThat(response.description()).isEqualTo("New description");
+    }
+
+    @Test
+    void updateCompany_unknownCompanyThrowsNotFound() {
+        when(companyRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> companyService.updateCompany(404L, updateRequest("Name")))
+                .isInstanceOf(CompanyNotFoundException.class)
+                .hasMessage("companyNotFound:404");
+    }
+
+    @Test
+    void changeStatus_updatesCompanyStatus() {
+        Company company = company(1L, "ASELSAN Test", CompanyStatus.APPROVED);
+        ChangeStatusRequest request = statusRequest(CompanyStatus.SUSPENDED);
+
+        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(companyRepository.save(company)).thenReturn(company);
+        when(internshipRepository.countByCompanyId()).thenReturn(List.of());
+
+        CompanyResponseDTO response = companyService.changeStatus(1L, request);
+
+        assertThat(response.status()).isEqualTo("SUSPENDED");
+    }
+
+    @Test
+    void archiveCompany_setsStatusToArchived() {
+        Company company = company(1L, "ASELSAN Test", CompanyStatus.APPROVED);
+
+        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(companyRepository.save(company)).thenReturn(company);
+
+        companyService.archiveCompany(1L);
+
+        assertThat(company.getStatus()).isEqualTo(CompanyStatus.ARCHIVED);
+    }
+
+    @Test
+    void deleteCompany_removesCompanyWithoutInternships() {
+        Company company = company(1L, "Delete Me Ltd", CompanyStatus.APPROVED);
+
+        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(internshipRepository.findByCompanyId(1L)).thenReturn(List.of());
+
+        companyService.deleteCompany(1L);
+
+        verify(companyRepository).delete(company);
+    }
+
+    @Test
+    void deleteCompany_rejectsCompanyWithInternships() {
+        Company company = company(1L, "ASELSAN Test", CompanyStatus.APPROVED);
+        Internship internship = Internship.builder().id(10L).companyId(1L).build();
+
+        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(internshipRepository.findByCompanyId(1L)).thenReturn(List.of(internship));
+
+        assertThatThrownBy(() -> companyService.deleteCompany(1L))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("companyHasInternships");
     }
 
     @Test
@@ -126,5 +259,23 @@ class CompanyServiceTest {
 
     private static List<Object[]> rows(Object[]... rows) {
         return List.of(rows);
+    }
+
+    private static CreateCompanyRequest createRequest(String name) {
+        CreateCompanyRequest request = new CreateCompanyRequest();
+        ReflectionTestUtils.setField(request, "name", name);
+        return request;
+    }
+
+    private static UpdateCompanyRequest updateRequest(String name) {
+        UpdateCompanyRequest request = new UpdateCompanyRequest();
+        ReflectionTestUtils.setField(request, "name", name);
+        return request;
+    }
+
+    private static ChangeStatusRequest statusRequest(CompanyStatus status) {
+        ChangeStatusRequest request = new ChangeStatusRequest();
+        ReflectionTestUtils.setField(request, "newStatus", status);
+        return request;
     }
 }

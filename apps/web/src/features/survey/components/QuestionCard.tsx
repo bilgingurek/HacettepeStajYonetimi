@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronUp, ChevronDown, Archive, Trash2, Plus, Star, ListChecks, AlignLeft } from 'lucide-react';
+import {
+  ChevronUp,
+  ChevronDown,
+  Archive,
+  RotateCcw,
+  Trash2,
+  Plus,
+  Star,
+  ListChecks,
+  AlignLeft,
+} from 'lucide-react';
 import type { SurveyQuestion, SurveyOption } from '../types/survey';
 
 interface QuestionCardProps {
@@ -10,6 +20,8 @@ interface QuestionCardProps {
   onMoveUp: () => void;
   onMoveDown: () => void;
   onArchive: () => void;
+  onRestore: () => void;
+  onDelete: () => void;
   onAddOption: (text: string) => void;
   onDeleteOption: (optionId: number) => void;
 }
@@ -27,6 +39,8 @@ export function QuestionCard({
   onMoveUp,
   onMoveDown,
   onArchive,
+  onRestore,
+  onDelete,
   onAddOption,
   onDeleteOption,
 }: QuestionCardProps) {
@@ -44,8 +58,8 @@ export function QuestionCard({
   return (
     <div
       className={[
-        'bg-card rounded-card border border-border p-4 transition-opacity',
-        question.archived ? 'opacity-50' : '',
+        'rounded-card border border-border p-4 transition-colors',
+        question.archived ? 'bg-surface-subtle' : 'bg-card',
       ].join(' ')}
     >
       <div className="flex items-start gap-3">
@@ -78,11 +92,16 @@ export function QuestionCard({
               {TYPE_ICON[question.questionType]}
               {t(`admin.questions.type.${question.questionType}`)}
             </span>
-            {question.archived && (
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-surface-subtle text-text-muted border border-border">
-                {t('admin.questions.archived')}
-              </span>
-            )}
+            <span
+              className={[
+                'text-xs font-medium px-2 py-0.5 rounded-full border',
+                question.archived
+                  ? 'bg-surface-subtle text-text-muted border-border'
+                  : 'bg-success-subtle text-success-fg border-success/20',
+              ].join(' ')}
+            >
+              {question.archived ? t('admin.questions.archived') : t('admin.status.published')}
+            </span>
           </div>
 
           <p className="text-sm font-medium text-text-primary">{question.questionText}</p>
@@ -96,14 +115,16 @@ export function QuestionCard({
                   className="flex items-center justify-between gap-2 px-3 py-1.5 bg-surface-subtle rounded-control"
                 >
                   <span className="text-sm text-text-secondary">• {opt.optionText}</span>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteOption(opt.id)}
-                    aria-label={t('admin.options.delete')}
-                    className="text-text-muted hover:text-danger transition-colors"
-                  >
-                    <Trash2 size={13} />
-                  </button>
+                  {!question.archived && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteOption(opt.id)}
+                      aria-label={t('admin.options.delete')}
+                      className="text-text-muted hover:text-danger transition-colors"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
                 </div>
               ))}
 
@@ -137,18 +158,38 @@ export function QuestionCard({
           )}
         </div>
 
-        {/* Archive button */}
-        {!question.archived && (
+        <div className="flex shrink-0 items-center gap-1">
+          {question.archived ? (
+            <button
+              type="button"
+              onClick={onRestore}
+              aria-label={t('admin.questions.restore')}
+              title={t('admin.questions.restore')}
+              className="p-1.5 rounded text-text-muted hover:text-primary hover:bg-primary-subtle transition-colors"
+            >
+              <RotateCcw size={15} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onArchive}
+              aria-label={t('admin.questions.archive')}
+              title={t('admin.questions.archive')}
+              className="p-1.5 rounded text-text-muted hover:text-warning-fg hover:bg-warning-subtle transition-colors"
+            >
+              <Archive size={15} />
+            </button>
+          )}
           <button
             type="button"
-            onClick={onArchive}
-            aria-label={t('admin.questions.archive')}
-            title={t('admin.questions.archive')}
-            className="shrink-0 p-1.5 rounded text-text-muted hover:text-warning-fg hover:bg-warning-subtle transition-colors"
+            onClick={onDelete}
+            aria-label={t('admin.questions.delete')}
+            title={t('admin.questions.delete')}
+            className="p-1.5 rounded text-text-muted hover:text-danger hover:bg-danger-subtle transition-colors"
           >
-            <Archive size={15} />
+            <Trash2 size={15} />
           </button>
-        )}
+        </div>
       </div>
     </div>
   );

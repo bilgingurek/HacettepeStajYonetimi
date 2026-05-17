@@ -35,6 +35,25 @@ class CompanyRepositoryIntegrationTest {
     }
 
     @Test
+    void findAllByOrderByNameAsc_returnsAllStatusesAlphabetically() {
+        var companies = companyRepository.findAllByOrderByNameAsc();
+
+        assertThat(companies)
+                .extracting("name")
+                .containsExactly("ASELSAN Test", "Archived Test", "BAYKAR Test");
+    }
+
+    @Test
+    void existsByNameIgnoreCase_checksDuplicateNames() {
+        Long aselsanId = companyRepository.findByStatusOrderByNameAsc(CompanyStatus.APPROVED).get(0).getId();
+
+        assertThat(companyRepository.existsByNameIgnoreCase("aselsan test")).isTrue();
+        assertThat(companyRepository.existsByNameIgnoreCase("unknown company")).isFalse();
+        assertThat(companyRepository.existsByNameIgnoreCaseAndIdNot("aselsan test", aselsanId)).isFalse();
+        assertThat(companyRepository.existsByNameIgnoreCaseAndIdNot("baykar test", aselsanId)).isTrue();
+    }
+
+    @Test
     void countByCompanyId_countsLinkedInternshipsForCompanyDashboardCards() {
         Map<Long, Long> counts = internshipRepository.countByCompanyId()
                 .stream()

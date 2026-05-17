@@ -451,6 +451,42 @@ class SurveyAdminControllerIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    @DisplayName("POST archive/restore - arşivlenen soru geri alınabilir")
+    void restoreQuestion_archivedQuestion_returns204AndRestores() throws Exception {
+        Survey survey = persistSurvey("Anket", 22L, false);
+        SurveyQuestion question = persistRatingQuestion(survey, 0);
+
+        mockMvc.perform(post("/api/admin/surveys/" + survey.getId()
+                        + "/questions/" + question.getId() + "/archive")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        assertThat(questionRepository.findById(question.getId()).orElseThrow().isArchived()).isTrue();
+
+        mockMvc.perform(post("/api/admin/surveys/" + survey.getId()
+                        + "/questions/" + question.getId() + "/restore")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        SurveyQuestion restored = questionRepository.findById(question.getId()).orElseThrow();
+        assertThat(restored.isArchived()).isFalse();
+    }
+
+    @Test
+    @DisplayName("DELETE hard-delete - soruyu kalıcı siler")
+    void hardDeleteQuestion_existingQuestion_returns204AndDeletes() throws Exception {
+        Survey survey = persistSurvey("Anket", 23L, false);
+        SurveyQuestion question = persistRatingQuestion(survey, 0);
+
+        mockMvc.perform(delete("/api/admin/surveys/" + survey.getId()
+                        + "/questions/" + question.getId() + "/hard-delete")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        assertThat(questionRepository.findById(question.getId())).isEmpty();
+    }
+
     // =======================================================================
     // POST /api/admin/surveys/{id}/questions/{qId}/move-up|move-down
     // =======================================================================

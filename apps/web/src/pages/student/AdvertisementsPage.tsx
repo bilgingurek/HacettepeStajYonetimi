@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Eye,
@@ -67,8 +66,6 @@ export function AdvertisementsPage() {
   const [selected, setSelected] = useState<Announcement | null>(null);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
     fetch(`${API_BASE_URL}/api/internship-announcements`)
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load announcements');

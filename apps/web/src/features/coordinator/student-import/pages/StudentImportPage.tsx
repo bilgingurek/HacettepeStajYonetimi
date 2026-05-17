@@ -2,14 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Users, GraduationCap, Clock } from 'lucide-react';
 
-import {
-    StudentImportHeader,
-    ALL_ROLES,
-    STUDENT_ONLY_ROLES,
-} from '../components/StudentImportHeader';
+import { StudentImportHeader } from '../components/StudentImportHeader';
 import { AddUserDialog } from '../components/AddUserDialog';
 import type { ViewerRole } from '../components/StudentImportHeader';
-import type { UserManagementRole } from '../types/studentImport';
+import { ALL_ROLES, STUDENT_ONLY_ROLES, type UserManagementRole } from '../types/studentImport';
 
 interface StudentImportPageProps {
     viewerRole: ViewerRole;

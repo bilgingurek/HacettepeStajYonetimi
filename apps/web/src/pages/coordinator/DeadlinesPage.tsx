@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Plus, CheckCircle2, Clock } from 'lucide-react';
 import { getAllPeriods } from '../../services/internshipPeriod';

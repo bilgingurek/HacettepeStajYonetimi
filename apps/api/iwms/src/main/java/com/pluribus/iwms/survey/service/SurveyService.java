@@ -139,6 +139,27 @@ public class SurveyService {
     }
 
     @Transactional
+    public void restoreQuestion(Long surveyId, Long questionId) {
+        SurveyQuestion question = questionRepository.findByIdAndSurveyId(questionId, surveyId)
+                .orElseThrow(() -> new SurveyNotFoundException("Question not found: " + questionId));
+        if (question.isArchived()) {
+            question.setArchived(false);
+            question.setOrderIndex(questionRepository.findMaxOrderIndexBySurveyId(surveyId) + 1);
+            questionRepository.save(question);
+            log.info("Question restored: id={}", questionId);
+        }
+    }
+
+    @Transactional
+    public void deleteQuestion(Long surveyId, Long questionId) {
+        SurveyQuestion question = questionRepository.findByIdAndSurveyId(questionId, surveyId)
+                .orElseThrow(() -> new SurveyNotFoundException("Question not found: " + questionId));
+        answerRepository.deleteByQuestionIdAndSurveyId(questionId, surveyId);
+        questionRepository.delete(question);
+        log.info("Question permanently deleted: id={}", questionId);
+    }
+
+    @Transactional
     public void moveQuestionUp(Long surveyId, Long questionId) {
         reorder(surveyId, questionId, -1);
     }
