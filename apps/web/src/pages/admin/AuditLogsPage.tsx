@@ -6,330 +6,381 @@ import { getAuditLogs } from '../../services/audit';
 import type { AuditLog } from '../../types/audit';
 import { SelectField } from '../../components/SelectField';
 import {
-  Search, Filter, Clock, User, CheckCircle2, XCircle,
-  FileQuestion, Megaphone, Bell, ShieldCheck, ChevronDown, ChevronUp, ScrollText
+  Search, Terminal, ShieldAlert, CheckCircle2, XCircle, 
+  Trash2, PlusCircle, RefreshCw, LogIn, ChevronRight, ChevronDown, Database, History, X
 } from 'lucide-react';
 
-// ─── Human-readable action labels ────────────────────────────────────────────
-const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
-  CREATE_FAQ:              { tr: 'S.S.S Oluşturuldu',        en: 'FAQ Created' },
-  UPDATE_FAQ:              { tr: 'S.S.S Güncellendi',         en: 'FAQ Updated' },
-  DELETE_FAQ:              { tr: 'S.S.S Pasife Alındı',       en: 'FAQ Deactivated' },
-  HARD_DELETE_FAQ:         { tr: 'S.S.S Kalıcı Silindi',      en: 'FAQ Permanently Deleted' },
-  CREATE_ANNOUNCEMENT:     { tr: 'Staj İlanı Oluşturuldu',   en: 'Announcement Created' },
-  DEACTIVATE_ANNOUNCEMENT: { tr: 'Staj İlanı Pasife Alındı', en: 'Announcement Deactivated' },
-  CREATE_NOTIFICATION:     { tr: 'Bildirim Gönderildi',       en: 'Notification Sent' },
-  UPDATE_NOTIFICATION:     { tr: 'Bildirim Güncellendi',      en: 'Notification Updated' },
-  DELETE_NOTIFICATION:     { tr: 'Bildirim Silindi',          en: 'Notification Deleted' },
-  UPDATE_RULE_CONFIG:      { tr: 'Kural Güncellendi',         en: 'Rule Config Updated' },
+// ─── Terminal Theme Constants ────────────────────────────────────────────────
+const COLORS = {
+  bg: 'bg-surface-muted dark:bg-[#0c0c0c]',
+  header: 'bg-surface-raised dark:bg-[#1a1a1a]',
+  text: 'text-text-primary dark:text-[#d4d4d4]',
+  timestamp: 'text-text-muted dark:text-zinc-500',
+  user: 'text-blue-600 dark:text-blue-400',
+  create: 'text-success-fg dark:text-green-400',
+  update: 'text-warning-fg dark:text-amber-400',
+  delete: 'text-danger-fg dark:text-red-400',
+  auth: 'text-primary dark:text-purple-400',
+  error: 'text-danger font-bold dark:text-red-500',
+  success: 'text-success dark:text-emerald-500',
+  prompt: 'text-text-muted dark:text-zinc-600',
 };
 
-// ─── Entity icons ─────────────────────────────────────────────────────────────
-function EntityIcon({ entity }: { entity: string | null }) {
-  const cls = 'size-4 shrink-0';
-  if (entity === 'FAQ')          return <FileQuestion className={cls} />;
-  if (entity === 'ANNOUNCEMENT') return <Megaphone className={cls} />;
-  if (entity === 'NOTIFICATION') return <Bell className={cls} />;
-  if (entity === 'RULE_ENGINE')  return <ShieldCheck className={cls} />;
-  return <ScrollText className={cls} />;
-}
+// ─── Log Line Component ──────────────────────────────────────────────────────
+function LogLine({ log }: { log: AuditLog }) {
+  const { t } = useTranslation(['admin']);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const isError = log.status === 'FAILED';
+  
+  let actionColor = COLORS.text;
+  if (log.actionType.includes('CREATE')) actionColor = COLORS.create;
+  else if (log.actionType.includes('UPDATE')) actionColor = COLORS.update;
+  else if (log.actionType.includes('DELETE')) actionColor = COLORS.delete;
+  else if (log.actionType === 'AUTH') actionColor = COLORS.auth;
 
-// ─── Colour helpers ───────────────────────────────────────────────────────────
-function actionVariant(action: string | undefined | null) {
-  if (!action) return { pill: 'bg-bg-subtle text-text-muted border-border', dot: 'bg-text-muted' };
-  if (action.includes('CREATE') || action.startsWith('CREATE'))
-    return { pill: 'bg-primary-subtle text-primary border-primary/20', dot: 'bg-primary' };
-  if (action.includes('UPDATE'))
-    return { pill: 'bg-warning-subtle text-warning-fg border-warning/20', dot: 'bg-warning' };
-  if (action.includes('DELETE') || action.includes('DEACTIVATE'))
-    return { pill: 'bg-danger-subtle text-danger border-danger/20', dot: 'bg-danger' };
-  return { pill: 'bg-bg-subtle text-text-muted border-border', dot: 'bg-text-muted' };
-}
-
-// ─── Relative time ────────────────────────────────────────────────────────────
-function relativeTime(iso: string, lang: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60_000);
-  const hours = Math.floor(mins / 60);
-  const days = Math.floor(hours / 24);
-  if (lang === 'tr') {
-    if (mins < 1)  return 'Az önce';
-    if (mins < 60) return `${mins} dakika önce`;
-    if (hours < 24) return `${hours} saat önce`;
-    return `${days} gün önce`;
-  }
-  if (mins < 1)  return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  return `${days}d ago`;
-}
-
-// ─── Row ──────────────────────────────────────────────────────────────────────
-function LogRow({ log, lang }: { log: AuditLog; lang: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const variant = actionVariant(log.actionType);
-  const label = log.actionType
-    ? (ACTION_LABELS[log.actionType]?.[lang as 'tr' | 'en'] ?? log.actionType)
-    : t('admin:audit.table.unknown');
-
-  const shortDetails = log.details?.split(' | Method:')[0] ?? '';
+  const timeStr = new Date(log.createdAt).toLocaleTimeString([], { hour12: false });
+  const dateStr = new Date(log.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' });
 
   return (
-    <>
-      <tr
-        className="hover:bg-card-hover transition-colors cursor-pointer"
-        onClick={() => setExpanded(p => !p)}
+    <div className="border-b border-black/5 dark:border-white/5 last:border-0">
+      <div 
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="group flex items-start gap-3 py-1.5 px-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors font-mono text-[13px] leading-relaxed border-l-2 border-transparent hover:border-primary/50 cursor-pointer"
       >
-        {/* Time */}
-        <td className="px-5 py-3.5 whitespace-nowrap">
-          <div className="text-body-sm font-medium text-text-primary">
-            {new Date(log.createdAt).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB')}
-          </div>
-          <div className="text-caption text-text-muted" title={new Date(log.createdAt).toLocaleString()}>
-            {relativeTime(log.createdAt, lang)}
-          </div>
-        </td>
+        <span className="shrink-0 mt-0.5 text-text-muted opacity-30 group-hover:opacity-100 transition-opacity">
+          {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        </span>
 
-        {/* User */}
-        <td className="px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary text-caption font-bold">
-              {(log.email?.[0] ?? '?').toUpperCase()}
-            </div>
-            <div>
-              <div className="text-body-sm font-semibold text-text-primary">{log.email ?? 'Anonim'}</div>
-              <div className="text-[10px] font-mono text-text-muted">{log.ipAddress ?? '—'}</div>
-            </div>
-          </div>
-        </td>
+        <span className={`${COLORS.timestamp} shrink-0 w-[130px] tabular-nums select-none`}>
+          [{dateStr} {timeStr}]
+        </span>
+        
+        <span className={`${isError ? COLORS.error : COLORS.success} shrink-0 w-[60px] uppercase select-none`}>
+          {log.status === 'SUCCESS' ? '✓ OK' : '✗ ERR'}
+        </span>
 
-        {/* Action */}
-        <td className="px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-badge border text-caption font-semibold ${variant.pill}`}>
-              <span className={`size-1.5 rounded-full ${variant.dot}`} />
-              {label}
-            </span>
-          </div>
+        <span className={`${COLORS.user} shrink-0 w-[180px] truncate select-none`} title={log.email}>
+          @{log.email}
+        </span>
+
+        <span className={`${actionColor} shrink-0 w-[180px] font-bold uppercase select-none truncate`}>
+          {log.actionType}
+        </span>
+
+        <span className={`${COLORS.prompt} shrink-0 w-[20px] select-none text-center`}>
+          ::
+        </span>
+
+        <span className={`${COLORS.text} flex-1`}>
+          {log.details || t('admin:auditLogs.noDetails')}
           {log.targetEntity && (
-            <div className="mt-1 flex items-center gap-1 text-[10px] text-text-muted">
-              <EntityIcon entity={log.targetEntity} />
-              {log.targetEntity}
-            </div>
+            <span className="ml-2 text-text-muted italic opacity-50 text-[11px]">
+              ({log.targetEntity}{log.targetId ? `:#${log.targetId}` : ''})
+            </span>
           )}
-        </td>
+        </span>
+      </div>
 
-        {/* Description */}
-        <td className="px-5 py-3.5 max-w-[280px]">
-          <p className="text-body-sm text-text-secondary line-clamp-2">{shortDetails}</p>
-        </td>
-
-        {/* Status + expand */}
-        <td className="px-5 py-3.5">
-          <div className="flex items-center justify-between gap-3">
-            {log.status === 'SUCCESS' ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-badge bg-success-subtle text-success-fg text-[10px] font-bold">
-                <CheckCircle2 size={10} /> {t('admin:audit.table.statusSuccess')}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-badge bg-danger-subtle text-danger text-[10px] font-bold">
-                <XCircle size={10} /> {t('admin:audit.table.statusFailed')}
-              </span>
-            )}
-            {log.details && (
-              <button className="text-text-muted hover:text-text-primary transition-colors">
-                {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              </button>
-            )}
-          </div>
-        </td>
-      </tr>
-
-      {/* Expanded details */}
-      {expanded && log.details && (
-        <tr className="bg-bg-subtle">
-          <td colSpan={5} className="px-5 py-3 border-b border-border">
-            <div className="flex items-start gap-2">
-              <div className="mt-0.5 shrink-0 text-text-muted"><ScrollText size={13} /></div>
-              <p className="text-caption text-text-secondary font-mono break-all">{log.details}</p>
+      {isExpanded && log.payload && (
+        <div className="px-12 py-3 bg-black/5 dark:bg-white/5 border-t border-black/5 dark:border-white/5 animate-in slide-in-from-top-1 duration-200">
+          <div className="flex items-start gap-3 text-[12px] font-mono">
+            <Database size={14} className="mt-1 text-primary shrink-0 opacity-50" />
+            <div className="flex-1 space-y-2">
+              <div className="text-text-muted uppercase text-[10px] tracking-widest font-bold">{t('admin:auditLogs.metadataPayload')}</div>
+              <pre className="text-text-primary whitespace-pre-wrap break-all bg-black/10 dark:bg-black/40 p-3 rounded border border-white/5 leading-relaxed">
+                {log.payload}
+              </pre>
+              <div className="flex gap-4 text-[10px] text-text-muted opacity-60">
+                <span>IP: {log.ipAddress || 'Unknown'}</span>
+                <span>ID: #{log.id}</span>
+                <span>TARGET: {log.targetEntity || 'None'}</span>
+              </div>
             </div>
-          </td>
-        </tr>
+          </div>
+        </div>
       )}
-    </>
+    </div>
   );
 }
 
-// ─── Summary card ─────────────────────────────────────────────────────────────
-function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
+// ─── Filter Button ───────────────────────────────────────────────────────────
+function FilterTab({ 
+  label, 
+  active, 
+  onClick, 
+  icon: Icon,
+  colorClass,
+  activeColorClass
+}: { 
+  label: string; 
+  active: boolean; 
+  onClick: () => void;
+  icon: any;
+  colorClass: string;
+  activeColorClass?: string;
+}) {
   return (
-    <div className="bg-card border border-border rounded-card px-5 py-4 shadow-sm">
-      <p className="text-caption text-text-muted">{label}</p>
-      <p className="text-h3 font-bold text-text-primary mt-0.5">{value}</p>
-      {sub && <p className="text-caption text-text-muted mt-0.5">{sub}</p>}
-    </div>
+    <button
+      onClick={onClick}
+      className={`
+        flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono transition-all border
+        ${active 
+          ? `${activeColorClass || 'bg-primary text-white border-primary shadow-sm'} scale-[1.02]` 
+          : `bg-surface dark:bg-zinc-900 border-border dark:border-zinc-800 ${colorClass} hover:border-text-muted/30`}
+      `}
+    >
+      <Icon size={12} />
+      <span>{label}</span>
+      {active && <X size={10} className="ml-1 opacity-60" />}
+    </button>
   );
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export function AuditLogsPage() {
-  const { t, i18n } = useTranslation(['admin', 'common']);
-  const lang = i18n.language?.startsWith('tr') ? 'tr' : 'en';
+  const { t } = useTranslation(['admin', 'common']);
   const { token } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterEntity, setFilterEntity] = useState('All');
-  const [filterStatus, setFilterStatus] = useState('All');
+  const [visibleCount, setVisibleCount] = useState(50);
+  
+  // Advanced Filter State
+  const [selectedActions, setSelectedActions] = useState<string[]>([]);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
 
-  const { data: logs, isLoading, isError } = useQuery({
+  const { data: logs, isLoading, isError, refetch } = useQuery({
     queryKey: ['audit-logs'],
     queryFn: () => getAuditLogs(token!),
     enabled: !!token,
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
   });
 
-  const entities = useMemo(
-    () => ['All', ...Array.from(new Set(logs?.map(l => l.targetEntity ?? '').filter(Boolean) || []))],
-    [logs]
-  );
+  const toggleAction = (action: string) => {
+    setSelectedActions(prev => 
+      prev.includes(action) ? prev.filter(a => a !== action) : [...prev, action]
+    );
+    setVisibleCount(50);
+  };
 
-  const filteredLogs = useMemo(() => logs?.filter(log => {
-    const q = searchTerm.toLowerCase();
-    const matchesSearch =
-      !q ||
-      (log.email?.toLowerCase() || '').includes(q) ||
-      (log.details?.toLowerCase() || '').includes(q) ||
-      (log.targetEntity?.toLowerCase() || '').includes(q) ||
-      (ACTION_LABELS[log.actionType ?? '']?.[lang] ?? log.actionType ?? '').toLowerCase().includes(q);
+  const toggleStatus = (status: string) => {
+    setSelectedStatuses(prev => 
+      prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]
+    );
+    setVisibleCount(50);
+  };
 
-    const matchesEntity = filterEntity === 'All' || log.targetEntity === filterEntity;
-    const matchesStatus = filterStatus === 'All' || log.status === filterStatus;
+  const clearFilters = () => {
+    setSelectedActions([]);
+    setSelectedStatuses([]);
+    setSearchTerm('');
+    setVisibleCount(50);
+  };
 
-    return matchesSearch && matchesEntity && matchesStatus;
-  }), [logs, searchTerm, filterEntity, filterStatus, lang]);
+  const filteredLogs = useMemo(() => {
+    if (!logs) return [];
+    return logs.filter(log => {
+      // 1. Search term
+      const matchesSearch = !searchTerm || 
+        log.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (log.details || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        log.actionType.toLowerCase().includes(searchTerm.toLowerCase());
 
-  // Stats
-  const today = new Date().toDateString();
-  const todayCount  = logs?.filter(l => new Date(l.createdAt).toDateString() === today).length ?? 0;
-  const totalCount  = logs?.length ?? 0;
-  const failedCount = logs?.filter(l => l.status === 'FAILED').length ?? 0;
-  const successRate = totalCount > 0 ? Math.round(((totalCount - failedCount) / totalCount) * 100) : 100;
+      // 2. Action filters (OR logic within actions)
+      const matchesAction = selectedActions.length === 0 || selectedActions.some(action => {
+        if (action === 'AUTH') return log.actionType === 'AUTH';
+        return log.actionType.includes(action);
+      });
+
+      // 3. Status filters (OR logic within statuses)
+      const matchesStatus = selectedStatuses.length === 0 || selectedStatuses.some(status => {
+        if (status === 'ERROR') return log.status === 'FAILED';
+        if (status === 'SUCCESS') return log.status === 'SUCCESS';
+        return true;
+      });
+
+      return matchesSearch && matchesAction && matchesStatus;
+    });
+  }, [logs, searchTerm, selectedActions, selectedStatuses]);
+
+  const displayedLogs = useMemo(() => {
+    return filteredLogs.slice(0, visibleCount);
+  }, [filteredLogs, visibleCount]);
+
+  const hasMore = filteredLogs.length > visibleCount;
+  const isAnyFilterActive = selectedActions.length > 0 || selectedStatuses.length > 0 || searchTerm !== '';
 
   return (
-    <div className="space-y-6">
-      {/* Header – breadcrumb replaces H1 */}
-      <div>
-        <p className="text-body text-text-secondary">{t('admin:audit.subtitle')}</p>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label={t('admin:audit.stats.total')} value={totalCount} />
-        <StatCard label={t('admin:audit.stats.today')} value={todayCount} />
-        <StatCard label={t('admin:audit.stats.failed')} value={failedCount} sub={failedCount > 0 ? t('admin:audit.stats.failedSub') : t('admin:audit.stats.failedSubOk')} />
-        <StatCard label={t('admin:audit.stats.successRate')} value={`%${successRate}`} />
-      </div>
-
-      {/* Filters */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-card p-4 rounded-card border border-border shadow-sm">
-        {/* Search */}
-        <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input
-            type="text"
-            placeholder={t('admin:audit.filters.searchPlaceholder')}
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-control border border-border bg-surface text-text-primary text-body-sm focus:outline-none focus:shadow-focus transition-all"
-          />
+    <div className="flex flex-col h-[calc(100vh-120px)] space-y-4">
+      {/* Header Area */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-h1 text-text-primary flex items-center gap-3">
+            <Terminal className="text-primary" />
+            {t('admin:management.tabs.auditLogs.label')}
+          </h1>
+          <p className="text-body text-text-secondary mt-1">{t('admin:auditLogs.subtitle')}</p>
         </div>
-
-        {/* Entity filter */}
         <div className="flex items-center gap-2">
-          <Filter size={15} className="text-text-muted shrink-0" />
-          <SelectField
-            value={filterEntity}
-            onChange={e => setFilterEntity(e.target.value)}
-            className="w-full"
+          {isAnyFilterActive && (
+            <button 
+              onClick={clearFilters}
+              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger/10 rounded-md transition-colors"
+            >
+              <X size={14} />
+              {t('common:actions.clearFilters')}
+            </button>
+          )}
+          <button 
+            onClick={() => {
+              refetch();
+              setVisibleCount(50);
+            }}
+            className="p-2 hover:bg-bg-subtle rounded-full transition-colors text-text-muted"
+            title={t('admin:auditLogs.manualRefresh')}
           >
-            <option value="All">{t('admin:audit.filters.allModules')}</option>
-            {entities.slice(1).map(e => (
-              <option key={e} value={e}>{e}</option>
-            ))}
-          </SelectField>
-        </div>
-
-        {/* Status filter */}
-        <div className="flex items-center gap-2">
-          <CheckCircle2 size={15} className="text-text-muted shrink-0" />
-          <SelectField
-            value={filterStatus}
-            onChange={e => setFilterStatus(e.target.value)}
-            className="w-full"
-          >
-            <option value="All">{t('admin:audit.filters.allStatuses')}</option>
-            <option value="SUCCESS">{t('admin:audit.filters.success')}</option>
-            <option value="FAILED">{t('admin:audit.filters.failed')}</option>
-          </SelectField>
+            <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
+          </button>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-card rounded-card border border-border shadow-card overflow-hidden">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center gap-3 p-16 text-text-muted">
-            <ScrollText size={32} className="opacity-30 animate-pulse" />
-            <p>{t('common:loading')}</p>
+      {/* Advanced Control Bar */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 bg-card dark:bg-zinc-950 p-3 rounded-lg border border-border dark:border-zinc-800 shadow-sm">
+        <div className="space-y-3">
+          {/* Search */}
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+            <input
+              type="text"
+              placeholder={t('admin:auditLogs.searchPlaceholder')}
+              value={searchTerm}
+              onChange={e => {
+                setSearchTerm(e.target.value);
+                setVisibleCount(50);
+              }}
+              className="w-full pl-10 pr-4 py-2 rounded-md border border-border dark:border-zinc-800 bg-surface dark:bg-zinc-900 text-text-primary text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary shadow-inner"
+            />
           </div>
-        ) : isError ? (
-          <div className="flex flex-col items-center justify-center gap-3 p-16 text-danger">
-            <XCircle size={32} className="opacity-50" />
-            <p>{t('admin:audit.error')}</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-bg-subtle border-b border-border">
-                  {[
-                    { icon: <Clock size={13} />, label: t('admin:audit.table.time') },
-                    { icon: <User size={13} />, label: t('admin:audit.table.user') },
-                    { icon: null, label: t('admin:audit.table.action') },
-                    { icon: null, label: t('admin:audit.table.description') },
-                    { icon: null, label: t('admin:audit.table.status') },
-                  ].map(col => (
-                    <th key={col.label} className="px-5 py-3.5 text-[10px] font-bold text-text-muted uppercase tracking-widest">
-                      <div className="flex items-center gap-1.5">{col.icon}{col.label}</div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredLogs?.map(log => (
-                  <LogRow key={log.id} log={log} lang={lang} />
-                ))}
-                {filteredLogs?.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-16 text-center">
-                      <div className="flex flex-col items-center gap-3 text-text-muted">
-                        <ScrollText size={32} className="opacity-20" />
-                        <p className="text-body-sm italic">{t('admin:audit.noResults')}</p>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
 
-            {/* Footer */}
-            {(filteredLogs?.length ?? 0) > 0 && (
-              <div className="px-5 py-3 border-t border-border bg-bg-subtle text-caption text-text-muted">
-                {filteredLogs?.length !== totalCount
-                  ? t('admin:audit.footerFiltered', { count: filteredLogs?.length, total: totalCount })
-                  : t('admin:audit.footer', { count: filteredLogs?.length })}
+          {/* Action Filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[10px] uppercase font-bold text-text-muted tracking-widest mr-2">{t('admin:auditLogs.filterActions')}:</span>
+            <FilterTab 
+              label={t('admin:auditLogs.categories.AUTH')} 
+              active={selectedActions.includes('AUTH')} 
+              onClick={() => toggleAction('AUTH')} 
+              icon={LogIn} 
+              colorClass="text-primary"
+              activeColorClass="bg-primary text-white border-primary"
+            />
+            <FilterTab 
+              label={t('admin:auditLogs.categories.CREATE')} 
+              active={selectedActions.includes('CREATE')} 
+              onClick={() => toggleAction('CREATE')} 
+              icon={PlusCircle} 
+              colorClass="text-success"
+              activeColorClass="bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500"
+            />
+            <FilterTab 
+              label={t('admin:auditLogs.categories.UPDATE')} 
+              active={selectedActions.includes('UPDATE')} 
+              onClick={() => toggleAction('UPDATE')} 
+              icon={RefreshCw} 
+              colorClass="text-warning-fg"
+              activeColorClass="bg-amber-500 text-white border-amber-600 dark:bg-amber-600"
+            />
+            <FilterTab 
+              label={t('admin:auditLogs.categories.DELETE')} 
+              active={selectedActions.includes('DELETE')} 
+              onClick={() => toggleAction('DELETE')} 
+              icon={Trash2} 
+              colorClass="text-danger"
+              activeColorClass="bg-red-600 text-white border-red-700 dark:bg-red-500"
+            />
+          </div>
+        </div>
+
+        {/* Status Filters */}
+        <div className="flex flex-col justify-end lg:border-l lg:pl-4 border-border dark:border-zinc-800 space-y-3">
+          <div className="flex flex-col gap-2">
+            <span className="text-[10px] uppercase font-bold text-text-muted tracking-widest">{t('admin:auditLogs.filterStatus')}:</span>
+            <div className="flex items-center gap-2">
+              <FilterTab 
+                label={t('admin:auditLogs.categories.SUCCESS')} 
+                active={selectedStatuses.includes('SUCCESS')} 
+                onClick={() => toggleStatus('SUCCESS')} 
+                icon={CheckCircle2} 
+                colorClass="text-success"
+                activeColorClass="bg-emerald-600 text-white border-emerald-600"
+              />
+              <FilterTab 
+                label={t('admin:auditLogs.categories.ERROR')} 
+                active={selectedStatuses.includes('ERROR')} 
+                onClick={() => toggleStatus('ERROR')} 
+                icon={ShieldAlert} 
+                colorClass="text-danger"
+                activeColorClass="bg-red-600 text-white border-red-600"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Terminal View */}
+      <div className={`${COLORS.bg} flex-1 rounded-xl border border-border dark:border-white/10 shadow-2xl overflow-hidden flex flex-col`}>
+        {/* Terminal Title Bar */}
+        <div className={`${COLORS.header} px-4 py-2 flex items-center gap-4 border-b border-border dark:border-white/5`}>
+          <div className="flex gap-1.5">
+            <div className="size-3 rounded-full bg-[#ff5f56]" />
+            <div className="size-3 rounded-full bg-[#ffbd2e]" />
+            <div className="size-3 rounded-full bg-[#27c93f]" />
+          </div>
+          <div className="flex-1 text-center text-[11px] font-mono text-text-muted dark:text-zinc-500 uppercase tracking-widest select-none">
+            pluribus_audit_stream.sh — {displayedLogs.length} / {filteredLogs.length} {t('admin:auditLogs.nodesActive')}
+          </div>
+          <div className="text-text-muted opacity-50"><ChevronRight size={14} /></div>
+        </div>
+
+        {/* Stream Output */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar font-mono py-4 flex flex-col-reverse">
+          {isLoading && displayedLogs.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full gap-4 text-text-muted">
+              <Terminal size={40} className="animate-pulse" />
+              <p className="animate-pulse">{t('admin:auditLogs.loading')}</p>
+            </div>
+          ) : isError ? (
+            <div className="flex flex-col items-center justify-center h-full gap-4 text-danger opacity-70">
+              <XCircle size={40} />
+              <p>{t('admin:auditLogs.error')}</p>
+            </div>
+          ) : displayedLogs.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full gap-2 text-text-muted italic">
+              <p>{t('admin:auditLogs.empty')}</p>
+              {isAnyFilterActive && (
+                <button onClick={clearFilters} className="text-primary text-xs underline mt-2 not-italic">
+                  {t('common:actions.clearFilters')}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="px-4 py-2 text-text-muted opacity-50 text-[11px]">
+                {t('admin:auditLogs.endOfStream')}
               </div>
-            )}
-          </div>
-        )}
+              {displayedLogs.map(log => (
+                <LogLine key={log.id} log={log} />
+              ))}
+              
+              {hasMore && (
+                <button
+                  onClick={() => setVisibleCount(prev => prev + 50)}
+                  className="mx-4 my-2 flex items-center justify-center gap-2 py-2 border border-dashed border-white/10 hover:bg-white/5 text-text-muted hover:text-text-primary transition-all rounded text-[11px]"
+                >
+                  <History size={14} />
+                  <span>{t('admin:auditLogs.loadMore')}</span>
+                </button>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

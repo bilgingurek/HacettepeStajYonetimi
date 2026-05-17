@@ -61,10 +61,13 @@
     "visibility": "Visibility Status",
     "visibilityPublic": "Publicly Visible",
     "visibilityInternal": "Internal Only",
+    "search": "Search",
+    "searchPlaceholder": "Search in questions...",
     "publish": "Publish",
     "saveChanges": "Save Changes",
     "cancel": "Cancel",
-    "deleteConfirm": "Are you sure you want to delete this FAQ?",
+    "deleteTitle": "Delete FAQ Entry",
+    "deleteConfirm": "Are you sure you want to delete this FAQ entry?",
     "deleteSuccess": "FAQ deleted successfully.",
     "createSuccess": "FAQ created successfully.",
     "updateSuccess": "FAQ updated successfully.",
@@ -80,6 +83,124 @@
     "autoTranslate": "Auto-translate EN → TR",
     "translating": "Translating...",
     "serverError": "Something went wrong. Please try again."
+  },
+  "management": {
+    "title": "Administration",
+    "subtitle": "Manage rule engine configuration, student accounts, and system settings.",
+    "tabs": {
+      "overview": {
+        "label": "Overview",
+        "desc": "Dashboard summary and quick actions"
+      },
+      "rules": {
+        "label": "Rule Engine",
+        "desc": "Configure submission validation rules"
+      },
+      "students": {
+        "label": "Student Management",
+        "desc": "Import and manage student accounts"
+      },
+      "auditLogs": {
+        "label": "Audit Logs",
+        "desc": "Monitor system-wide action logs"
+      }
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "subtitle": "Navigate to key administrative areas"
+    },
+    "infoCards": {
+      "ruleEngine": {
+        "title": "Rule Engine",
+        "desc": "6 active validation rules guard every internship submission. Configure thresholds and toggles without redeployment.",
+        "action": "Configure →"
+      },
+      "studentImport": {
+        "title": "Student Import",
+        "desc": "Bulk import student accounts from Excel or create individual records with validation and duplicate detection.",
+        "action": "Manage →"
+      },
+      "audit": {
+        "title": "System Audit",
+        "desc": "All critical system actions (create, delete, update) are tracked under audit logs. Use the terminal interface to monitor logs in real-time.",
+        "action": "View Logs →"
+      }
+    },
+    "studentManagement": {
+      "title": "Student Management",
+      "desc": "Use the dedicated student import page for full functionality.",
+      "action": "Open Student Import →"
+    }
+  },
+  "ruleEngine": {
+    "title": "Rule Engine Configuration",
+    "subtitle": "Manage configurable validation rules applied during internship submission. Changes take effect immediately on the next submission attempt.",
+    "refresh": "Refresh",
+    "stats": {
+      "total": "Total Rules",
+      "active": "Active Rules",
+      "disabled": "Disabled Rules",
+      "phase": "Phase"
+    },
+    "loading": "Loading rule configurations...",
+    "noRules": "No rule configurations found.",
+    "rulesTitle": "Validation Rules",
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "actions": {
+      "configure": "Configure",
+      "collapse": "Collapse",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "modal": {
+      "rule": "Rule",
+      "type": "Type",
+      "paramValue": "Parameter Value",
+      "paramEnabled": "Rule parameter enabled",
+      "lastUpdated": "Last updated by {{user}}"
+    },
+    "ruleLabels": {
+      "MINIMUM_DURATION": "Minimum Duration",
+      "NO_FIRST_YEAR_INTERNSHIP": "No First-Year Students",
+      "DUPLICATE_ORGANIZATION": "Duplicate Organization",
+      "DEADLINE_SUBMISSION_WINDOW": "Submission Deadline Window",
+      "REQUIRED_DOCUMENTS": "Required Documents",
+      "ENGLISH_REPORT": "Report Validation"
+    },
+    "ruleDescriptions": {
+      "MINIMUM_DURATION": "Validates that the internship working days meet the configured minimum threshold.",
+      "NO_FIRST_YEAR_INTERNSHIP": "Prevents first-year students from submitting internship applications.",
+      "DUPLICATE_ORGANIZATION": "Blocks internship submission at an organization where the student has already completed an internship.",
+      "DEADLINE_SUBMISSION_WINDOW": "Enforces a deadline for document submission after the internship end date.",
+      "REQUIRED_DOCUMENTS": "Ensures all mandatory documents (Report and Result) are uploaded before submission.",
+      "ENGLISH_REPORT": "Validates that the uploaded report is a properly formatted PDF document."
+    }
+  },
+  "auditLogs": {
+    "subtitle": "System-wide event stream monitoring",
+    "manualRefresh": "Manual Refresh",
+    "searchPlaceholder": "Search stream...",
+    "categories": {
+      "ALL": "ALL",
+      "AUTH": "AUTH",
+      "CREATE": "CREATE",
+      "UPDATE": "UPDATE",
+      "DELETE": "DELETE",
+      "ERROR": "ERROR",
+      "SUCCESS": "SUCCESS"
+    },
+    "nodesActive": "nodes active",
+    "loading": "Initializing stream connection...",
+    "error": "CONNECTION_REFUSED: Backend audit service unavailable",
+    "empty": "> No records matching criteria found.",
+    "endOfStream": "--- End of stream ---",
+    "noDetails": "No details provided",
+    "loadMore": "LOAD_PREVIOUS_50_RECORDS.sh",
+    "metadataPayload": "Metadata Payload"
   },
   "audit": {
     "subtitle": "Track all administrative actions for compliance and traceability.",

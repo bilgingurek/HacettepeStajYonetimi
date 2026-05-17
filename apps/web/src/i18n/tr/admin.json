@@ -61,9 +61,12 @@
     "visibility": "Görünürlük Durumu",
     "visibilityPublic": "Herkese Açık",
     "visibilityInternal": "Yalnızca Dahili",
+    "search": "Ara",
+    "searchPlaceholder": "Soru metninde ara...",
     "publish": "Yayınla",
     "saveChanges": "Değişiklikleri Kaydet",
     "cancel": "İptal",
+    "deleteTitle": "S.S.S Girişini Sil",
     "deleteConfirm": "Bu S.S.S'yi silmek istediğinizden emin misiniz?",
     "deleteSuccess": "S.S.S başarıyla silindi.",
     "createSuccess": "S.S.S başarıyla oluşturuldu.",
@@ -81,7 +84,127 @@
     "translating": "Çevriliyor...",
     "serverError": "Bir hata oluştu. Lütfen tekrar deneyin."
   },
-  "audit": {
+  "management": {
+    "title": "Yönetim Paneli",
+    "subtitle": "Kural motoru yapılandırmasını, öğrenci hesaplarını ve sistem ayarlarını yönetin.",
+    "tabs": {
+      "overview": {
+        "label": "Genel Bakış",
+        "desc": "Panel özeti ve hızlı işlemler"
+      },
+      "rules": {
+        "label": "Kural Motoru",
+        "desc": "Başvuru doğrulama kurallarını yapılandırın"
+      },
+      "students": {
+        "label": "Öğrenci Yönetimi",
+        "desc": "Öğrenci hesaplarını aktarın ve yönetin"
+      },
+      "auditLogs": {
+        "label": "Denetim Kayıtları",
+        "desc": "Sistem genelindeki tüm işlem loglarını izleyin"
+      }
+    },
+    "quickActions": {
+      "title": "Hızlı İşlemler",
+      "subtitle": "Temel yönetim alanlarına gidin"
+    },
+    "infoCards": {
+      "ruleEngine": {
+        "title": "Kural Motoru",
+        "desc": "Her staj başvurusunda 6 aktif doğrulama kuralı uygulanır. Eşik değerleri ve açma/kapama ayarlarını sistem yayındayken güncelleyin.",
+        "action": "Yapılandır →"
+      },
+      "studentImport": {
+        "title": "Öğrenci Aktar",
+        "desc": "Öğrenci hesaplarını topluca Excel'den aktarın veya tek tek oluşturun. Doğrulama ve kopya kaydı tespiti içerir.",
+        "action": "Yönet →"
+      },
+      "audit": {
+        "label": "Sistem Denetimi",
+        "desc": "Sistem genelinde gerçekleştirilen tüm kritik işlemler (ekleme, silme, güncelleme) denetim kayıtları altında tutulur. Terminal arayüzü ile logları gerçek zamanlı izleyin.",
+        "action": "Logları İzle →"
+      }
+    },
+    "studentManagement": {
+      "title": "Öğrenci Yönetimi",
+      "desc": "Tam işlevsellik için özel öğrenci aktarma sayfasını kullanın.",
+      "action": "Öğrenci Aktarımı Aç →"
+    }
+  },
+  "ruleEngine": {
+    "title": "Kural Motoru Yapılandırması",
+    "subtitle": "Staj başvuruları sırasında uygulanan yapılandırılabilir doğrulama kurallarını yönetin. Değişiklikler bir sonraki başvuruda anında devreye girer.",
+    "refresh": "Yenile",
+    "stats": {
+      "total": "Toplam Kural",
+      "active": "Aktif Kurallar",
+      "disabled": "Devre Dışı Kurallar",
+      "phase": "Aşama"
+    },
+    "loading": "Kural yapılandırmaları yükleniyor...",
+    "noRules": "Kural yapılandırması bulunamadı.",
+    "rulesTitle": "Doğrulama Kuralları",
+    "status": {
+      "active": "Aktif",
+      "disabled": "Devre Dışı"
+    },
+    "actions": {
+      "configure": "Yapılandır",
+      "collapse": "Kapat",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "cancel": "İptal"
+    },
+    "modal": {
+      "rule": "Kural",
+      "type": "Tür",
+      "paramValue": "Parametre Değeri",
+      "paramEnabled": "Kural parametresi aktif",
+      "lastUpdated": "Son güncelleme: {{user}}"
+    },
+    "ruleLabels": {
+      "MINIMUM_DURATION": "Minimum Süre",
+      "NO_FIRST_YEAR_INTERNSHIP": "1. Sınıf Kısıtlaması",
+      "DUPLICATE_ORGANIZATION": "Tekrar Eden Organizasyon",
+      "DEADLINE_SUBMISSION_WINDOW": "Belge Teslim Penceresi",
+      "REQUIRED_DOCUMENTS": "Zorunlu Belgeler",
+      "ENGLISH_REPORT": "Rapor Doğrulaması"
+    },
+    "ruleDescriptions": {
+      "MINIMUM_DURATION": "Staj iş günü sayısının belirlenen minimum eşiği karşılayıp karşılamadığını doğrular.",
+      "NO_FIRST_YEAR_INTERNSHIP": "Birinci sınıf öğrencilerinin staj başvurusu yapmasını engeller.",
+      "DUPLICATE_ORGANIZATION": "Öğrencinin daha önce staj yaptığı bir kurumda tekrar staj yapmasını engeller.",
+      "DEADLINE_SUBMISSION_WINDOW": "Staj bitiş tarihinden sonra belge teslimi için bir son tarih uygular.",
+      "REQUIRED_DOCUMENTS": "Başvuru öncesinde tüm zorunlu belgelerin (Rapor ve Sonuç Belgesi) yüklendiğinden emin olur.",
+      "ENGLISH_REPORT": "Yüklenen raporun uygun formatta bir PDF belgesi olduğunu doğrular."
+    }
+  },
+  "auditLogs": {
+    "subtitle": "Sistem genelindeki tüm idari ve kullanıcı aktivitelerini terminal arayüzü üzerinden izleyin.",
+    "manualRefresh": "Manuel Yenile",
+    "searchPlaceholder": "E-posta, işlem veya detaylarda ara...",
+    "nodesActive": "kayıt akışı aktif",
+    "filterActions": "İşlem Türü",
+    "filterStatus": "Durum",
+    "categories": {
+      "ALL": "HEPSİ",
+      "AUTH": "YETKİ",
+      "CREATE": "OLUŞTUR",
+      "UPDATE": "GÜNCELLE",
+      "DELETE": "SİL",
+      "ERROR": "HATA",
+      "SUCCESS": "BAŞARI"
+    },
+    "nodesActive": "aktif düğüm",
+    "loading": "Akış bağlantısı başlatılıyor...",
+    "error": "BAĞLANTI_REDDEDİLDİ: Backend denetim servisi ulaşılamaz durumda",
+    "empty": "> Kriterlere uygun kayıt bulunamadı.",
+    "endOfStream": "--- Akış sonu ---",
+    "noDetails": "Detay belirtilmedi",
+    "loadMore": "ESKİ_KAYITLARI_YÜKLE.sh",
+    "metadataPayload": "Meta Veri İçeriği",
+    "audit": {
     "subtitle": "Uyumluluk ve izlenebilirlik için tüm yönetimsel işlemleri takip edin.",
     "error": "Denetim kayıtları yüklenemedi.",
     "noResults": "Eşleşen denetim kaydı bulunamadı.",
@@ -119,5 +242,6 @@
         "label": "Denetim Kayıtları"
       }
     }
+  }
   }
 }

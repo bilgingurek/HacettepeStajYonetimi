@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.pluribus.iwms.common.audit.annotation.Auditable;
 import com.pluribus.iwms.coordinator.dto.request.CreateInternshipPeriodRequest;
 import com.pluribus.iwms.coordinator.dto.request.UpdateDeadlineRequest;
 import com.pluribus.iwms.coordinator.dto.response.InternshipPeriodResponse;
@@ -29,6 +30,7 @@ public class InternshipPeriodController {
 
     private final InternshipPeriodService periodService;
 
+    @Auditable(actionType = "CREATE", targetEntity = "INTERNSHIP_PERIOD")
     @PostMapping
     @PreAuthorize("hasRole('COORDINATOR')")
     public ResponseEntity<InternshipPeriodResponse> createPeriod(
@@ -49,6 +51,7 @@ public class InternshipPeriodController {
         return ResponseEntity.ok(periodService.getActivePeriods());
     }
 
+    @Auditable(actionType = "UPDATE", targetEntity = "INTERNSHIP_PERIOD")
     @PatchMapping("/{id}/deadline")
     @PreAuthorize("hasRole('COORDINATOR')")
     public ResponseEntity<InternshipPeriodResponse> updateDeadline(
@@ -57,6 +60,7 @@ public class InternshipPeriodController {
         return ResponseEntity.ok(periodService.updateDeadline(id, request));
     }
 
+    @Auditable(actionType = "DELETE", targetEntity = "INTERNSHIP_PERIOD")
     @PatchMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('COORDINATOR')")
     public ResponseEntity<InternshipPeriodResponse> deactivatePeriod(@PathVariable Long id) {

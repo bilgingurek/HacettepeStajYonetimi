@@ -17,9 +17,10 @@ export type SidebarIconKey =
     | 'management'
     | 'statistics'
     | 'companies'
-    | 'survey'
     | 'deadlines'
-    | 'applicationStatus';
+    | 'applicationStatus'
+    | 'terminal'
+    | 'survey';
 
 export interface SidebarItemConfig {
   id: string;
@@ -198,6 +199,15 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
       ADMIN: '/admin/faq',
       SUPERVISOR: '/supervisor/faq',
       TEACHING_ASSISTANT: '/ta/faq',
+    },
+  },
+  {
+    id: 'audit-logs',
+    label: 'Audit Logs',
+    icon: 'terminal',
+    allowedRoles: ['ADMIN'],
+    pathByRole: {
+      ADMIN: '/admin/audit-logs',
     },
   },
 ];

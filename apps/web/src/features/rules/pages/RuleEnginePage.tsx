@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, AlertTriangle, RefreshCw } from 'lucide-react';
 import type { RuleConfig, RuleGroup } from '../types';
 import { getRuleConfigs } from '../api';
@@ -17,6 +18,7 @@ function groupByRuleCode(configs: RuleConfig[]): RuleGroup[] {
 }
 
 export function RuleEnginePage() {
+  const { t } = useTranslation(['admin']);
   const [configs, setConfigs] = useState<RuleConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,31 +50,30 @@ export function RuleEnginePage() {
         <div>
           <h1 className="text-h1 text-primary flex items-center gap-2">
             <ShieldCheck size={28} />
-            Rule Engine Configuration
+            {t('admin:ruleEngine.title')}
           </h1>
           <p className="mt-1 text-body-sm text-text-secondary">
-            Manage configurable validation rules applied during internship submission.
-            Changes take effect immediately on the next submission attempt.
+            {t('admin:ruleEngine.subtitle')}
           </p>
         </div>
         <button
           type="button"
           onClick={load}
           className="flex items-center gap-1.5 rounded-control px-3 py-2 text-caption font-semibold text-primary hover:bg-primary-subtle transition-colors"
-          title="Refresh"
+          title={t('admin:ruleEngine.refresh')}
         >
           <RefreshCw size={14} />
-          Refresh
+          {t('admin:ruleEngine.refresh')}
         </button>
       </header>
 
       {/* Stats bar */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Total Rules', value: totalCount },
-          { label: 'Active Rules', value: activeCount },
-          { label: 'Disabled Rules', value: totalCount - activeCount },
-          { label: 'Phase', value: 'APPLICATION' },
+          { label: t('admin:ruleEngine.stats.total'), value: totalCount },
+          { label: t('admin:ruleEngine.stats.active'), value: activeCount },
+          { label: t('admin:ruleEngine.stats.disabled'), value: totalCount - activeCount },
+          { label: t('admin:ruleEngine.stats.phase'), value: 'APPLICATION' },
         ].map((stat) => (
           <div key={stat.label} className="rounded-card bg-card p-4 shadow-card border border-border text-center">
             <p className="text-h2 text-primary">{stat.value}</p>
@@ -84,7 +85,7 @@ export function RuleEnginePage() {
       {/* Loading */}
       {loading && (
         <div className="rounded-card bg-card p-card-padding shadow-card text-center">
-          <p className="text-body-sm text-text-muted">Loading rule configurations...</p>
+          <p className="text-body-sm text-text-muted">{t('admin:ruleEngine.loading')}</p>
         </div>
       )}
 
@@ -99,10 +100,10 @@ export function RuleEnginePage() {
       {/* Rule cards */}
       {!loading && !error && (
         <section className="space-y-4">
-          <h2 className="text-h3 text-text-primary">Validation Rules</h2>
+          <h2 className="text-h3 text-text-primary">{t('admin:ruleEngine.rulesTitle')}</h2>
           {groups.length === 0 ? (
             <div className="rounded-card bg-card p-card-padding shadow-card text-center">
-              <p className="text-body-sm text-text-muted">No rule configurations found.</p>
+              <p className="text-body-sm text-text-muted">{t('admin:ruleEngine.noRules')}</p>
             </div>
           ) : (
             groups.map((group) => (
@@ -127,3 +128,4 @@ export function RuleEnginePage() {
     </div>
   );
 }
+

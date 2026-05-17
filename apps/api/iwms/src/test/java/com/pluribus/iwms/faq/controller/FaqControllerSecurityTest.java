@@ -161,6 +161,8 @@ class FaqControllerSecurityTest {
         verifyNoInteractions(faqService);
     }
 
+
+
     // =======================================================================
     // GET /api/faqs/admin — sadece ADMIN
     // =======================================================================
