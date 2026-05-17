@@ -54,7 +54,7 @@ export function AdminAnnouncementNewPage() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      {/* Breadcrumb + title */}
+      {/* Breadcrumb */}
       <div>
         <nav className="flex gap-2 text-caption text-text-muted mb-1">
           <button
@@ -69,7 +69,6 @@ export function AdminAnnouncementNewPage() {
             {t('admin:announcements.breadcrumbNew')}
           </span>
         </nav>
-        <h1 className="text-h1 text-text-primary">{t('admin:announcements.createPageTitle')}</h1>
         <p className="mt-1 text-body-sm text-text-muted">
           {t('admin:announcements.createPageSubtitle')}
         </p>

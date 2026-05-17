@@ -8,13 +8,6 @@ export function AdminDashboardPage() {
 
     return (
         <div className="flex flex-col gap-section-gap">
-            <section>
-                <h1 className="text-h1 text-text-primary">{t("admin.title")}</h1>
-                <p className="mt-1 text-body-sm text-text-secondary">
-                    {t("admin.subtitle")}
-                </p>
-            </section>
-
             <section className="rounded-card border border-border bg-card p-card-padding shadow-card">
                 <div className="flex flex-col gap-card-gap lg:flex-row lg:items-center lg:justify-between">
                     <div className="max-w-[40rem]">

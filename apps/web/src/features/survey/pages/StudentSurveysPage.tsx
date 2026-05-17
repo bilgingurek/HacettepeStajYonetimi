@@ -300,16 +300,6 @@ export function StudentSurveysPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-2 py-4">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-primary-subtle text-primary">
-            <ClipboardList size={21} />
-          </div>
-          <div>
-            <h1 className="text-h2 text-text-primary">{t('student.surveys.pageTitle')}</h1>
-          </div>
-        </div>
-      </header>
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <SummaryTile

@@ -37,7 +37,6 @@ export function StudentImportHeader({ viewerRole, onAddNewUser }: StudentImportH
     return (
         <div className="flex items-start justify-between gap-4">
             <div>
-                <h1 className="text-h1 text-text-primary">{title}</h1>
             </div>
 
             <Button

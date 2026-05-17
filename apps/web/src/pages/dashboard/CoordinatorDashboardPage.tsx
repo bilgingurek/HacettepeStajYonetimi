@@ -20,6 +20,7 @@ import { getInternshipStatistics } from '../../features/statistics/api';
 import { getActivePeriods } from '../../services/internshipPeriod';
 import type { InternshipPeriod } from '../../types/internship';
 
+
 type BadgeVariant = 'success' | 'warning' | 'danger';
 
 function Badge({ label, variant }: { label: string; variant: BadgeVariant }) {
@@ -110,29 +111,21 @@ export function CoordinatorDashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-16">
-      {/* Header */}
-      <header>
-        <h1 className="text-h1 text-text-primary">{t('coordinator.title')}</h1>
-        {user?.email && <p className="mt-1 text-body-sm text-text-secondary">{user.email}</p>}
-      </header>
-
+      {user?.email && <p className="mt-1 text-body-sm text-text-secondary">{user.email}</p>}
       {/* Submission period strip */}
       <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h2 className="text-h3 text-text-primary flex items-center gap-2">
               <CalendarClock size={20} className="text-primary" />
-              Submission deadlines
+              {t('coordinator.submissionDeadlinesTitle')}
             </h2>
-            <p className="mt-1 text-body-sm text-text-secondary">
-              Active internship periods and submission windows for students.
-            </p>
           </div>
           <Link
             to="/coordinator/deadlines"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-border px-4 py-2 text-body-sm font-semibold text-primary hover:bg-surface transition-colors"
           >
-            Manage →
+            {t('coordinator.manageBtn')}
           </Link>
         </div>
 
@@ -141,7 +134,7 @@ export function CoordinatorDashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
                 <CheckCircle2 size={11} />
-                Active
+                {t('coordinator.active')}
               </span>
               <span className="text-sm font-medium text-text-primary">
                 {currentPeriod.academicYear} {currentPeriod.semester}
@@ -150,14 +143,14 @@ export function CoordinatorDashboardPage() {
             <div className="flex flex-wrap gap-4 text-xs text-text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays size={13} />
-                Opens:{' '}
+                {t('coordinator.opens')}{' '}
                 <span className="font-medium text-text-primary">
                   {formatDeadlineDate(currentPeriod.submissionStartDate)}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CalendarClock size={13} />
-                Deadline:{' '}
+                {t('coordinator.deadline')}{' '}
                 <span className="font-medium text-text-primary">
                   {formatDeadlineDate(currentPeriod.submissionDeadline)}
                 </span>
@@ -175,16 +168,16 @@ export function CoordinatorDashboardPage() {
               >
                 {daysLeft <= 7 && daysLeft >= 0 && <AlertTriangle size={13} />}
                 {daysLeft < 0
-                  ? 'Deadline has passed'
+                  ? t('coordinator.deadlinePassed')
                   : daysLeft === 0
-                    ? 'Deadline is today!'
-                    : `${daysLeft} days until deadline`}
+                    ? t('coordinator.deadlineToday')
+                    : t('coordinator.daysUntilDeadline', { count: daysLeft })}
               </div>
             )}
           </div>
         ) : (
           <p className="mt-4 text-body-sm text-text-secondary">
-            No active period. Define an internship period to open submissions for students.
+            {t('coordinator.noActivePeriod')}
           </p>
         )}
       </div>
@@ -255,7 +248,7 @@ export function CoordinatorDashboardPage() {
                 </div>
               ))}
               <div className="border-t border-border pt-3 flex items-center justify-between">
-                <span className="text-caption text-text-muted">Toplam</span>
+                <span className="text-caption text-text-muted">{t('coordinator.total')}</span>
                 <span className="text-body-sm font-bold text-text-primary">{pendingTotal}</span>
               </div>
             </div>

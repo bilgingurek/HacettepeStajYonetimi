@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SelectField } from '../../../components/SelectField';
 import { createPeriod } from '../../../services/internshipPeriod';
 import type {
   InternshipPeriod,
@@ -62,18 +63,19 @@ export function CreatePeriodForm({ onCreated, onCancel }: CreateFormProps) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-text-secondary">
-            {t('createForm.semester.label')} <span className="text-red-500">*</span>
-          </label>
-          <select
-            value={form.semester}
-            onChange={(e) => setForm({ ...form, semester: e.target.value as InternshipSemester })}
-            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
-          >
-            <option value="FALL">{t('semesters.FALL')}</option>
-            <option value="SPRING">{t('semesters.SPRING')}</option>
-            <option value="SUMMER">{t('semesters.SUMMER')}</option>
-          </select>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-text-secondary">
+              {t('createForm.semester.label')} <span className="text-red-500">*</span>
+            </label>
+            <SelectField
+              value={form.semester}
+              onChange={(e) => setForm({ ...form, semester: e.target.value as InternshipSemester })}
+            >
+              <option value="FALL">{t('semesters.FALL')}</option>
+              <option value="SPRING">{t('semesters.SPRING')}</option>
+              <option value="SUMMER">{t('semesters.SUMMER')}</option>
+            </SelectField>
+          </div>
         </div>
       </div>
 

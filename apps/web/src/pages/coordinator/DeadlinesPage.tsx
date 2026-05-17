@@ -40,23 +40,9 @@ export function DeadlinesPage() {
   return (
     <div className="space-y-6">
 
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-text-muted">
-        <Link to="/coordinator/dashboard" className="transition-colors hover:text-text-primary">
-          {t('breadcrumb.dashboard')}
-        </Link>
-        <span className="text-border-strong">›</span>
-        <span className="font-medium text-text-primary">{t('breadcrumb.deadlines')}</span>
-      </nav>
-
       {/* Header */}
       <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-h1 font-bold text-text-primary">{t('title')}</h1>
-          <p className="mt-1 text-body-sm text-text-muted">
-            {t('subtitle')}
-          </p>
-        </div>
+        <p></p>
         <button
           type="button"
           onClick={() => setShowCreate(!showCreate)}
