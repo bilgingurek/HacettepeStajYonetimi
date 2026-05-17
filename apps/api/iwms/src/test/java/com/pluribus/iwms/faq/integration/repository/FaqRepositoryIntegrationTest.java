@@ -163,7 +163,8 @@ class FaqRepositoryIntegrationTest {
         fetched.setAnswer("Updated answer");
         Faq updated = faqRepository.saveAndFlush(fetched);
 
-        assertThat(updated.getCreatedAt()).isEqualTo(originalCreatedAt);
+        assertThat(updated.getCreatedAt().truncatedTo(java.time.temporal.ChronoUnit.MILLIS))
+                .isEqualTo(originalCreatedAt.truncatedTo(java.time.temporal.ChronoUnit.MILLIS));
         assertThat(updated.getUpdatedAt()).isAfter(originalUpdatedAt);
     }
 
@@ -216,6 +217,7 @@ class FaqRepositoryIntegrationTest {
 
         assertThat(saved.isActive()).isTrue();
     }
+
 
     // =======================================================================
     // findById

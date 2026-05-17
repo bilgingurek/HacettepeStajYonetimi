@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { Languages } from 'lucide-react';
 import { Button } from '../../../components/Button';
 import { InputField } from '../../../components/InputField';
+
 import type { FaqUpsertRequest } from '../../../types/faq';
 
 async function translateText(text: string): Promise<string> {
@@ -76,6 +77,8 @@ export function AdminFaqForm({
   const navigate = useNavigate();
   const [isTranslating, setIsTranslating] = useState(false);
 
+
+
   const {
     register,
     handleSubmit,
@@ -115,7 +118,7 @@ export function AdminFaqForm({
     <form onSubmit={handleSubmit(onFormSubmit)} noValidate>
       <div className="space-y-6">
 
-        {/* Action bar: auto-translate + visibility toggle */}
+        {/* Action bar: auto-translate */}
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -126,16 +129,19 @@ export function AdminFaqForm({
             <Languages size={16} />
             {isTranslating ? t('admin:faq.translating') : t('admin:faq.autoTranslate')}
           </button>
+        </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-body-sm text-text-muted font-sans">{t('admin:faq.visibility')}</span>
-            <div className="flex p-0.5 bg-bg-subtle rounded-full border border-border">
+        {/* Settings row (Visibility only) */}
+        <div className="bg-card rounded-card border border-border p-5 shadow-sm">
+          <div className="flex flex-col gap-form-label-gap max-w-xs">
+            <label className="text-label text-text-primary font-sans">{t('admin:faq.visibility')}</label>
+            <div className="flex p-1 bg-bg-subtle rounded-control border border-border items-center">
               <button
                 type="button"
                 onClick={() => setValue('isActive', true)}
                 className={[
-                  'px-3 py-1 rounded-full text-body-sm font-semibold transition-colors duration-150',
-                  isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
+                  'flex-1 py-2 rounded-control text-body-sm font-semibold transition-all duration-150',
+                  isActive ? 'bg-primary text-primary-fg shadow-sm' : 'text-text-muted hover:text-text-secondary',
                 ].join(' ')}
               >
                 {t('admin:faq.visibilityPublic')}
@@ -144,8 +150,8 @@ export function AdminFaqForm({
                 type="button"
                 onClick={() => setValue('isActive', false)}
                 className={[
-                  'px-3 py-1 rounded-full text-body-sm font-semibold transition-colors duration-150',
-                  !isActive ? 'bg-primary text-primary-fg shadow-xs' : 'text-text-muted hover:text-text-secondary',
+                  'flex-1 py-2 rounded-control text-body-sm font-semibold transition-all duration-150',
+                  !isActive ? 'bg-primary text-primary-fg shadow-sm' : 'text-text-muted hover:text-text-secondary',
                 ].join(' ')}
               >
                 {t('admin:faq.visibilityInternal')}

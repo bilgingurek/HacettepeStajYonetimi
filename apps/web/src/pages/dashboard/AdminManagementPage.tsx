@@ -35,9 +35,9 @@ function QuickAction({ icon, title, desc, onClick }: QuickActionProps) {
 }
 
 export function AdminManagementPage() {
+  const { t } = useTranslation('dashboard');
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const navigate = useNavigate();
-  const { t } = useTranslation('dashboard');
 
   const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: t('overview'), icon: <BookOpen size={16} /> },
@@ -165,3 +165,4 @@ export function AdminManagementPage() {
     </div>
   );
 }
+

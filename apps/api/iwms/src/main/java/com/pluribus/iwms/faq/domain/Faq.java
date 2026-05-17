@@ -41,6 +41,8 @@ public class Faq {
     @Column(name = "answer_tr", columnDefinition = "TEXT")
     private String answerTr;
 
+
+
     @Column(name = "is_active", nullable = false)
     @Builder.Default
     private boolean active = true;

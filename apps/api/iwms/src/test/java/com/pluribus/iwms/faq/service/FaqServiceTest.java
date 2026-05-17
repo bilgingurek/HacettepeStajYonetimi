@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FaqService Unit Tests")
@@ -65,6 +66,8 @@ class FaqServiceTest {
         lenient().when(req.getIsActive()).thenReturn(isActive);
         return req;
     }
+
+
 
     // -----------------------------------------------------------------------
     // getActiveFaqs
@@ -174,6 +177,8 @@ class FaqServiceTest {
             assertThat(result.isActive()).isTrue();
             verify(faqRepository).save(any(Faq.class));
         }
+
+
 
         @Test
         @DisplayName("isActive=null ise varsayılan olarak aktif kaydedilir")
