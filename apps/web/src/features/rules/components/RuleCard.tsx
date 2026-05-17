@@ -1,30 +1,7 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Settings, AlertCircle, CheckCircle } from 'lucide-react';
 import type { RuleConfig, RuleGroup } from '../types';
-
-const RULE_DESCRIPTIONS: Record<string, string> = {
-  MINIMUM_DURATION:
-    'Validates that the internship working days meet the configured minimum threshold.',
-  NO_FIRST_YEAR_INTERNSHIP:
-    'Prevents first-year students from submitting internship applications.',
-  DUPLICATE_ORGANIZATION:
-    'Blocks internship submission at an organization where the student has already completed an internship.',
-  DEADLINE_SUBMISSION_WINDOW:
-    'Enforces a deadline for document submission after the internship end date.',
-  REQUIRED_DOCUMENTS:
-    'Ensures all mandatory documents (Report and Result) are uploaded before submission.',
-  ENGLISH_REPORT:
-    'Validates that the uploaded report is a properly formatted PDF document.',
-};
-
-const RULE_LABELS: Record<string, string> = {
-  MINIMUM_DURATION: 'Minimum Duration',
-  NO_FIRST_YEAR_INTERNSHIP: 'No First-Year Students',
-  DUPLICATE_ORGANIZATION: 'Duplicate Organization',
-  DEADLINE_SUBMISSION_WINDOW: 'Submission Deadline Window',
-  REQUIRED_DOCUMENTS: 'Required Documents',
-  ENGLISH_REPORT: 'Report Validation',
-};
 
 interface Props {
   group: RuleGroup;
@@ -32,10 +9,12 @@ interface Props {
 }
 
 export function RuleCard({ group, onEdit }: Props) {
+  const { t } = useTranslation(['admin']);
   const [expanded, setExpanded] = useState(false);
   const anyEnabled = group.params.some((p) => p.enabled);
-  const label = RULE_LABELS[group.ruleCode] ?? group.ruleCode;
-  const description = RULE_DESCRIPTIONS[group.ruleCode] ?? '';
+  
+  const label = t(`admin:ruleEngine.ruleLabels.${group.ruleCode}`, { defaultValue: group.ruleCode });
+  const description = t(`admin:ruleEngine.ruleDescriptions.${group.ruleCode}`, { defaultValue: '' });
 
   return (
     <div
@@ -64,7 +43,7 @@ export function RuleCard({ group, onEdit }: Props) {
                     : 'bg-surface text-text-muted',
                 ].join(' ')}
               >
-                {anyEnabled ? 'Active' : 'Disabled'}
+                {anyEnabled ? t('admin:ruleEngine.status.active') : t('admin:ruleEngine.status.disabled')}
               </span>
             </div>
             <p className="mt-1 text-body-sm text-text-secondary line-clamp-2">{description}</p>
@@ -76,7 +55,7 @@ export function RuleCard({ group, onEdit }: Props) {
           onClick={() => setExpanded((v) => !v)}
           className="shrink-0 text-caption font-semibold text-primary hover:underline mt-1"
         >
-          {expanded ? 'Collapse' : 'Configure'}
+          {expanded ? t('admin:ruleEngine.actions.collapse') : t('admin:ruleEngine.actions.configure')}
         </button>
       </div>
 
@@ -91,8 +70,8 @@ export function RuleCard({ group, onEdit }: Props) {
               <div className="min-w-0">
                 <p className="text-body-sm font-semibold text-text-primary">{param.parameterKey}</p>
                 <p className="text-caption text-text-muted mt-0.5">
-                  Type: <span className="text-text-secondary">{param.valueType}</span>
-                  {param.updatedBy ? ` · Last updated by ${param.updatedBy}` : ''}
+                  {t('admin:ruleEngine.modal.type')}: <span className="text-text-secondary">{param.valueType}</span>
+                  {param.updatedBy ? ` · ${t('admin:ruleEngine.modal.lastUpdated', { user: param.updatedBy })}` : ''}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-4">
@@ -103,13 +82,13 @@ export function RuleCard({ group, onEdit }: Props) {
                   type="button"
                   onClick={() => onEdit(param)}
                   className="text-caption font-semibold text-primary hover:underline"
-                  title="Edit value"
+                  title={t('admin:ruleEngine.actions.edit')}
                 >
-                  Edit
+                  {t('admin:ruleEngine.actions.edit')}
                 </button>
                 <span
                   className={param.enabled ? 'text-success' : 'text-text-muted'}
-                  title={param.enabled ? 'Enabled' : 'Disabled'}
+                  title={param.enabled ? t('admin:ruleEngine.status.active') : t('admin:ruleEngine.status.disabled')}
                 >
                   {param.enabled ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
                 </span>
@@ -121,3 +100,4 @@ export function RuleCard({ group, onEdit }: Props) {
     </div>
   );
 }
+

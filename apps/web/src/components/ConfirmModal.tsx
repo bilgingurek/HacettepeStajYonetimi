@@ -70,7 +70,7 @@ export function ConfirmModal({
               {cancelText}
             </Button>
             <Button
-              variant="primary"
+              variant={variant === 'danger' ? 'danger' : 'primary'}
               onClick={onConfirm}
               loading={isLoading}
             >

@@ -62,6 +62,8 @@ export function StudentFaqPage() {
   const { t } = useTranslation(['admin']);
   const { token } = useAuth();
 
+
+
   const [openId, setOpenId] = useState<number | null>(null);
 
   const { data: faqs, isLoading, isError } = useQuery({

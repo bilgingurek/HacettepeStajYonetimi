@@ -20,6 +20,7 @@ public class FaqResponse {
     private String questionTr;
     private String answerTr;
 
+
     @JsonProperty("isActive")
     private boolean isActive;
 
@@ -33,6 +34,7 @@ public class FaqResponse {
                 .answer(faq.getAnswer())
                 .questionTr(faq.getQuestionTr())
                 .answerTr(faq.getAnswerTr())
+
                 .isActive(faq.isActive())
                 .createdAt(faq.getCreatedAt())
                 .updatedAt(faq.getUpdatedAt())

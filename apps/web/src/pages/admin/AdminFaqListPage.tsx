@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/useAuth';
 import { getAdminFaqs, hardDeleteFaq } from '../../services/faq';
 import { Button } from '../../components/Button';
+import { ConfirmModal } from '../../components/ConfirmModal';
 import i18n from '../../i18n/i18n';
 
 export function AdminFaqListPage() {
@@ -13,11 +14,18 @@ export function AdminFaqListPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [deletingId, setDeletingId] = useState<number | null>(null);
-
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const { data: faqs, isLoading, isError } = useQuery({
     queryKey: ['admin-faqs'],
     queryFn: () => getAdminFaqs(token!),
     enabled: !!token,
+  });
+
+  const filteredFaqs = faqs?.filter((faq) => {
+    const isTr = i18n.language?.startsWith('tr');
+    const question = (isTr && faq.questionTr ? faq.questionTr : faq.question).toLowerCase();
+    return question.includes(searchTerm.toLowerCase());
   });
 
   const deleteMutation = useMutation({
@@ -25,13 +33,19 @@ export function AdminFaqListPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-faqs'] });
       setDeletingId(null);
+      setIsDeleteModalOpen(false);
     },
   });
 
   function handleDeleteClick(id: number) {
-    if (!window.confirm(t('admin:faq.deleteConfirm'))) return;
     setDeletingId(id);
-    deleteMutation.mutate(id);
+    setIsDeleteModalOpen(true);
+  }
+
+  function handleConfirmDelete() {
+    if (deletingId) {
+      deleteMutation.mutate(deletingId);
+    }
   }
 
   return (
@@ -40,6 +54,20 @@ export function AdminFaqListPage() {
         <Button onClick={() => navigate('/admin/faq/new')}>
           {t('admin:faq.newEntry')}
         </Button>
+      </div>
+
+      {/* Filters bar */}
+      <div className="bg-card p-4 rounded-card border border-border shadow-sm">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-caption font-semibold text-text-muted uppercase">{t('admin:faq.search')}</label>
+          <input
+            type="text"
+            placeholder={t('admin:faq.searchPlaceholder')}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full px-4 py-2 rounded-control border border-border bg-surface text-text-primary text-body focus:outline-none focus:shadow-focus transition-all"
+          />
+        </div>
       </div>
 
       {/* Table card */}
@@ -56,13 +84,13 @@ export function AdminFaqListPage() {
           </div>
         )}
 
-        {!isLoading && !isError && faqs?.length === 0 && (
+        {!isLoading && !isError && filteredFaqs?.length === 0 && (
           <div className="px-6 py-10 text-center text-body text-text-muted">
             {t('admin:faq.emptyState')}
           </div>
         )}
 
-        {!isLoading && !isError && faqs && faqs.length > 0 && (
+        {!isLoading && !isError && filteredFaqs && filteredFaqs.length > 0 && (
           <table className="w-full">
             <thead>
               <tr className="border-b border-border bg-bg-subtle">
@@ -81,7 +109,7 @@ export function AdminFaqListPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {faqs.map((faq) => {
+              {filteredFaqs.map((faq) => {
                 const isTr = i18n.language?.startsWith('tr');
                 const displayQuestion = isTr && faq.questionTr ? faq.questionTr : faq.question;
                 return (
@@ -131,6 +159,18 @@ export function AdminFaqListPage() {
           </table>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title={t('admin:faq.deleteTitle')}
+        description={t('admin:faq.deleteConfirm')}
+        confirmText={t('admin:faq.delete')}
+        cancelText={t('common:cancel')}
+        variant="danger"
+        isLoading={deleteMutation.isPending}
+      />
     </div>
   );
 }
