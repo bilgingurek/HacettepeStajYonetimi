@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/Button";
 import { InputField } from "../../components/InputField";
+import { SelectField } from "../../components/SelectField";
 import {
   createStudentNotification,
   deleteNotificationDispatch,
@@ -576,13 +577,12 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
               >
                 {t("dashboard:notifications.sort.label")}
               </label>
-              <select
+              <SelectField
                 id="notification-manage-sort"
                 value={sortOrder}
                 onChange={(event) =>
                   setSortOrder(event.target.value as "newest" | "oldest")
                 }
-                className="h-10 rounded-control border border-border bg-card px-3 text-body-sm text-text-primary focus:outline-none focus:shadow-focus"
               >
                 <option value="newest">
                   {t("dashboard:notifications.sort.newest")}
@@ -590,7 +590,7 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
                 <option value="oldest">
                   {t("dashboard:notifications.sort.oldest")}
                 </option>
-              </select>
+              </SelectField>
             </div>
           </div>
 

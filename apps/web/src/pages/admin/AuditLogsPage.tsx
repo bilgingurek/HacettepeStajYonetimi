@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/useAuth';
 import { getAuditLogs } from '../../services/audit';
 import type { AuditLog } from '../../types/audit';
+import { SelectField } from '../../components/SelectField';
 import {
   Search, Terminal, ShieldAlert, CheckCircle2, XCircle, 
   Trash2, PlusCircle, RefreshCw, LogIn, ChevronRight, ChevronDown, Database, History, X

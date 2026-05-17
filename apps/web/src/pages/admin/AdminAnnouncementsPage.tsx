@@ -33,10 +33,7 @@ export function AdminAnnouncementsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-h1 text-text-primary">{t('admin:announcements.pageTitle')}</h1>
-        </div>
+      <div className="flex items-center justify-end">
         <Button onClick={() => navigate('/admin/advertisements/new')}>
           <Plus size={16} className="mr-1.5" />
           {t('admin:announcements.newButton')}

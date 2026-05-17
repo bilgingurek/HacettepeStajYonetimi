@@ -107,23 +107,6 @@ export function AdvertisementsPage() {
   return (
     <div className="flex min-h-screen flex-col">
 
-      {/* ── Breadcrumb ── */}
-      <nav className="mb-5 flex items-center gap-1.5 text-xs text-text-muted">
-        <Link to="/student/dashboard" className="hover:text-text-primary transition-colors">
-          {t('common:sidebar.dashboard')}
-        </Link>
-        <span className="text-border-strong">›</span>
-        <span className="font-medium text-text-primary">{t('common:sidebar.advertisements')}</span>
-      </nav>
-
-      {/* ── Page Title ── */}
-      <div className="mb-6">
-        <h1 className="text-h1 font-bold text-text-primary">{t('title')}</h1>
-        <p className="mt-1 text-body-sm text-text-muted">
-          {t('subtitle')}
-        </p>
-      </div>
-
       {/* ── Stats Row ── */}
       <div className="mb-6 flex gap-4">
         <StatCard

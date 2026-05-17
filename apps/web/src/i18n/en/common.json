@@ -21,6 +21,13 @@
   "supportDesc": "Need help with your internship process?",
   "contactAdvisor": "Contact Advisor",
   "back": "Back",
+  "roles": {
+    "student": "Student",
+    "coordinator": "Coordinator",
+    "admin": "Administrator",
+    "supervisor": "Supervisor",
+    "teachingAssistant": "Teaching Assistant"
+  },
   "sidebar": {
     "dashboard": "Dashboard",
     "student-notifications": "Notifications",
@@ -36,6 +43,38 @@
     "admin-user-management": "User Management",
     "student-import": "Student Import",
     "statistics": "Statistics & Reports",
-    "audit-logs": "Audit Logs"
+    "audit-logs": "Audit Logs",
+    "companies": "Companies",
+    "deadlines": "Deadlines",
+    "management": "Management",
+    "internshipPortal": "Internship Portal",
+    "hacettepeUniversity": "Hacettepe University"
+  },
+  "breadcrumb": {
+    "student": "Student",
+    "coordinator": "Coordinator",
+    "admin": "Admin",
+    "supervisor": "Supervisor",
+    "ta": "Teaching Assistant",
+    "dashboard": "Dashboard",
+    "notifications": "Notifications",
+    "createNotification": "Create Notification",
+    "advertisements": "Announcements",
+    "applicationStatus": "Application Status",
+    "applications": "Applications",
+    "history": "History",
+    "faq": "FAQ",
+    "surveys": "Surveys",
+    "deadlines": "Deadlines",
+    "studentImport": "Student Import",
+    "management": "Management",
+    "statistics": "Statistics",
+    "companies": "Companies",
+    "surveyStatistics": "Survey Statistics",
+    "ruleEngine": "Rule Engine",
+    "profile": "Profile",
+    "faqNew": "New FAQ",
+    "advertisementNew": "New Announcement",
+    "detail": "Detail"
   }
 }

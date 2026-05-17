@@ -29,7 +29,6 @@ const iconMap = {
   dashboard: LayoutDashboard,
   notifications: BellRing,
   applications: FileText,
-  documents: FolderOpen,
   history: History,
   faq: HelpCircle,
   advertisements: Megaphone,

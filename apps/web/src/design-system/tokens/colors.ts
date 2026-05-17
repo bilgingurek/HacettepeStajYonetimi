@@ -197,47 +197,47 @@ export const lightColors: ColorTokens = {
 // ---------------------------------------------------------------------------
 
 export const darkColors: ColorTokens = {
-  bg:            '#14131F',
-  bgSubtle:      '#1a1928',
+  bg:            '#1B1B2A',
+  bgSubtle:      '#222235',
 
-  surface:       palette.slate[900],
-  surfaceRaised: palette.slate[800],
-  surfaceMuted:  palette.slate[800],
+  surface:       '#242438',
+  surfaceRaised: '#2B2B42',
+  surfaceMuted:  '#202033',
 
-  card:          palette.slate[900],
-  cardHover:     palette.slate[800],
+  card:          '#26263A',
+  cardHover:     '#303048',
 
-  textPrimary:   palette.slate[100],
-  textSecondary: palette.slate[400],
-  textMuted:     palette.slate[500],
+  textPrimary:   '#F3F4F6',
+  textSecondary: '#CBD5E1',
+  textMuted:     '#94A3B8',
   textInverse:   palette.slate[900],
 
-  border:        palette.slate[800],
-  borderStrong:  palette.slate[700],
+  border:        '#37374F',
+  borderStrong:  '#4A4A66',
 
   primary:           palette.indigo[400],
   primaryHover:      palette.indigo[300],
   primaryForeground: palette.white,
-  primarySubtle:     'rgba(56, 48, 161, 0.15)',
-  primaryMuted:      'rgba(56, 48, 161, 0.25)',
+  primarySubtle:     'rgba(129, 140, 248, 0.14)',
+  primaryMuted:      'rgba(129, 140, 248, 0.24)',
 
   success:       palette.green[500],
   successFg:     palette.green[100],
-  successSubtle: 'rgba(34, 197, 94, 0.12)',
-  successBorder: 'rgba(34, 197, 94, 0.25)',
+  successSubtle: 'rgba(34, 197, 94, 0.14)',
+  successBorder: 'rgba(34, 197, 94, 0.28)',
 
   warning:       palette.amber[500],
   warningFg:     palette.amber[100],
-  warningSubtle: 'rgba(245, 158, 11, 0.12)',
-  warningBorder: 'rgba(245, 158, 11, 0.25)',
+  warningSubtle: 'rgba(245, 158, 11, 0.14)',
+  warningBorder: 'rgba(245, 158, 11, 0.28)',
 
   danger:        palette.red[500],
   dangerFg:      palette.red[100],
-  dangerSubtle:  'rgba(239, 68, 68, 0.12)',
-  dangerBorder:  'rgba(239, 68, 68, 0.25)',
+  dangerSubtle:  'rgba(239, 68, 68, 0.14)',
+  dangerBorder:  'rgba(239, 68, 68, 0.28)',
 
   info:          palette.sky[500],
   infoFg:        palette.sky[100],
-  infoSubtle:    'rgba(14, 165, 233, 0.12)',
-  infoBorder:    'rgba(14, 165, 233, 0.25)',
+  infoSubtle:    'rgba(14, 165, 233, 0.14)',
+  infoBorder:    'rgba(14, 165, 233, 0.28)',
 };

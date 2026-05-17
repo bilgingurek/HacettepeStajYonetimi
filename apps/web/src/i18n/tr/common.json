@@ -21,6 +21,13 @@
   "supportDesc": "Staj sürecinizde yardıma mı ihtiyacınız var?",
   "contactAdvisor": "Danışmanla İletişim",
   "back": "Geri",
+  "roles": {
+    "student": "Öğrenci",
+    "coordinator": "Koordinatör",
+    "admin": "Yönetici",
+    "supervisor": "Danışman",
+    "teachingAssistant": "Araştırma Görevlisi"
+  },
   "sidebar": {
     "dashboard": "Panel",
     "student-notifications": "Bildirimler",
@@ -32,11 +39,42 @@
     "advertisements": "Duyurular",
     "student-surveys": "Anketler",
     "survey-manage": "Anketler",
-    "survey-statistics": "Anket \u0130statistikleri",
+    "survey-statistics": "Anket İstatistikleri",
     "admin-user-management": "Kullanıcı Yönetimi",
     "deadlines": "Son Başvuru Tarihleri",
     "student-import": "Öğrenci Aktar",
     "statistics": "İstatistikler ve Raporlar",
-    "audit-logs": "Denetim Kayıtları"
+    "audit-logs": "Denetim Kayıtları",
+    "companies": "Şirketler",
+    "management": "Yönetim",
+    "internshipPortal": "Staj Portalı",
+    "hacettepeUniversity": "Hacettepe Üniversitesi"
+  },
+  "breadcrumb": {
+    "student": "Öğrenci",
+    "coordinator": "Koordinatör",
+    "admin": "Yönetici",
+    "supervisor": "Danışman",
+    "ta": "Araştırma Görevlisi",
+    "dashboard": "Panel",
+    "notifications": "Bildirimler",
+    "createNotification": "Bildirim Oluştur",
+    "advertisements": "Duyurular",
+    "applicationStatus": "Başvuru Durumu",
+    "applications": "Başvurular",
+    "history": "Geçmiş",
+    "faq": "S.S.S",
+    "surveys": "Anketler",
+    "deadlines": "Son Tarihler",
+    "studentImport": "Öğrenci Aktar",
+    "management": "Yönetim",
+    "statistics": "İstatistikler",
+    "companies": "Şirketler",
+    "surveyStatistics": "Anket İstatistikleri",
+    "ruleEngine": "Kural Motoru",
+    "profile": "Profil",
+    "faqNew": "Yeni S.S.S",
+    "advertisementNew": "Yeni Duyuru",
+    "detail": "Detay"
   }
 }

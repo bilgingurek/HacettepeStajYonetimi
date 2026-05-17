@@ -11,16 +11,11 @@ export function CreateNotificationPage({ role }: CreateNotificationPageProps) {
 
   return (
     <div className="flex flex-col gap-section-gap">
-      <section>
-        <h1 className="text-h1 text-text-primary">
-          {t("notifications.page.title")}
-        </h1>
-        {subtitle ? (
-          <p className="mt-1 text-body-sm text-text-secondary">
-            {subtitle}
-          </p>
-        ) : null}
-      </section>
+      {subtitle ? (
+        <p className="text-body-sm text-text-secondary">
+          {subtitle}
+        </p>
+      ) : null}
 
       <NotificationComposer role={role} />
     </div>

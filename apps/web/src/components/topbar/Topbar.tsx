@@ -16,6 +16,7 @@ import { listMyNotifications } from "../../services/notifications";
 import type { StudentNotification } from "../../types/notification";
 import type { SidebarRole } from "../sidebar/sidebar.config";
 import { LanguageSwitcher } from "../LanguageSwitcher";
+import { DropdownMenu } from "../ui/DropdownMenu";
 
 type MockUser = {
   fullName: string;
@@ -214,7 +215,7 @@ export const Topbar = ({
                 }}
               />
               <span className="text-body-sm text-text-primary">
-                Hacettepe University
+                {t("sidebar.hacettepeUniversity", { ns: "common", defaultValue: "Hacettepe University" })}
               </span>
             </div>
           </div>
@@ -340,65 +341,51 @@ export const Topbar = ({
           </button>
 
           {isDropdownOpen && (
-            <div className="absolute right-0 top-12 z-50 w-64 rounded-card border border-border bg-card p-2 shadow-card">
-              {/* Kullanıcı özeti */}
-              <div className="flex items-center gap-3 rounded-control px-3 py-2">
-                <Avatar initials={currentUser?.initials ?? "U"} size="md" />
-                <div className="min-w-0">
-                  <p className="text-body-sm text-text-primary">
-                    {currentUser?.fullName ?? "Unknown User"}
-                  </p>
-                  <p className="truncate text-caption text-text-muted">
-                    {currentUser?.email ?? "no-email@example.com"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="my-2 h-px bg-border" />
-
-              {/* Profil Bilgileri */}
-              <button
-                type="button"
-                id="topbar-profile-btn"
-                onClick={() => {
-                  setIsDropdownOpen(false);
-                  navigate('/profile');
-                }}
-                className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-body-sm text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
-              >
-                <User size={16} />
-                <span>{t("profile")}</span>
-              </button>
-
-              {/* Mail */}
-              <div className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-body-sm text-text-secondary">
-                <Mail size={16} />
-                <span className="truncate">
-                  {currentUser?.email ?? "no-email@example.com"}
-                </span>
-              </div>
-
-              {/* Theme toggle */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-body-sm text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
-              >
-                {themeMode === "light" ? <Moon size={16} /> : <Sun size={16} />}
-                <span>
-                  {themeMode === "light" ? t("darkMode") : t("lightMode")}
-                </span>
-              </button>
-
-              {/* Log out */}
-              <button
-                type="button"
-                onClick={onLogout}
-                className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-body-sm text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
-              >
-                <LogOut size={16} />
-                <span>{t("logout")}</span>
-              </button>
+            <div className="absolute right-0 top-12 z-50 w-64">
+              <DropdownMenu
+                header={
+                  <div className="flex items-center gap-3 rounded-control px-3 py-2">
+                    <Avatar initials={currentUser?.initials ?? "U"} size="md" />
+                    <div className="min-w-0">
+                      <p className="text-body-sm text-text-primary">
+                        {currentUser?.fullName ?? "Unknown User"}
+                      </p>
+                      <p className="truncate text-caption text-text-muted">
+                        {currentUser?.email ?? "no-email@example.com"}
+                      </p>
+                    </div>
+                  </div>
+                }
+                items={[
+                  {
+                    id: 'profile',
+                    icon: <User size={16} />,
+                    label: t("profile"),
+                    onClick: () => {
+                      setIsDropdownOpen(false);
+                      navigate('/profile');
+                    },
+                  },
+                  {
+                    id: 'email',
+                    icon: <Mail size={16} />,
+                    label: currentUser?.email ?? "no-email@example.com",
+                    infoOnly: true,
+                  },
+                  {
+                    id: 'theme',
+                    icon: themeMode === "light" ? <Moon size={16} /> : <Sun size={16} />,
+                    label: themeMode === "light" ? t("darkMode") : t("lightMode"),
+                    onClick: toggleTheme,
+                  },
+                  {
+                    id: 'logout',
+                    icon: <LogOut size={16} />,
+                    label: t("logout"),
+                    onClick: onLogout,
+                  },
+                ]}
+              />
             </div>
           )}
         </div>

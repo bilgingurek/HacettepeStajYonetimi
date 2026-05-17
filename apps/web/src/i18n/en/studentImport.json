@@ -99,5 +99,33 @@
   "empty": {
     "title": "No students yet",
     "desc": "Add your first student using the button above."
-  }
+  },
+  "table": {
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "studentNumber": "Student No.",
+    "department": "Department",
+    "actions": "Actions"
+  },
+  "filters": {
+    "searchPlaceholder": "Search by name or email...",
+    "allRoles": "All Roles",
+    "allStatuses": "All Statuses",
+    "status": {
+      "ACTIVE": "Active",
+      "PENDING": "Pending",
+      "SUSPENDED": "Suspended"
+    }
+  },
+  "pagination": {
+    "prev": "Previous",
+    "next": "Next",
+    "of": "of",
+    "page": "Page"
+  },
+  "loadingUsers": "Loading users...",
+  "errorLoadingUsers": "Failed to load users.",
+  "noResults": "No users match the current filters."
 }

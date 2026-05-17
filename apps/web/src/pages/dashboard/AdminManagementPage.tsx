@@ -6,34 +6,6 @@ import { RuleEnginePage } from '../../features/rules/pages/RuleEnginePage';
 
 type Tab = 'overview' | 'rules' | 'students';
 
-interface TabConfig {
-  id: Tab;
-  labelKey: string;
-  icon: React.ReactNode;
-  descKey: string;
-}
-
-const TABS: TabConfig[] = [
-  {
-    id: 'overview',
-    labelKey: 'management.tabs.overview.label',
-    icon: <BookOpen size={16} />,
-    descKey: 'management.tabs.overview.desc',
-  },
-  {
-    id: 'rules',
-    labelKey: 'management.tabs.rules.label',
-    icon: <ShieldCheck size={16} />,
-    descKey: 'management.tabs.rules.desc',
-  },
-  {
-    id: 'students',
-    labelKey: 'management.tabs.students.label',
-    icon: <Users size={16} />,
-    descKey: 'management.tabs.students.desc',
-  },
-];
-
 interface QuickActionProps {
   icon: React.ReactNode;
   title: string;
@@ -63,20 +35,18 @@ function QuickAction({ icon, title, desc, onClick }: QuickActionProps) {
 }
 
 export function AdminManagementPage() {
-  const { t } = useTranslation(['admin']);
+  const { t } = useTranslation('dashboard');
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const navigate = useNavigate();
 
+  const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: 'overview', label: t('overview'), icon: <BookOpen size={16} /> },
+    { id: 'rules',    label: t('admin.ruleEngineTitle'), icon: <ShieldCheck size={16} /> },
+    { id: 'students', label: t('admin.studentMgmtTitle'), icon: <Users size={16} /> },
+  ];
+
   return (
     <div className="flex flex-col gap-section-gap">
-      {/* Page header */}
-      <section>
-        <h1 className="text-h1 text-text-primary">{t('admin:management.title')}</h1>
-        <p className="mt-1 text-body-sm text-text-secondary">
-          {t('admin:management.subtitle')}
-        </p>
-      </section>
-
       {/* Tab bar */}
       <nav className="flex gap-1 rounded-card bg-surface p-1 border border-border w-fit">
         {TABS.map((tab) => (
@@ -93,7 +63,7 @@ export function AdminManagementPage() {
             ].join(' ')}
           >
             {tab.icon}
-            {t(`admin:${tab.labelKey}`)}
+            {tab.label}
           </button>
         ))}
       </nav>
@@ -102,21 +72,18 @@ export function AdminManagementPage() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="rounded-card bg-card p-card-padding shadow-card border border-border">
-            <h2 className="text-h3 text-text-primary mb-1">{t('admin:management.quickActions.title')}</h2>
-            <p className="text-body-sm text-text-muted mb-5">
-              {t('admin:management.quickActions.subtitle')}
-            </p>
+            <h2 className="text-h3 text-text-primary mb-5">{t('admin.quickActionsTitle')}</h2>
             <div className="space-y-3">
               <QuickAction
                 icon={<ShieldCheck size={20} />}
-                title={t('admin:management.infoCards.ruleEngine.title')}
-                desc={t('admin:management.infoCards.ruleEngine.desc')}
+                title={t('admin.ruleEngineTitle')}
+                desc={t('admin.ruleEngineDesc')}
                 onClick={() => setActiveTab('rules')}
               />
               <QuickAction
                 icon={<Users size={20} />}
-                title={t('admin:management.infoCards.studentImport.title')}
-                desc={t('admin:management.infoCards.studentImport.desc')}
+                title={t('admin.studentMgmtTitle')}
+                desc={t('admin.studentMgmtDesc')}
                 onClick={() => setActiveTab('students')}
               />
             </div>
@@ -127,37 +94,53 @@ export function AdminManagementPage() {
             <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
               <div className="flex items-center gap-2 mb-2">
                 <ShieldCheck size={16} className="text-primary" />
-                <h2 className="text-h4 text-text-primary">{t('admin:management.infoCards.ruleEngine.title')}</h2>
+                <h2 className="text-h4 text-text-primary">{t('admin.ruleEngineTitle')}</h2>
               </div>
               <p className="text-body-sm text-text-secondary">
-                {t('admin:management.infoCards.ruleEngine.desc')}
+                {t('admin.ruleEngineShortDesc')}
               </p>
               <button
                 type="button"
                 onClick={() => setActiveTab('rules')}
                 className="mt-3 text-caption font-semibold text-primary hover:underline"
               >
-                {t('admin:management.infoCards.ruleEngine.action')}
+                {t('admin.ruleEngineConfigureBtn')}
               </button>
             </div>
 
             <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
               <div className="flex items-center gap-2 mb-2">
                 <Users size={16} className="text-primary" />
-                <h2 className="text-h4 text-text-primary">{t('admin:management.infoCards.studentImport.title')}</h2>
+                <h2 className="text-h4 text-text-primary">{t('admin.studentMgmtTitle')}</h2>
               </div>
               <p className="text-body-sm text-text-secondary">
-                {t('admin:management.infoCards.studentImport.desc')}
+                {t('admin.studentImportFull')}
               </p>
               <button
                 type="button"
                 onClick={() => setActiveTab('students')}
                 className="mt-3 text-caption font-semibold text-primary hover:underline"
               >
-                {t('admin:management.infoCards.studentImport.action')}
+                {t('admin.studentMgmtManageBtn')}
               </button>
             </div>
 
+            <div className="rounded-card border border-border bg-card p-card-padding shadow-card">
+              <div className="flex items-center gap-2 mb-2">
+                <BookOpen size={16} className="text-primary" />
+                <h2 className="text-h4 text-text-primary">{t('admin.violationAuditTitle')}</h2>
+              </div>
+              <p className="text-body-sm text-text-secondary">
+                {t('admin.violationAuditDesc')}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/notifications/create')}
+                className="mt-3 text-caption font-semibold text-primary hover:underline"
+              >
+                {t('admin.createNotificationBtn')}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -166,16 +149,16 @@ export function AdminManagementPage() {
 
       {activeTab === 'students' && (
         <div className="rounded-card bg-card p-card-padding shadow-card border border-border">
-          <h2 className="text-h3 text-text-primary mb-2">{t('admin:management.studentManagement.title')}</h2>
+          <h2 className="text-h3 text-text-primary mb-2">{t('admin.studentMgmtTitle')}</h2>
           <p className="text-body-sm text-text-secondary mb-5">
-            {t('admin:management.studentManagement.desc')}
+            {t('admin.studentMgmtTabDesc')}
           </p>
           <button
             type="button"
             onClick={() => navigate('/admin/student-import')}
             className="rounded-control bg-primary px-5 py-2.5 text-body-sm font-semibold text-white hover:bg-primary/90 transition-colors"
           >
-            {t('admin:management.studentManagement.action')}
+            {t('admin.openStudentImportBtn')}
           </button>
         </div>
       )}

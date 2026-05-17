@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { listMyNotifications, markNotificationAsRead } from "../../services/notifications";
 import { useAuth } from "../../features/auth/useAuth";
+import { SelectField } from "../../components/SelectField";
 import type { StudentNotification } from "../../types/notification";
 
 export function StudentNotificationsPage() {
@@ -142,11 +143,7 @@ export function StudentNotificationsPage() {
 
   return (
     <div className="flex flex-col gap-section-gap">
-      <section>
-        <h1 className="text-h1 text-text-primary">
-          {t("dashboard:notifications.studentPage.title")}
-        </h1>
-      </section>
+      {/* breadcrumb replaces H1 */}
 
       {actionError && (
         <div className="rounded-card border border-danger-border bg-danger-subtle p-card-padding text-body-sm text-danger-fg shadow-card">
@@ -167,13 +164,12 @@ export function StudentNotificationsPage() {
             >
               {t("dashboard:notifications.sort.label")}
             </label>
-            <select
+              <SelectField
               id="student-notification-sort"
               value={sortOrder}
               onChange={(event) =>
                 setSortOrder(event.target.value as "newest" | "oldest")
               }
-              className="h-10 rounded-control border border-border bg-surface px-3 text-body-sm text-text-primary focus:outline-none focus:shadow-focus"
             >
               <option value="newest">
                 {t("dashboard:notifications.sort.newest")}
@@ -181,7 +177,7 @@ export function StudentNotificationsPage() {
               <option value="oldest">
                 {t("dashboard:notifications.sort.oldest")}
               </option>
-            </select>
+            </SelectField>
           </div>
         </div>
 

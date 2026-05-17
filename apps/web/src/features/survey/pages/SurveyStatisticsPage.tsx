@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { SelectField } from '../../../components/SelectField';
 import {
   AlignLeft,
   BarChart2,
@@ -239,9 +240,8 @@ export function SurveyStatisticsPage() {
         </div>
 
         <div className="flex flex-col gap-form-label-gap sm:min-w-64">
-          <label className="text-label text-text-primary">{t('statistics.filterPeriod')}</label>
-          <select
-            className="h-11 rounded-control border border-border bg-surface px-control-padding-x text-body-sm text-text-primary focus:outline-none focus:shadow-focus"
+          <SelectField
+            label={t('statistics.filterPeriod')}
             value={filterPeriod}
             onChange={e => {
               setFilterPeriod(e.target.value);
@@ -254,7 +254,7 @@ export function SurveyStatisticsPage() {
                 {t('admin.table.period')} #{p}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
       </div>
 

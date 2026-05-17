@@ -4,6 +4,8 @@ import type {
     CreateUserRequest,
     CreateStudentApiRequest,
     CreateGenericUserApiRequest,
+    UserListResponse,
+    UserStats,
 } from '../types/studentImport';
 
 // ─── Helper: shared error handling ────────────────────────────────────────────
@@ -83,6 +85,41 @@ export async function createUser(
     if (!res.ok) await handleApiError(res);
 }
 
+
+// ─── User Listing ─────────────────────────────────────────────────────────────
+
+export interface UserListParams {
+    page: number;
+    size: number;
+    search?: string;
+    role?: string;
+    status?: string;
+}
+
+export async function getUserList(params: UserListParams, token: string): Promise<UserListResponse> {
+    const query = new URLSearchParams();
+    query.set('page', String(params.page));
+    query.set('size', String(params.size));
+    if (params.search) query.set('search', params.search);
+    if (params.role) query.set('role', params.role);
+    if (params.status) query.set('status', params.status);
+
+    const res = await fetch(`${API_BASE_URL}/api/coordinator/users?${query}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) throw new Error('serverError');
+    return res.json();
+}
+
+export async function getUserStats(token: string): Promise<UserStats> {
+    const res = await fetch(`${API_BASE_URL}/api/coordinator/users/stats`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) throw new Error('serverError');
+    return res.json();
+}
 
 // ─── Bulk Student Import ───────────────────────────────────────────────────────
 //

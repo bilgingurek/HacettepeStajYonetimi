@@ -14,9 +14,10 @@ interface AddUserDialogProps {
     /** Roles the form should offer — coordinator receives ['STUDENT'], admin all five. */
     allowedRoles: UserManagementRole[];
     isAdmin: boolean;
+    onSuccess?: () => void;
 }
 
-export function AddUserDialog({ isOpen, onClose, allowedRoles, isAdmin }: AddUserDialogProps) {
+export function AddUserDialog({ isOpen, onClose, allowedRoles, isAdmin, onSuccess }: AddUserDialogProps) {
     const { t } = useTranslation('studentImport');
     const [step, setStep] = useState<DialogStep>('choose');
 
@@ -25,6 +26,12 @@ export function AddUserDialog({ isOpen, onClose, allowedRoles, isAdmin }: AddUse
     const handleClose = () => {
         setStep('choose');
         onClose();
+    };
+
+    const handleSuccess = () => {
+        setStep('choose');
+        if (onSuccess) onSuccess();
+        else onClose();
     };
 
     const chooseMethod = isAdmin ? t('adminChooseMethod') : t('chooseMethod');
@@ -132,7 +139,7 @@ export function AddUserDialog({ isOpen, onClose, allowedRoles, isAdmin }: AddUse
                             >
                                 ← {chooseMethod}
                             </button>
-                            <SingleUserForm allowedRoles={allowedRoles} onSuccess={handleClose} />
+                            <SingleUserForm allowedRoles={allowedRoles} onSuccess={handleSuccess} />
                         </>
                     )}
 
