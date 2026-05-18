@@ -81,7 +81,8 @@
     "validationErrors": "Dosyada doğrulama hataları var. Lütfen düzeltin ve tekrar deneyin.",
     "changeFile": "Dosyayı Değiştir",
     "selectedFile": "İçe aktarmaya hazır",
-    "studentImportOnly": "Not: Excel toplu içe aktarma şu an yalnızca Öğrenci hesaplarını desteklemektedir."
+    "studentImportOnly": "Not: Excel toplu içe aktarma şu an yalnızca Öğrenci hesaplarını desteklemektedir.",
+    "downloadXlsxTemplate": "Örnek Excel indir"
   },
   "validation": {
     "firstNameRequired": "Ad alanı zorunludur.",

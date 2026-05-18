@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as XLSX from 'xlsx';
 import {
     UploadCloud,
     FileSpreadsheet,
@@ -7,6 +8,7 @@ import {
     CheckCircle,
     X,
     FolderOpen,
+    Download,
 } from 'lucide-react';
 
 import { importStudentsByExcel } from '../services/studentImportApi';
@@ -113,6 +115,48 @@ export function BulkUserUploadPanel() {
         }
     };
 
+    const handleDownloadSampleXlsx = (e: React.MouseEvent) => {
+        e.stopPropagation();
+
+        const rows = [
+            {
+                student_number: '22123456',
+                first_name: 'Ahmet',
+                last_name: 'Yılmaz',
+                email: 'ahmet.yilmaz@hacettepe.edu.tr',
+                department: 'Computer Engineering',
+                class_year: 3,
+                mandatory_internship_eligibility_status: 'ELIGIBLE',
+            },
+            {
+                student_number: '22123457',
+                first_name: 'Ayşe',
+                last_name: 'Demir',
+                email: 'ayse.demir@hacettepe.edu.tr',
+                department: 'Computer Engineering',
+                class_year: 4,
+                mandatory_internship_eligibility_status: 'NOT_ELIGIBLE',
+            },
+        ];
+
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+
+        worksheet['!cols'] = [
+            { wch: 18 },
+            { wch: 16 },
+            { wch: 16 },
+            { wch: 34 },
+            { wch: 24 },
+            { wch: 12 },
+            { wch: 42 },
+        ];
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Students');
+
+        XLSX.writeFile(workbook, 'student-import-template.xlsx');
+    };
+
     const handleReset = () => {
         setStatus('idle');
         setSelectedFile(null);
@@ -132,13 +176,13 @@ export function BulkUserUploadPanel() {
             {/* ── Success ─────────────────────────────────────────────────────── */}
             {status === 'success' && (
                 <div className="flex items-start gap-3 rounded-card border border-success-subtle bg-success-subtle p-4">
-                    <CheckCircle size={18} className="mt-0.5 shrink-0 text-success" strokeWidth={2} />
+                    <CheckCircle size={18} className="mt-0.5 shrink-0 text-success" strokeWidth={2}/>
                     <div className="flex-1">
                         <p className="text-body-sm font-semibold text-text-primary">
                             {t('upload.successTitle')}
                         </p>
                         <p className="text-body-sm text-text-secondary">
-                            {t('upload.successDesc', { count: importedCount })}
+                            {t('upload.successDesc', {count: importedCount})}
                         </p>
                     </div>
                 </div>
@@ -159,8 +203,10 @@ export function BulkUserUploadPanel() {
 
                     {selectedFile ? (
                         /* ── Selected state ─────────────────────────────── */
-                        <div className="flex items-center gap-4 rounded-card border border-primary bg-primary-subtle p-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-primary/10">
+                        <div
+                            className="flex items-center gap-4 rounded-card border border-primary bg-primary-subtle p-4">
+                            <div
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-primary/10">
                                 <FileSpreadsheet
                                     size={22}
                                     className="text-primary"
@@ -181,7 +227,7 @@ export function BulkUserUploadPanel() {
                                 aria-label="Remove file"
                                 className="flex h-7 w-7 items-center justify-center rounded-control text-text-muted hover:bg-primary/20 hover:text-danger transition-colors"
                             >
-                                <X size={15} strokeWidth={2} />
+                                <X size={15} strokeWidth={2}/>
                             </button>
                         </div>
                     ) : (
@@ -207,9 +253,9 @@ export function BulkUserUploadPanel() {
                                 ].join(' ')}
                             >
                                 {formatError ? (
-                                    <AlertCircle size={28} strokeWidth={1.5} />
+                                    <AlertCircle size={28} strokeWidth={1.5}/>
                                 ) : (
-                                    <UploadCloud size={28} strokeWidth={1.5} />
+                                    <UploadCloud size={28} strokeWidth={1.5}/>
                                 )}
                             </div>
 
@@ -232,7 +278,7 @@ export function BulkUserUploadPanel() {
                                 onClick={handleBrowseClick}
                                 className="flex items-center gap-1.5 rounded-control border border-border bg-surface px-4 py-1.5 text-body-sm font-medium text-text-primary hover:bg-primary hover:border-primary hover:text-white transition-colors duration-150"
                             >
-                                <FolderOpen size={14} strokeWidth={2} />
+                                <FolderOpen size={14} strokeWidth={2}/>
                                 Browse files
                             </button>
                         </div>
@@ -244,7 +290,7 @@ export function BulkUserUploadPanel() {
             {status === 'error' && validationErrors.length > 0 && (
                 <div className="rounded-card border border-danger-subtle bg-danger-subtle p-4">
                     <div className="flex items-center gap-2 mb-3">
-                        <AlertCircle size={16} className="text-danger" strokeWidth={2} />
+                        <AlertCircle size={16} className="text-danger" strokeWidth={2}/>
                         <p className="text-body-sm font-semibold text-danger">
                             {t('upload.validationErrors')}
                         </p>
@@ -262,13 +308,27 @@ export function BulkUserUploadPanel() {
             {/* ── Generic server error ─────────────────────────────────────────── */}
             {status === 'error' && serverError && validationErrors.length === 0 && (
                 <div className="flex items-start gap-3 rounded-card border border-danger-subtle bg-danger-subtle p-4">
-                    <AlertCircle size={16} className="mt-0.5 shrink-0 text-danger" strokeWidth={2} />
+                    <AlertCircle size={16} className="mt-0.5 shrink-0 text-danger" strokeWidth={2}/>
                     <p className="text-body-sm text-danger">{serverError}</p>
                 </div>
             )}
 
             {/* ── Template hint ────────────────────────────────────────────────── */}
-            <p className="text-caption text-text-muted">{t('upload.templateHint')}</p>
+            <div
+                className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3">
+                <p className="text-caption text-text-muted">
+                    {t('upload.templateHint')}
+                </p>
+
+                <button
+                    type="button"
+                    onClick={handleDownloadSampleXlsx}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-border bg-card px-3 py-1.5 text-caption font-medium text-text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                >
+                    <Download size={14} strokeWidth={2}/>
+                    {t('upload.downloadXlsxTemplate')}
+                </button>
+            </div>
 
             {/* ── Actions ─────────────────────────────────────────────────────── */}
             <div className="flex w-full items-center gap-3">
