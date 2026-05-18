@@ -51,7 +51,7 @@ export function ForgotPasswordPage(){
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout showControls>
       {sent ? (
         <>
           <div className="text-center">

@@ -32,6 +32,8 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState<'success' | 'error' | null>(null);
 
   // pendingRoute drives the post-login navigation.
   // We store it in state (not a ref) so the effect below runs reactively
@@ -93,18 +95,40 @@ export function LoginForm() {
         <div className="text-center">
           <div className="text-[2.5rem] mb-3">📧</div>
           <h2 className="text-h3 text-text-primary mb-2">{t('auth:checkYourEmail')}</h2>
-          <p className="text-body text-text-muted leading-normal">
+          <p className="text-body text-text-muted leading-normal mb-1">
             {t('auth:activationEmailSent')}{' '}
             <strong className="text-text-primary">{pendingEmail}</strong>
           </p>
         </div>
 
+        {resendStatus === 'success' && (
+          <div className="bg-success-subtle border border-success-border rounded-control px-[14px] py-[10px] text-body text-success-fg font-sans text-center">
+            {t('auth:activationEmailResent')}
+          </div>
+        )}
+
+        {resendStatus === 'error' && (
+          <div className="bg-danger-subtle border border-danger-border rounded-control px-[14px] py-[10px] text-body text-danger-fg font-sans text-center">
+            {t('auth:activationEmailResendFailed')}
+          </div>
+        )}
+
         <Button
           variant="secondary"
           fullWidth
           type="button"
+          loading={isResending}
           onClick={async () => {
-            try { await initiateApi(pendingEmail); } catch { /* silent */ }
+            setIsResending(true);
+            setResendStatus(null);
+            try {
+              await initiateApi(pendingEmail);
+              setResendStatus('success');
+            } catch (err) {
+              setResendStatus('error');
+            } finally {
+              setIsResending(false);
+            }
           }}
         >
           {t('auth:resendActivation')}
@@ -112,7 +136,10 @@ export function LoginForm() {
 
         <button
           type="button"
-          onClick={() => setPendingEmail(null)}
+          onClick={() => {
+            setPendingEmail(null);
+            setResendStatus(null);
+          }}
           className="bg-transparent border-none text-primary hover:text-primary-hover text-body cursor-pointer font-sans text-center p-0 font-medium transition-colors duration-150"
         >
           ← {t('auth:backToLogin')}

@@ -26,6 +26,8 @@ export function SupervisorLoginForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isOtpSent, setIsOtpSent] = useState(false); // İkinci aşamaya geçiş kontrolü
   const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState<'success' | 'error' | null>(null);
 
   useEffect(() => {
     if (user && pendingRoute) {
@@ -47,6 +49,7 @@ export function SupervisorLoginForm() {
   // AŞAMA 1 & 2 Yönetimi
   async function onSubmit(data: SupervisorFormData) {
     setServerError(null);
+    setResendStatus(null);
     try {
       if (!isOtpSent) {
         // 1. ADIM: Email gönder ve kod talep et
@@ -97,13 +100,39 @@ export function SupervisorLoginForm() {
           labelRight={
             <button
               type="button"
-              onClick={() => requestSupervisorCode(getValues('email'))}
-              className="bg-transparent border-none text-primary text-body-sm font-medium cursor-pointer p-0 font-sans"
+              disabled={isResending}
+              onClick={async () => {
+                if (isResending) return;
+                setIsResending(true);
+                setResendStatus(null);
+                try {
+                  await requestSupervisorCode(getValues('email'));
+                  setResendStatus('success');
+                } catch {
+                  setResendStatus('error');
+                } finally {
+                  setIsResending(false);
+                }
+              }}
+              className="bg-transparent border-none text-primary text-body-sm font-medium cursor-pointer p-0 font-sans disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
             >
+              {isResending && <span className="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />}
               {t('auth:resendCode')}
             </button>
           }
         />
+      )}
+
+      {resendStatus === 'success' && (
+        <div className="bg-success-subtle border border-success-border rounded-control px-[14px] py-[10px] text-body text-success-fg font-sans text-center">
+          {t('auth:codeResent')}
+        </div>
+      )}
+
+      {resendStatus === 'error' && (
+        <div className="bg-danger-subtle border border-danger-border rounded-control px-[14px] py-[10px] text-body text-danger-fg font-sans text-center">
+          {t('auth:codeResendFailed')}
+        </div>
       )}
 
       {serverError && (
@@ -119,7 +148,10 @@ export function SupervisorLoginForm() {
       {isOtpSent && (
         <button
           type="button"
-          onClick={() => setIsOtpSent(false)}
+          onClick={() => {
+            setIsOtpSent(false);
+            setResendStatus(null);
+          }}
           className="bg-transparent border-none text-text-muted text-body cursor-pointer font-sans text-center p-0"
         >
           ← {t('auth:changeEmail')}

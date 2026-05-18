@@ -21,6 +21,8 @@ export function RegisterPage() {
   const [sent, setSent] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [serverError, setServerError] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState<'success' | 'error' | null>(null);
 
   const {
     register,
@@ -47,18 +49,40 @@ export function RegisterPage() {
           <div className="text-center">
             <div className="text-[2.5rem] mb-3">📧</div>
             <h2 className="text-h3 text-text-primary mb-2">{t('auth:checkYourEmail')}</h2>
-            <p className="text-body text-text-muted leading-normal">
+            <p className="text-body text-text-muted leading-normal mb-1">
               {t('auth:activationEmailSent')}{' '}
               <strong className="text-text-primary">{submittedEmail}</strong>
             </p>
           </div>
 
+          {resendStatus === 'success' && (
+            <div className="bg-success-subtle border border-success-border rounded-control px-[14px] py-[10px] text-body text-success-fg text-center">
+              {t('auth:activationEmailResent')}
+            </div>
+          )}
+
+          {resendStatus === 'error' && (
+            <div className="bg-danger-subtle border border-danger-border rounded-control px-[14px] py-[10px] text-body text-danger-fg text-center">
+              {t('auth:activationEmailResendFailed')}
+            </div>
+          )}
+
           <Button
             variant="secondary"
             fullWidth
             type="button"
+            loading={isResending}
             onClick={async () => {
-              try { await initiateLogin(submittedEmail); } catch { /* silent */ }
+              setIsResending(true);
+              setResendStatus(null);
+              try {
+                await initiateLogin(submittedEmail);
+                setResendStatus('success');
+              } catch (err) {
+                setResendStatus('error');
+              } finally {
+                setIsResending(false);
+              }
             }}
           >
             {t('auth:resendActivation')}
@@ -66,7 +90,10 @@ export function RegisterPage() {
 
           <button
             type="button"
-            onClick={() => navigate('/login')}
+            onClick={() => {
+              navigate('/login');
+              setResendStatus(null);
+            }}
             className="bg-transparent border-none text-primary hover:text-primary-hover text-body cursor-pointer font-sans text-center p-0 font-medium transition-colors duration-150"
           >
             ← {t('auth:backToLogin')}
