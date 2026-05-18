@@ -204,6 +204,30 @@ export function AppRouter() {
                     }
                 />
                 <Route
+                    path="/coordinator/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <StudentFaqPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/supervisor/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
+                            <StudentFaqPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/ta/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['TEACHING_ASSISTANT']}>
+                            <StudentFaqPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
                     path="/ta/dashboard"
                     element={
                         <RoleProtectedRoute allowedRoles={['TEACHING_ASSISTANT']}>
