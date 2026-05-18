@@ -267,13 +267,13 @@ class InternshipReviewServiceTest {
         }
 
         @Test
-        @DisplayName("APPROVED kararı statüyü APPROVED yapar")
-        void approveDecision_transitionsToApproved() {
+        @DisplayName("APPROVED kararı statüyü COMPLETED yapar (supervisor zaten imzaladı)")
+        void approveDecision_transitionsToCompleted() {
             ReviewDecisionRequest req = reviewRequest(ReviewDecision.APPROVED, "Looks good.");
 
             service.submitReview(100L, req, REVIEWER_EMAIL);
 
-            assertThat(internship.getCurrentStatus()).isEqualTo(InternshipStatus.APPROVED);
+            assertThat(internship.getCurrentStatus()).isEqualTo(InternshipStatus.COMPLETED);
             verify(internshipRepository).save(internship);
         }
 

@@ -321,7 +321,7 @@ class StudentInternshipApplicationServiceTest {
     // ── submitDocuments ───────────────────────────────────────────────────────
 
     @Test
-    void submitDocuments_rulesPass_transitionsToUnderReview() {
+    void submitDocuments_rulesPass_transitionsToWaitingCompanyConfirmation() {
         when(internshipRepository.findById(INTERNSHIP_ID)).thenReturn(Optional.of(internship));
         when(ruleContextFactory.buildForSubmission(internship)).thenReturn(mock(RuleContext.class));
         when(ruleEngineService.evaluate(any(RuleContext.class), eq(RulePhase.APPLICATION))).thenReturn(passingRules());
@@ -333,7 +333,9 @@ class StudentInternshipApplicationServiceTest {
         SubmitDocumentsRequest req = new SubmitDocumentsRequest(true, true);
         InternshipDetailsResponse result = service.submitDocuments(EMAIL, INTERNSHIP_ID, req);
 
-        verify(internshipRepository, atLeastOnce()).save(argThat(i -> i.getCurrentStatus() == InternshipStatus.UNDER_REVIEW));
+        // New workflow: submit -> supervisor queue, then UNDER_REVIEW after supervisor signs.
+        verify(internshipRepository, atLeastOnce())
+                .save(argThat(i -> i.getCurrentStatus() == InternshipStatus.WAITING_COMPANY_CONFIRMATION));
     }
 
     @Test

@@ -324,8 +324,10 @@ public class StudentInternshipApplicationService {
                     .build();
         }
 
-        // All rules passed (or warnings only) — advance to UNDER_REVIEW
-        internship.setCurrentStatus(InternshipStatus.UNDER_REVIEW);
+        // All rules passed (or warnings only) — advance to supervisor's queue.
+        // Workflow: WAITING_COMPANY_CONFIRMATION → (supervisor signs evaluation) →
+        // UNDER_REVIEW → (coordinator approves) → COMPLETED.
+        internship.setCurrentStatus(InternshipStatus.WAITING_COMPANY_CONFIRMATION);
         internshipRepository.save(internship);
 
         var baseResponse = details(email, internshipId);
