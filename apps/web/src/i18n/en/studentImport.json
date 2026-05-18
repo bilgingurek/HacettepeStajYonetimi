@@ -81,7 +81,8 @@
     "validationErrors": "The file contains validation errors. Please fix them and try again.",
     "changeFile": "Change File",
     "selectedFile": "Ready to import",
-    "studentImportOnly": "Note: Excel bulk import currently supports Student accounts only."
+    "studentImportOnly": "Note: Excel bulk import currently supports Student accounts only.",
+    "downloadXlsxTemplate": "Download sample Excel"
   },
   "validation": {
     "firstNameRequired": "First name is required.",
