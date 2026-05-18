@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
-import i18n from '../../i18n/i18n';
 import { useAuth } from '../../features/auth/useAuth';
 import { getActiveFaqs } from '../../services/faq';
 import type { FaqResponse } from '../../types/faq';
@@ -15,9 +14,8 @@ function FaqItem({ faq, index, isOpen, onToggle }: { faq: FaqResponse; index: nu
     return () => clearTimeout(timeout);
   }, [index]);
 
-  const isTr = i18n.language?.startsWith('tr');
-  const question = isTr && faq.questionTr ? faq.questionTr : faq.question;
-  const answer = isTr && faq.answerTr ? faq.answerTr : faq.answer;
+  const question = faq.question;
+  const answer = faq.answer;
 
   return (
     <div

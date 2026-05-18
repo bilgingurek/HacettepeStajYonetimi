@@ -13,9 +13,6 @@ export interface FaqResponse {
 export interface FaqUpsertRequest {
   question: string;
   answer: string;
-  questionTr?: string;
-  answerTr?: string;
-
   isActive: boolean;
 }
 
