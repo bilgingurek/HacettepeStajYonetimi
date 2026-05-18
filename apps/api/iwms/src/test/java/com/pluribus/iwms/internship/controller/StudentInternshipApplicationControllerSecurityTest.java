@@ -194,7 +194,10 @@ class StudentInternshipApplicationControllerSecurityTest {
                   "title": "Updated Title",
                   "startDate": "2025-06-01",
                   "endDate": "2025-08-31",
-                  "workingDays": 60
+                  "workingDays": 60,
+                  "supervisorEmail": "supervisor@test.com",
+                  "supervisorName": "John Doe",
+                  "companyName": "Acme Corp"
                 }
                 """;
 
@@ -208,7 +211,7 @@ class StudentInternshipApplicationControllerSecurityTest {
     @WithMockUser(roles = "ADMIN")
     void admin_cannot_update_student_internship() throws Exception {
         String body = """
-                {"title": "Title", "startDate": "2025-06-01", "endDate": "2025-08-31", "workingDays": 60}
+                {"title": "Title", "startDate": "2025-06-01", "endDate": "2025-08-31", "workingDays": 60, "supervisorEmail": "supervisor@test.com", "supervisorName": "John Doe", "companyName": "Acme Corp"}
                 """;
         mockMvc.perform(put("/api/student/internship-applications/1")
                         .contentType(MediaType.APPLICATION_JSON)

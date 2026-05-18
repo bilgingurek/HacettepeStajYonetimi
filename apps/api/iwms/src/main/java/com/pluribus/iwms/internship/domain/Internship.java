@@ -53,6 +53,15 @@ public class Internship {
     @Column(name = "working_days")
     private Integer workingDays;
 
+    @Column(name = "supervisor_email")
+    private String supervisorEmail;
+
+    @Column(name = "supervisor_name")
+    private String supervisorName;
+
+    @Column(name = "company_name")
+    private String companyName;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "current_status", nullable = false)
     @Builder.Default

@@ -10,6 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.pluribus.iwms.auth.domain.SupervisorAccessCode;
 import com.pluribus.iwms.auth.domain.User;
+import com.pluribus.iwms.auth.domain.Role;
+import com.pluribus.iwms.auth.domain.RoleName;
+import com.pluribus.iwms.auth.domain.UserRole;
+import com.pluribus.iwms.auth.domain.AccountStatus;
 import com.pluribus.iwms.auth.dto.request.SupervisorLoginRequest;
 import com.pluribus.iwms.auth.dto.response.AuthResponse;
 import com.pluribus.iwms.auth.exception.InvalidCredentialsException;
@@ -117,9 +121,27 @@ public class SupervisorAuthService {
             throw new InvalidCredentialsException("Invalid code.");
         }
 
-        // Kullanıcıyı bul (rollerle birlikte yükle)
-        User user = userRepository.findByEmailWithRoles(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
+        // Construct in-memory/mock User, Role, and UserRole to bypass database query
+        User user = User.builder()
+                .id(-access.getId()) // Use negative ID based on access code ID to avoid collisions
+                .email(email)
+                .firstName("Supervisor")
+                .lastName("")
+                .accountStatus(AccountStatus.ACTIVE)
+                .enabled(true)
+                .build();
+
+        Role supervisorRole = Role.builder()
+                .id(-1L)
+                .name(RoleName.SUPERVISOR)
+                .build();
+
+        UserRole userRole = UserRole.builder()
+                .user(user)
+                .role(supervisorRole)
+                .build();
+
+        user.setUserRoles(java.util.Set.of(userRole));
 
         // Kodu "kullanıldı" olarak işaretle
         access.setUsed(true);

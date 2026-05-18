@@ -142,6 +142,9 @@ export function ApplicationDetailPage() {
               <InfoField label={t('appDetail.startDateLabel')} value={detail.startDate} />
               <InfoField label={t('appDetail.endDateLabel')} value={detail.endDate} />
               <InfoField label={t('appDetail.workingDaysLabel')} value={detail.workingDays} />
+              <InfoField label="Supervisor Email" value={detail.supervisorEmail} />
+              <InfoField label="Supervisor Name" value={detail.supervisorName} />
+              <InfoField label="Company Name" value={detail.companyName} />
               <InfoField
                 label={t('review.tableSubmitted')}
                 value={new Date(detail.submittedAt).toLocaleDateString()}

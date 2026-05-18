@@ -34,6 +34,9 @@ export function FinalReviewCard({ data }: Props) {
         <Field label="Start Date" value={data.startDate} />
         <Field label="End Date" value={data.endDate} />
         <Field label="Working Days" value={data.workingDays} />
+        <Field label="Supervisor Email" value={data.supervisorEmail} />
+        <Field label="Supervisor Name" value={data.supervisorName} />
+        <Field label="Company Name" value={data.companyName} />
       </div>
 
       <div className="mt-5 flex items-center gap-2 rounded-control bg-surface px-4 py-3">

@@ -21,6 +21,25 @@ function isPdf(file: File) {
   return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 }
 
+function calculateWeekdays(startStr: string, endStr: string): number {
+  if (!startStr || !endStr) return 0;
+  const start = new Date(startStr);
+  const end = new Date(endStr);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
+  if (start > end) return 0;
+
+  let count = 0;
+  const cur = new Date(start);
+  while (cur <= end) {
+    const day = cur.getDay();
+    if (day !== 0 && day !== 6) { // Not Sunday (0) and not Saturday (6)
+      count++;
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  return count;
+}
+
 export function StudentInternshipReportUploadPage() {
   const { t } = useTranslation(['applications']);
   const navigate = useNavigate();
@@ -29,6 +48,7 @@ export function StudentInternshipReportUploadPage() {
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [reportEnglish, setReportEnglish] = useState(false);
@@ -37,6 +57,9 @@ export function StudentInternshipReportUploadPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [workingDays, setWorkingDays] = useState<number | ''>('');
+  const [supervisorEmail, setSupervisorEmail] = useState('');
+  const [supervisorName, setSupervisorName] = useState('');
+  const [companyName, setCompanyName] = useState('');
 
   const reportInputRef = useRef<HTMLInputElement | null>(null);
   const resultInputRef = useRef<HTMLInputElement | null>(null);
@@ -64,20 +87,38 @@ export function StudentInternshipReportUploadPage() {
         setStartDate(res.startDate ?? '');
         setEndDate(res.endDate ?? '');
         setWorkingDays(res.workingDays ?? '');
+        setSupervisorEmail(res.supervisorEmail ?? '');
+        setSupervisorName(res.supervisorName ?? '');
+        setCompanyName(res.companyName ?? '');
       })
       .catch((e) => setError(String(e?.message ?? 'serverError')))
       .finally(() => setLoading(false));
   }, [internshipId, navigate]);
+
+  useEffect(() => {
+    if (startDate && endDate) {
+      const weekdays = calculateWeekdays(startDate, endDate);
+      setWorkingDays(weekdays);
+    } else {
+      setWorkingDays('');
+    }
+  }, [startDate, endDate]);
 
   async function saveProgress() {
     if (!internshipId) return;
 
     setSaving(true);
     setError(null);
+    setSuccess(null);
     try {
       const wd = typeof workingDays === 'string' ? Number(workingDays) : workingDays;
-      if (!title.trim() || !startDate || !endDate || !wd) {
+      if (!title.trim() || !startDate || !endDate || !wd || !supervisorEmail.trim() || !supervisorName.trim() || !companyName.trim()) {
         setError('internshipDetailsIncomplete');
+        return;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(supervisorEmail)) {
+        setError('invalidEmailFormat');
         return;
       }
       if (wd < 20) {
@@ -93,8 +134,15 @@ export function StudentInternshipReportUploadPage() {
         startDate,
         endDate,
         workingDays: wd,
+        supervisorEmail,
+        supervisorName,
+        companyName,
       });
       setData(res);
+      setSuccess('progressSavedSuccessfully');
+      setTimeout(() => {
+        setSuccess(null);
+      }, 4000);
     } catch (e: unknown) {
       setError(String((e as { message?: unknown })?.message ?? 'serverError'));
     } finally {
@@ -114,6 +162,7 @@ export function StudentInternshipReportUploadPage() {
     }
 
     setError(null);
+    setSuccess(null);
     try {
       const res = await uploadInternshipDocument(internshipId, type, file);
       setData(res);
@@ -129,10 +178,16 @@ export function StudentInternshipReportUploadPage() {
 
     setSubmitting(true);
     setError(null);
+    setSuccess(null);
     try {
       const wd = typeof workingDays === 'string' ? Number(workingDays) : workingDays;
-      if (!title.trim() || !startDate || !endDate || !wd) {
+      if (!title.trim() || !startDate || !endDate || !wd || !supervisorEmail.trim() || !supervisorName.trim() || !companyName.trim()) {
         setError('internshipDetailsIncomplete');
+        return;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(supervisorEmail)) {
+        setError('invalidEmailFormat');
         return;
       }
       if (wd < 20) {
@@ -149,6 +204,9 @@ export function StudentInternshipReportUploadPage() {
         startDate,
         endDate,
         workingDays: wd,
+        supervisorEmail,
+        supervisorName,
+        companyName,
       });
 
       const res = await submitInternshipDocuments(internshipId, {
@@ -231,6 +289,17 @@ export function StudentInternshipReportUploadPage() {
         </div>
       )}
 
+      {success && (
+        <div className="rounded-card bg-success-subtle p-card-padding border border-success-border animate-fade-in">
+          <div className="flex items-start gap-3 animate-pulse-subtle">
+            <Check size={18} className="mt-0.5 text-success-fg" />
+            <p className="text-body-sm font-medium text-success-fg">
+              {t('applications:reportUpload.status.progressSaved', 'Progress saved successfully!')}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Internship info form */}
       <section className="rounded-card bg-card p-card-padding shadow-card">
         <div className="mb-5">
@@ -246,14 +315,22 @@ export function StudentInternshipReportUploadPage() {
             placeholder="e.g., Software Engineering Internship"
             disabled={data?.deadlinePassed}
           />
-          <InputField
-            label={t('applications:reportUpload.fields.workingDays')}
-            value={workingDays}
-            onChange={(e) => setWorkingDays(e.target.value === '' ? '' : Number(e.target.value))}
-            type="number"
-            min={20}
-            disabled={data?.deadlinePassed}
-          />
+          <div className="flex flex-col gap-2">
+            <span className="text-body-sm font-semibold text-text-secondary">
+              {t('applications:reportUpload.fields.workingDays')}
+            </span>
+            <div className="flex h-[42px] items-center justify-between rounded-control border border-border bg-surface px-4 shadow-sm select-none">
+              <span className="text-body-sm font-medium text-text-primary">
+                {startDate && endDate ? `${workingDays} Days` : 'Please select dates'}
+              </span>
+              <span className={[
+                'rounded-badge px-2 py-0.5 text-micro font-bold',
+                workingDays && workingDays >= 20 ? 'bg-success-subtle text-success-fg' : 'bg-danger-subtle text-danger-fg'
+              ].join(' ')}>
+                {workingDays && workingDays >= 20 ? 'Valid' : 'Min 20 days required'}
+              </span>
+            </div>
+          </div>
           <InputField
             label={t('applications:reportUpload.fields.startDate')}
             value={startDate}
@@ -268,17 +345,31 @@ export function StudentInternshipReportUploadPage() {
             type="date"
             disabled={data?.deadlinePassed}
           />
+          <InputField
+            label="Supervisor Email"
+            value={supervisorEmail}
+            onChange={(e) => setSupervisorEmail(e.target.value)}
+            type="email"
+            placeholder="e.g., supervisor@company.com"
+            disabled={data?.deadlinePassed}
+          />
+          <InputField
+            label="Supervisor Name"
+            value={supervisorName}
+            onChange={(e) => setSupervisorName(e.target.value)}
+            placeholder="e.g., John Doe"
+            disabled={data?.deadlinePassed}
+          />
+          <InputField
+            label="Company Name"
+            value={companyName}
+            onChange={(e) => setCompanyName(e.target.value)}
+            placeholder="e.g., Acme Corporation"
+            disabled={data?.deadlinePassed}
+          />
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => navigate('/student/applications')}
-            disabled={saving || submitting}
-          >
-            {t('applications:reportUpload.actions.previous')}
-          </Button>
           <Button
             type="button"
             variant="secondary"
@@ -527,7 +618,15 @@ export function StudentInternshipReportUploadPage() {
         </div>
       </section>
 
-      <footer className="flex items-center justify-end gap-3 pt-2">
+      <footer className="flex items-center justify-between pt-2">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => navigate('/student/applications')}
+          disabled={saving || submitting}
+        >
+          {t('applications:reportUpload.actions.previous')}
+        </Button>
         <Button
           type="button"
           variant="primary"
@@ -544,6 +643,9 @@ export function StudentInternshipReportUploadPage() {
             !workingDays ||
             Number(workingDays) < 20 ||
             startDate > endDate ||
+            !supervisorEmail.trim() ||
+            !supervisorName.trim() ||
+            !companyName.trim() ||
             !disclaimerAccepted ||
             !reportEnglish
           }
