@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { History } from 'lucide-react';
 import { getInternshipHistory, type InternshipHistoryItem, type InternshipStatus } from '../../../../services/studentHistory';
@@ -33,6 +34,7 @@ function formatRange(start: string | null, end: string | null) {
 
 export function InternshipHistoryPage() {
   const { t } = useTranslation('dashboard');
+  const navigate = useNavigate();
 
   const [items, setItems] = useState<InternshipHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -92,6 +94,9 @@ export function InternshipHistoryPage() {
                 <th className="px-6 py-3 text-left text-caption text-text-muted font-semibold uppercase tracking-wider w-36">
                   {t('history.tableReviewedAt')}
                 </th>
+                <th className="px-6 py-3 text-right text-caption text-text-muted font-semibold uppercase tracking-wider w-28">
+                  {t('history.tableActions')}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -136,6 +141,15 @@ export function InternshipHistoryPage() {
                   </td>
                   <td className="px-6 py-4 text-body-sm text-text-muted">
                     {formatDate(item.reviewedAt)}
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/student/history/${item.internshipId}`)}
+                      className="text-body-sm font-semibold text-primary hover:underline"
+                    >
+                      {t('history.actionView')}
+                    </button>
                   </td>
                 </tr>
               ))}

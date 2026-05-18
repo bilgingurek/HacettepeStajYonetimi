@@ -7,6 +7,7 @@ import com.pluribus.iwms.common.config.SecurityConfig;
 import com.pluribus.iwms.internship.domain.enums.CourseCode;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
 import com.pluribus.iwms.internship.domain.enums.ReviewDecision;
+import com.pluribus.iwms.internship.dto.InternshipHistoryDetailResponse;
 import com.pluribus.iwms.internship.dto.InternshipHistoryItemResponse;
 import com.pluribus.iwms.internship.service.StudentInternshipHistoryService;
 import jakarta.servlet.FilterChain;
@@ -27,6 +28,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -46,6 +48,30 @@ class StudentInternshipHistoryControllerSecurityTest {
     @MockitoBean private JwtAuthFilter jwtAuthFilter;
 
     private static final String HISTORY_URL = "/api/student/internships/history";
+    private static final String HISTORY_DETAIL_URL = "/api/student/internships/history/1";
+
+    private InternshipHistoryDetailResponse historyDetail() {
+        return InternshipHistoryDetailResponse.builder()
+                .internshipId(1L)
+                .courseCode(CourseCode.BBM325)
+                .title("Backend Internship")
+                .startDate(LocalDate.of(2026, 6, 1))
+                .endDate(LocalDate.of(2026, 8, 1))
+                .workingDays(45)
+                .status(InternshipStatus.COMPLETED)
+                .companyName("TechCo")
+                .supervisorName("Hasan Ozturk")
+                .supervisorEmail("supervisor@cs.edu")
+                .reportUploaded(true)
+                .reportFileName("report.pdf")
+                .resultUploaded(false)
+                .submittedAt(Instant.parse("2026-04-26T10:00:00Z"))
+                .reviewDecision(ReviewDecision.APPROVED)
+                .reviewMessage("Looks good.")
+                .reviewerEmail("coordinator@cs.edu")
+                .reviewedAt(Instant.parse("2026-04-25T10:00:00Z"))
+                .build();
+    }
 
     private InternshipHistoryItemResponse historyItem() {
         return InternshipHistoryItemResponse.builder()
@@ -76,6 +102,7 @@ class StudentInternshipHistoryControllerSecurityTest {
         }).when(jwtAuthFilter).doFilter(any(), any(), any());
 
         when(historyService.getHistory(any())).thenReturn(List.of(historyItem()));
+        when(historyService.getHistoryDetail(any(), anyLong())).thenReturn(historyDetail());
     }
 
     @Test
@@ -123,5 +150,53 @@ class StudentInternshipHistoryControllerSecurityTest {
     @DisplayName("Auth yoksa → 403")
     void unauthenticated_cannotGetHistory() throws Exception {
         mockMvc.perform(get(HISTORY_URL)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "STUDENT")
+    @DisplayName("STUDENT history detail alabilir → 200 + DTO alanları")
+    void student_canGetHistoryDetail() throws Exception {
+        mockMvc.perform(get(HISTORY_DETAIL_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.internshipId").value(1))
+                .andExpect(jsonPath("$.courseCode").value("BBM325"))
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.companyName").value("TechCo"))
+                .andExpect(jsonPath("$.reportUploaded").value(true))
+                .andExpect(jsonPath("$.reviewDecision").value("APPROVED"));
+    }
+
+    @Test
+    @WithMockUser(roles = "COORDINATOR")
+    @DisplayName("COORDINATOR history detail alamaz → 403")
+    void coordinator_cannotGetHistoryDetail() throws Exception {
+        mockMvc.perform(get(HISTORY_DETAIL_URL)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "TEACHING_ASSISTANT")
+    @DisplayName("TEACHING_ASSISTANT history detail alamaz → 403")
+    void teachingAssistant_cannotGetHistoryDetail() throws Exception {
+        mockMvc.perform(get(HISTORY_DETAIL_URL)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("ADMIN history detail alamaz → 403")
+    void admin_cannotGetHistoryDetail() throws Exception {
+        mockMvc.perform(get(HISTORY_DETAIL_URL)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "SUPERVISOR")
+    @DisplayName("SUPERVISOR history detail alamaz → 403")
+    void supervisor_cannotGetHistoryDetail() throws Exception {
+        mockMvc.perform(get(HISTORY_DETAIL_URL)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Detail auth yoksa → 403")
+    void unauthenticated_cannotGetHistoryDetail() throws Exception {
+        mockMvc.perform(get(HISTORY_DETAIL_URL)).andExpect(status().isForbidden());
     }
 }
