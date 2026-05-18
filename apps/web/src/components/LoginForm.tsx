@@ -113,7 +113,7 @@ export function LoginForm() {
         <button
           type="button"
           onClick={() => setPendingEmail(null)}
-          className="bg-transparent border-none text-text-muted text-body cursor-pointer font-sans text-center p-0"
+          className="bg-transparent border-none text-primary hover:text-primary-hover text-body cursor-pointer font-sans text-center p-0 font-medium transition-colors duration-150"
         >
           ← {t('auth:backToLogin')}
         </button>

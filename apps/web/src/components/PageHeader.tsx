@@ -18,18 +18,7 @@ export function PageHeader() {
     >
       <button
         onClick={() => navigate(-1)}
-        style={{
-          background: 'none',
-          border: 'none',
-          color: 'var(--color-text-muted)',
-          fontSize: '0.875rem',
-          cursor: 'pointer',
-          fontFamily: 'var(--font-sans)',
-          padding: 0,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '4px',
-        }}
+        className="bg-transparent border-none text-primary hover:text-primary-hover text-body-sm font-semibold cursor-pointer font-sans p-0 flex items-center gap-1 transition-colors duration-150"
       >
         ← {t('auth:backToLogin')}
       </button>
