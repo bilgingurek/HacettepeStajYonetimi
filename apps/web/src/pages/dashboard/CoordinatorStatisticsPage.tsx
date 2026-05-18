@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { BarChart2, AlertTriangle, Download, FileDown } from 'lucide-react';
 import { getInternshipStatistics, exportStatisticsToCsv } from '../../features/statistics/api';
 import { exportStatisticsToPdf } from '../../features/statistics/pdf';
-import { getCompanies } from '../../features/company/api';
+import { getCompanies, getCompanySectors } from '../../features/company/api';
+import { mergeDefaultCompanySectors } from '../../features/company/sectors';
 import { HorizontalBarChart } from '../../features/statistics/components/HorizontalBarChart';
 import { StatisticsFilterBar } from '../../features/statistics/components/StatisticsFilterBar';
 import { DonutChart } from '../../features/statistics/components/DonutChart';
@@ -55,6 +56,17 @@ export function CoordinatorStatisticsPage() {
     queryKey: ['coordinator-companies'],
     queryFn: getCompanies,
   });
+
+  const { data: sectors = [] } = useQuery({
+    queryKey: ['company-sectors'],
+    queryFn: getCompanySectors,
+  });
+
+  const sectorNameByCode = new Map(mergeDefaultCompanySectors(sectors).map((sector) => [sector.code, sector.name]));
+
+  function sectorName(code: string) {
+    return sectorNameByCode.get(code) ?? tCompanies(`sector.${code}`, { defaultValue: code });
+  }
 
   const topCompanies = [...(companiesData ?? [])].sort((a, b) => b.internshipCount - a.internshipCount).slice(0, 4);
 
@@ -346,7 +358,7 @@ export function CoordinatorStatisticsPage() {
                       <td className="py-3 pr-6">
                         {co.sector ? (
                           <span className="text-caption px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary font-semibold">
-                            {tCompanies(`sector.${co.sector}`, { defaultValue: co.sector })}
+                            {sectorName(co.sector)}
                           </span>
                         ) : (
                           <span className="text-text-muted">—</span>
@@ -356,7 +368,7 @@ export function CoordinatorStatisticsPage() {
                       <td className="py-3">
                         <button
                           type="button"
-                          onClick={() => navigate(`/coordinator/companies/${co.id}`)}
+                          onClick={() => navigate(`/coordinator/companies/${co.id}`, { state: { companyName: co.name } })}
                           className="text-primary hover:opacity-70 transition-opacity text-base"
                         >
                           ↗

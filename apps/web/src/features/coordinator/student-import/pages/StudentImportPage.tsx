@@ -3,17 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Users, GraduationCap, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 
-import {
-    StudentImportHeader,
-    ALL_ROLES,
-    STUDENT_ONLY_ROLES,
-} from '../components/StudentImportHeader';
+import { StudentImportHeader } from '../components/StudentImportHeader';
 import { AddUserDialog } from '../components/AddUserDialog';
 import type { ViewerRole } from '../components/StudentImportHeader';
-import type { UserManagementRole } from '../types/studentImport';
+import { ALL_ROLES, STUDENT_ONLY_ROLES, type UserManagementRole } from '../types/studentImport';
 import { getUserList, getUserStats } from '../services/studentImportApi';
 import { useAuth } from '../../../../features/auth/useAuth';
-import {SelectField} from "../../../../components/SelectField.tsx";
+import { SelectField } from '../../../../components/SelectField';
 
 interface StudentImportPageProps {
     viewerRole: ViewerRole;

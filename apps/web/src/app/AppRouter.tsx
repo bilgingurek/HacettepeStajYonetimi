@@ -42,8 +42,8 @@ import { RuleEnginePage } from '../features/rules/pages/RuleEnginePage';
 import { ApplicationsListPage } from '../features/coordinator/review/pages/ApplicationsListPage';
 import { ApplicationDetailPage } from '../features/coordinator/review/pages/ApplicationDetailPage';
 import { CoordinatorStatisticsPage } from '../pages/dashboard/CoordinatorStatisticsPage';
-import { CoordinatorCompaniesPage } from '../pages/dashboard/CoordinatorCompaniesPage';
 import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorCompanyDetailPage';
+import { AdminCompaniesPage } from '../pages/admin/AdminCompaniesPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { InternshipHistoryPage } from '../features/student/history/pages/InternshipHistoryPage';
 import { StudentSurveyPage } from '../features/survey/pages/StudentSurveyPage';
@@ -300,10 +300,26 @@ export function AppRouter() {
                     }
                 />
                 <Route
+                    path="/admin/companies"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <AdminCompaniesPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/companies/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <CoordinatorCompanyDetailPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
                     path="/coordinator/companies"
                     element={
                         <RoleProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
-                            <CoordinatorCompaniesPage />
+                            <AdminCompaniesPage />
                         </RoleProtectedRoute>
                     }
                 />
@@ -341,10 +357,34 @@ export function AppRouter() {
                     }
                 />
                 <Route
-                    path="/coordinator/surveys/statistics"
+                    path="/coordinator/surveys"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <SurveyManagementPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin/surveys/:surveyId/statistics"
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
                             <SurveyStatisticsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/surveys/:surveyId/statistics"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <SurveyStatisticsPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/surveys/statistics"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']}>
+                            <Navigate to="/coordinator/surveys" replace />
                         </RoleProtectedRoute>
                     }
                 />

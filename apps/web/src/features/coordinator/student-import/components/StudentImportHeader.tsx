@@ -2,8 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
 import { Button } from '../../../../components/Button';
 
-import type { UserManagementRole } from '../types/studentImport';
-
 // ── Props ──────────────────────────────────────────────────────────────────────
 
 export type ViewerRole = 'ADMIN' | 'COORDINATOR';
@@ -15,23 +13,12 @@ interface StudentImportHeaderProps {
 
 // ── Derived data ───────────────────────────────────────────────────────────────
 
-export const ALL_ROLES: UserManagementRole[] = [
-    'STUDENT',
-    'COORDINATOR',
-    'ADMIN',
-    'TEACHING_ASSISTANT',
-    'SUPERVISOR',
-];
-
-export const STUDENT_ONLY_ROLES: UserManagementRole[] = ['STUDENT'];
-
 // ── Component ──────────────────────────────────────────────────────────────────
 
 export function StudentImportHeader({ viewerRole, onAddNewUser }: StudentImportHeaderProps) {
     const { t } = useTranslation('studentImport');
 
     const isAdmin = viewerRole === 'ADMIN';
-    const title = isAdmin ? t('adminTitle') : t('title');
     const buttonLabel = isAdmin ? t('adminAddNewUser') : t('addNewUser');
 
     return (

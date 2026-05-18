@@ -307,6 +307,38 @@ class SurveyServiceTest {
             assertThat(q.isArchived()).isTrue();
             verify(questionRepository).save(q);
         }
+
+        @Test
+        @DisplayName("restoreQuestion: archived=false yapar ve aktif listenin sonuna alır")
+        void restoreQuestion_setsArchivedFalseAndMovesToEnd() {
+            Survey s = survey(1L, 1L, true, null);
+            SurveyQuestion q = ratingQuestion(10L, s, 0);
+            q.setArchived(true);
+
+            when(questionRepository.findByIdAndSurveyId(10L, 1L)).thenReturn(Optional.of(q));
+            when(questionRepository.findMaxOrderIndexBySurveyId(1L)).thenReturn(1);
+            when(questionRepository.save(q)).thenReturn(q);
+
+            surveyService.restoreQuestion(1L, 10L);
+
+            assertThat(q.isArchived()).isFalse();
+            assertThat(q.getOrderIndex()).isEqualTo(2);
+            verify(questionRepository).save(q);
+        }
+
+        @Test
+        @DisplayName("deleteQuestion: cevapleri temizler ve soruyu kalıcı siler")
+        void deleteQuestion_deletesAnswersAndQuestion() {
+            Survey s = survey(1L, 1L, true, null);
+            SurveyQuestion q = ratingQuestion(10L, s, 0);
+
+            when(questionRepository.findByIdAndSurveyId(10L, 1L)).thenReturn(Optional.of(q));
+
+            surveyService.deleteQuestion(1L, 10L);
+
+            verify(answerRepository).deleteByQuestionIdAndSurveyId(10L, 1L);
+            verify(questionRepository).delete(q);
+        }
     }
 
     // ── moveQuestion ─────────────────────────────────────────────────────────

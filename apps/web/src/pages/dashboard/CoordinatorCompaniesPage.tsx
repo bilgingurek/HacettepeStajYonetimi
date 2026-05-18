@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Building2, AlertTriangle, Search } from 'lucide-react';
-import { getCompanies } from '../../features/company/api';
+import { getCompanies, getCompanySectors } from '../../features/company/api';
+import { mergeDefaultCompanySectors } from '../../features/company/sectors';
 import type { CompanyDTO } from '../../features/company/types';
 
 function companyAbbr(name: string): string {
@@ -32,6 +33,17 @@ export function CoordinatorCompaniesPage() {
     queryKey: ['coordinator-companies'],
     queryFn: getCompanies,
   });
+
+  const { data: sectors = [] } = useQuery({
+    queryKey: ['company-sectors'],
+    queryFn: getCompanySectors,
+  });
+
+  const sectorNameByCode = new Map(mergeDefaultCompanySectors(sectors).map((sector) => [sector.code, sector.name]));
+
+  function sectorName(code: string) {
+    return sectorNameByCode.get(code) ?? t(`sector.${code}`, { defaultValue: code });
+  }
 
   const filtered: CompanyDTO[] = (data ?? []).filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase())
@@ -88,24 +100,27 @@ export function CoordinatorCompaniesPage() {
                       {t(key)}
                     </th>
                   ))}
-                  <th className="px-6 py-3" />
                 </tr>
               </thead>
               <tbody>
                 {sorted.map((co) => (
                   <tr key={co.id} className="border-b border-border/50 hover:bg-card-hover transition-colors">
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/coordinator/companies/${co.id}`, { state: { companyName: co.name } })}
+                        className="group flex items-center gap-3 rounded-control text-left transition-colors focus:outline-none focus:shadow-focus"
+                      >
                         <span className="w-9 h-9 rounded-lg bg-primary-subtle text-primary text-caption font-bold flex items-center justify-center flex-shrink-0">
                           {companyAbbr(co.name)}
                         </span>
-                        <p className="font-medium text-text-primary">{co.name}</p>
-                      </div>
+                        <p className="font-medium text-text-primary group-hover:text-primary">{co.name}</p>
+                      </button>
                     </td>
                     <td className="px-6 py-4">
                       {co.sector ? (
                         <span className={`text-caption px-2.5 py-0.5 rounded-full font-semibold ${sectorClass(co.sector)}`}>
-                          {t(`sector.${co.sector}`, { defaultValue: co.sector })}
+                          {sectorName(co.sector)}
                         </span>
                       ) : (
                         <span className="text-text-muted">—</span>
@@ -117,15 +132,6 @@ export function CoordinatorCompaniesPage() {
                       ) : (
                         <span className="text-caption text-text-muted">{t('noInterns')}</span>
                       )}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/coordinator/companies/${co.id}`)}
-                        className="text-primary hover:opacity-70 transition-opacity text-base"
-                      >
-                        ↗
-                      </button>
                     </td>
                   </tr>
                 ))}

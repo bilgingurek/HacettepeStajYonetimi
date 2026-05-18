@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/useAuth';
 import { getAuditLogs } from '../../services/audit';
 import type { AuditLog } from '../../types/audit';
-import { SelectField } from '../../components/SelectField';
 import {
-  Search, Terminal, ShieldAlert, CheckCircle2, XCircle, 
-  Trash2, PlusCircle, RefreshCw, LogIn, ChevronRight, ChevronDown, Database, History, X
+  Search, Terminal, ShieldAlert, CheckCircle2, XCircle,
+  Trash2, PlusCircle, RefreshCw, LogIn, ChevronRight, ChevronDown, Database, History, X,
+  type LucideIcon,
 } from 'lucide-react';
 
 // ─── Terminal Theme Constants ────────────────────────────────────────────────
@@ -31,7 +31,7 @@ function LogLine({ log }: { log: AuditLog }) {
   const { t } = useTranslation(['admin']);
   const [isExpanded, setIsExpanded] = useState(false);
   const isError = log.status === 'FAILED';
-  
+
   let actionColor = COLORS.text;
   if (log.actionType.includes('CREATE')) actionColor = COLORS.create;
   else if (log.actionType.includes('UPDATE')) actionColor = COLORS.update;
@@ -43,7 +43,7 @@ function LogLine({ log }: { log: AuditLog }) {
 
   return (
     <div className="border-b border-black/5 dark:border-white/5 last:border-0">
-      <div 
+      <div
         onClick={() => setIsExpanded(!isExpanded)}
         className="group flex items-start gap-3 py-1.5 px-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors font-mono text-[13px] leading-relaxed border-l-2 border-transparent hover:border-primary/50 cursor-pointer"
       >
@@ -54,7 +54,7 @@ function LogLine({ log }: { log: AuditLog }) {
         <span className={`${COLORS.timestamp} shrink-0 w-[130px] tabular-nums select-none`}>
           [{dateStr} {timeStr}]
         </span>
-        
+
         <span className={`${isError ? COLORS.error : COLORS.success} shrink-0 w-[60px] uppercase select-none`}>
           {log.status === 'SUCCESS' ? '✓ OK' : '✗ ERR'}
         </span>
@@ -104,18 +104,18 @@ function LogLine({ log }: { log: AuditLog }) {
 }
 
 // ─── Filter Button ───────────────────────────────────────────────────────────
-function FilterTab({ 
-  label, 
-  active, 
-  onClick, 
+function FilterTab({
+  label,
+  active,
+  onClick,
   icon: Icon,
   colorClass,
   activeColorClass
-}: { 
-  label: string; 
-  active: boolean; 
+}: {
+  label: string;
+  active: boolean;
   onClick: () => void;
-  icon: any;
+  icon: LucideIcon;
   colorClass: string;
   activeColorClass?: string;
 }) {
@@ -124,8 +124,8 @@ function FilterTab({
       onClick={onClick}
       className={`
         flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono transition-all border
-        ${active 
-          ? `${activeColorClass || 'bg-primary text-white border-primary shadow-sm'} scale-[1.02]` 
+        ${active
+          ? `${activeColorClass || 'bg-primary text-white border-primary shadow-sm'} scale-[1.02]`
           : `bg-surface dark:bg-zinc-900 border-border dark:border-zinc-800 ${colorClass} hover:border-text-muted/30`}
       `}
     >
@@ -142,7 +142,7 @@ export function AuditLogsPage() {
   const { token } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [visibleCount, setVisibleCount] = useState(50);
-  
+
   // Advanced Filter State
   const [selectedActions, setSelectedActions] = useState<string[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
@@ -155,14 +155,14 @@ export function AuditLogsPage() {
   });
 
   const toggleAction = (action: string) => {
-    setSelectedActions(prev => 
+    setSelectedActions(prev =>
       prev.includes(action) ? prev.filter(a => a !== action) : [...prev, action]
     );
     setVisibleCount(50);
   };
 
   const toggleStatus = (status: string) => {
-    setSelectedStatuses(prev => 
+    setSelectedStatuses(prev =>
       prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]
     );
     setVisibleCount(50);
@@ -179,7 +179,7 @@ export function AuditLogsPage() {
     if (!logs) return [];
     return logs.filter(log => {
       // 1. Search term
-      const matchesSearch = !searchTerm || 
+      const matchesSearch = !searchTerm ||
         log.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (log.details || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         log.actionType.toLowerCase().includes(searchTerm.toLowerCase());
@@ -221,7 +221,7 @@ export function AuditLogsPage() {
         </div>
         <div className="flex items-center gap-2">
           {isAnyFilterActive && (
-            <button 
+            <button
               onClick={clearFilters}
               className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger/10 rounded-md transition-colors"
             >
@@ -229,7 +229,7 @@ export function AuditLogsPage() {
               {t('common:actions.clearFilters')}
             </button>
           )}
-          <button 
+          <button
             onClick={() => {
               refetch();
               setVisibleCount(50);
@@ -263,35 +263,35 @@ export function AuditLogsPage() {
           {/* Action Filters */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-widest mr-2">{t('admin:auditLogs.filterActions')}:</span>
-            <FilterTab 
-              label={t('admin:auditLogs.categories.AUTH')} 
-              active={selectedActions.includes('AUTH')} 
-              onClick={() => toggleAction('AUTH')} 
-              icon={LogIn} 
+            <FilterTab
+              label={t('admin:auditLogs.categories.AUTH')}
+              active={selectedActions.includes('AUTH')}
+              onClick={() => toggleAction('AUTH')}
+              icon={LogIn}
               colorClass="text-primary"
               activeColorClass="bg-primary text-white border-primary"
             />
-            <FilterTab 
-              label={t('admin:auditLogs.categories.CREATE')} 
-              active={selectedActions.includes('CREATE')} 
-              onClick={() => toggleAction('CREATE')} 
-              icon={PlusCircle} 
+            <FilterTab
+              label={t('admin:auditLogs.categories.CREATE')}
+              active={selectedActions.includes('CREATE')}
+              onClick={() => toggleAction('CREATE')}
+              icon={PlusCircle}
               colorClass="text-success"
               activeColorClass="bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500"
             />
-            <FilterTab 
-              label={t('admin:auditLogs.categories.UPDATE')} 
-              active={selectedActions.includes('UPDATE')} 
-              onClick={() => toggleAction('UPDATE')} 
-              icon={RefreshCw} 
+            <FilterTab
+              label={t('admin:auditLogs.categories.UPDATE')}
+              active={selectedActions.includes('UPDATE')}
+              onClick={() => toggleAction('UPDATE')}
+              icon={RefreshCw}
               colorClass="text-warning-fg"
               activeColorClass="bg-amber-500 text-white border-amber-600 dark:bg-amber-600"
             />
-            <FilterTab 
-              label={t('admin:auditLogs.categories.DELETE')} 
-              active={selectedActions.includes('DELETE')} 
-              onClick={() => toggleAction('DELETE')} 
-              icon={Trash2} 
+            <FilterTab
+              label={t('admin:auditLogs.categories.DELETE')}
+              active={selectedActions.includes('DELETE')}
+              onClick={() => toggleAction('DELETE')}
+              icon={Trash2}
               colorClass="text-danger"
               activeColorClass="bg-red-600 text-white border-red-700 dark:bg-red-500"
             />
@@ -303,19 +303,19 @@ export function AuditLogsPage() {
           <div className="flex flex-col gap-2">
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-widest">{t('admin:auditLogs.filterStatus')}:</span>
             <div className="flex items-center gap-2">
-              <FilterTab 
-                label={t('admin:auditLogs.categories.SUCCESS')} 
-                active={selectedStatuses.includes('SUCCESS')} 
-                onClick={() => toggleStatus('SUCCESS')} 
-                icon={CheckCircle2} 
+              <FilterTab
+                label={t('admin:auditLogs.categories.SUCCESS')}
+                active={selectedStatuses.includes('SUCCESS')}
+                onClick={() => toggleStatus('SUCCESS')}
+                icon={CheckCircle2}
                 colorClass="text-success"
                 activeColorClass="bg-emerald-600 text-white border-emerald-600"
               />
-              <FilterTab 
-                label={t('admin:auditLogs.categories.ERROR')} 
-                active={selectedStatuses.includes('ERROR')} 
-                onClick={() => toggleStatus('ERROR')} 
-                icon={ShieldAlert} 
+              <FilterTab
+                label={t('admin:auditLogs.categories.ERROR')}
+                active={selectedStatuses.includes('ERROR')}
+                onClick={() => toggleStatus('ERROR')}
+                icon={ShieldAlert}
                 colorClass="text-danger"
                 activeColorClass="bg-red-600 text-white border-red-600"
               />
@@ -368,7 +368,7 @@ export function AuditLogsPage() {
               {displayedLogs.map(log => (
                 <LogLine key={log.id} log={log} />
               ))}
-              
+
               {hasMore && (
                 <button
                   onClick={() => setVisibleCount(prev => prev + 50)}

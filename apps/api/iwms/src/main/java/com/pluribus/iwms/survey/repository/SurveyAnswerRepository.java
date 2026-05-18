@@ -31,6 +31,16 @@ public interface SurveyAnswerRepository extends JpaRepository<SurveyAnswer, Long
             @Param("questionId") Long questionId,
             @Param("surveyId") Long surveyId);
 
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            DELETE FROM SurveyAnswer a
+            WHERE a.questionId = :questionId
+            AND a.submission.survey.id = :surveyId
+            """)
+    void deleteByQuestionIdAndSurveyId(
+            @Param("questionId") Long questionId,
+            @Param("surveyId") Long surveyId);
+
     @Query("""
             SELECT a FROM SurveyAnswer a
             WHERE a.questionId = :questionId

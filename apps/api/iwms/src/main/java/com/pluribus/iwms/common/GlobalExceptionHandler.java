@@ -26,6 +26,8 @@ import com.pluribus.iwms.coordinator.exception.InternshipPeriodNotFoundException
 import com.pluribus.iwms.faq.exception.FaqNotFoundException;
 import com.pluribus.iwms.internshipannouncement.exception.AnnouncementNotFoundException;
 import com.pluribus.iwms.notification.exception.NotificationNotFoundException;
+import com.pluribus.iwms.company.exception.CompanyNotFoundException;
+import com.pluribus.iwms.company.exception.CompanySectorNotFoundException;
 import com.pluribus.iwms.survey.exception.SurveyAlreadySubmittedException;
 import com.pluribus.iwms.survey.exception.SurveyNotFoundException;
 
@@ -36,6 +38,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(CompanyNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCompanyNotFound(CompanyNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(CompanySectorNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCompanySectorNotFound(CompanySectorNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }
@@ -139,6 +153,7 @@ public class GlobalExceptionHandler {
             case "surveyEditDeadlinePassed" -> HttpStatus.FORBIDDEN;
             case "internshipNotCompleted" -> HttpStatus.FORBIDDEN;
             case "internshipNotFound" -> HttpStatus.NOT_FOUND;
+            case "companyHasInternships" -> HttpStatus.CONFLICT;
             default -> HttpStatus.BAD_REQUEST;
         };
 

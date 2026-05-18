@@ -1,14 +1,10 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { SelectField } from '../../../components/SelectField';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import {
   AlignLeft,
-  BarChart2,
-  ClipboardList,
   Inbox,
   ListChecks,
-  MessageSquareText,
   Star,
 } from 'lucide-react';
 import { listSurveys, getSurveyStatistics } from '../services/surveyApi';
@@ -56,30 +52,6 @@ function ChoiceBar({ label, count, total }: { label: string; count: number; tota
           className="h-full rounded-badge bg-primary transition-all"
           style={{ width: `${pct}%` }}
         />
-      </div>
-    </div>
-  );
-}
-
-function SummaryTile({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string | number;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-card border border-border bg-card p-4 shadow-sm">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-subtle text-primary">
-          {icon}
-        </div>
-        <div>
-          <p className="text-caption text-text-muted">{label}</p>
-          <p className="text-h3 text-text-primary">{value}</p>
-        </div>
       </div>
     </div>
   );
@@ -198,194 +170,119 @@ function QuestionCard({ q, index }: { q: QuestionStatistics; index: number }) {
   );
 }
 
+function LoadingCard() {
+  return (
+    <div className="flex h-48 items-center justify-center rounded-card border border-border bg-card shadow-sm">
+      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
+    </div>
+  );
+}
+
 export function SurveyStatisticsPage() {
   const { t } = useTranslation('survey');
-  const [selectedSurveyId, setSelectedSurveyId] = useState<number | null>(null);
-  const [filterPeriod, setFilterPeriod] = useState<string>('');
+  const { surveyId: surveyIdParam } = useParams<{ surveyId: string }>();
+  const location = useLocation();
+  const surveyBasePath = location.pathname.startsWith('/coordinator')
+    ? '/coordinator/surveys'
+    : '/admin/surveys';
+
+  const parsedSurveyId = Number(surveyIdParam);
+  const surveyId = Number.isFinite(parsedSurveyId) && parsedSurveyId > 0 ? parsedSurveyId : null;
 
   const { data: surveys = [], isLoading: surveysLoading } = useQuery<SurveySummary[]>({
     queryKey: ['admin-surveys'],
     queryFn: listSurveys,
   });
 
-  const filteredSurveys = filterPeriod
-    ? surveys.filter((s: SurveySummary) => String(s.academicPeriodId) === filterPeriod)
-    : surveys;
+  const selectedSummary = surveys.find(s => s.id === surveyId);
 
-  const selectedSurveyIsVisible = filteredSurveys.some(s => s.id === selectedSurveyId);
-  const effectiveSurveyId = selectedSurveyIsVisible
-    ? selectedSurveyId
-    : filteredSurveys[0]?.id ?? null;
-
-  const { data: statistics, isLoading: statsLoading } = useQuery({
-    queryKey: ['survey-statistics', effectiveSurveyId],
-    queryFn: () => getSurveyStatistics(effectiveSurveyId!),
-    enabled: !!effectiveSurveyId,
+  const {
+    data: statistics,
+    isLoading: statsLoading,
+    isError: statsError,
+  } = useQuery({
+    queryKey: ['survey-statistics', surveyId],
+    queryFn: () => getSurveyStatistics(surveyId!),
+    enabled: !!surveyId,
   });
 
-  const uniquePeriods: number[] = [
-    ...new Set(surveys.map((s: SurveySummary) => s.academicPeriodId)),
-  ];
+  if (!surveyId) {
+    return <Navigate to={surveyBasePath} replace />;
+  }
+
+  if (surveysLoading || statsLoading) {
+    return <LoadingCard />;
+  }
+
+  if (!selectedSummary) {
+    return (
+      <div className="flex min-h-[24rem] flex-col items-center justify-center rounded-card border border-border bg-card p-12 text-center shadow-sm">
+        <Inbox size={36} className="mb-3 text-text-muted opacity-40" />
+        <h1 className="text-h3 text-text-primary">{t('statistics.notFoundTitle')}</h1>
+        <p className="mt-2 max-w-md text-body-sm text-text-muted">
+          {t('statistics.notFoundDescription')}
+        </p>
+      </div>
+    );
+  }
+
+  if (statsError || !statistics) {
+    return (
+      <div className="flex min-h-[24rem] flex-col items-center justify-center rounded-card border border-border bg-card p-12 text-center shadow-sm">
+        <Inbox size={36} className="mb-3 text-text-muted opacity-40" />
+        <h1 className="text-h3 text-text-primary">{t('statistics.title')}</h1>
+        <p className="mt-2 max-w-md text-body-sm text-text-muted">{t('statistics.loadError')}</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 rounded-card border border-border bg-card p-card-padding shadow-sm lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-subtle text-primary">
-            <BarChart2 size={20} />
-          </div>
-          <div>
-            <h1 className="text-h3 text-text-primary">{t('statistics.title')}</h1>
+    <div className="space-y-4">
+      <section className="flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-h3 text-text-primary">{t('admin.questions.title')}</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span
+              className={[
+                'rounded-badge px-2.5 py-1 text-caption font-semibold',
+                selectedSummary.active
+                  ? 'bg-success-subtle text-success-fg'
+                  : 'bg-surface-muted text-text-muted',
+              ].join(' ')}
+            >
+              {selectedSummary.active
+                ? t('admin.status.published')
+                : t('admin.status.draft')}
+            </span>
+            <span className="rounded-badge border border-border bg-surface px-2.5 py-1 text-caption text-text-secondary">
+              {t('admin.table.period')} #{statistics.academicPeriodId}
+            </span>
           </div>
         </div>
 
-        <div className="flex flex-col gap-form-label-gap sm:min-w-64">
-          <SelectField
-            label={t('statistics.filterPeriod')}
-            value={filterPeriod}
-            onChange={e => {
-              setFilterPeriod(e.target.value);
-              setSelectedSurveyId(null);
-            }}
-          >
-            <option value="">{t('statistics.filterAll')}</option>
-            {uniquePeriods.map((p: number) => (
-              <option key={p} value={String(p)}>
-                {t('admin.table.period')} #{p}
-              </option>
-            ))}
-          </SelectField>
-        </div>
-      </div>
+        <dl className="flex flex-wrap gap-x-5 gap-y-1 text-body-sm md:justify-end">
+          <div className="flex items-baseline gap-1.5">
+            <dt className="text-text-muted">{t('statistics.totalSubmissions')}</dt>
+            <dd className="font-semibold text-text-primary">{statistics.totalSubmissions}</dd>
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <dt className="text-text-muted">{t('admin.questions.title')}</dt>
+            <dd className="font-semibold text-text-primary">{statistics.questions.length}</dd>
+          </div>
+        </dl>
+      </section>
 
-      {surveysLoading ? (
-        <div className="flex h-48 items-center justify-center rounded-card border border-border bg-card shadow-sm">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
+      {statistics.totalSubmissions === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-card border border-border bg-card p-12 text-center shadow-sm">
+          <Inbox size={36} className="text-text-muted opacity-40" />
+          <p className="text-body-sm text-text-muted">{t('statistics.noData')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
-          <aside className="rounded-card border border-border bg-card shadow-sm">
-            <div className="border-b border-border px-card-padding py-4">
-              <h2 className="text-h4 text-text-primary">{t('nav.survey')}</h2>
-              <p className="mt-1 text-caption text-text-muted">
-                {filteredSurveys.length} {t('statistics.survey').toLowerCase()}
-              </p>
-            </div>
-
-            <div className="divide-y divide-border">
-              {filteredSurveys.length === 0 ? (
-                <div className="flex flex-col items-center gap-3 px-card-padding py-12 text-center">
-                  <Inbox size={32} className="text-text-muted opacity-40" />
-                  <p className="text-body-sm text-text-muted">{t('admin.noSurveys')}</p>
-                </div>
-              ) : (
-                filteredSurveys.map((s: SurveySummary) => {
-                  const selected = effectiveSurveyId === s.id;
-
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setSelectedSurveyId(s.id)}
-                      className={[
-                        'w-full px-card-padding py-4 text-left transition-colors',
-                        selected ? 'bg-primary-subtle' : 'hover:bg-surface-muted',
-                      ].join(' ')}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p
-                            className={[
-                              'truncate text-body-sm font-semibold',
-                              selected ? 'text-primary' : 'text-text-primary',
-                            ].join(' ')}
-                          >
-                            {s.title}
-                          </p>
-                          <p className="mt-1 text-caption text-text-muted">
-                            {t('admin.table.period')} #{s.academicPeriodId}
-                          </p>
-                        </div>
-                        <span
-                          className={[
-                            'shrink-0 rounded-badge px-2.5 py-1 text-caption font-semibold',
-                            s.submissionCount > 0
-                              ? 'bg-success-subtle text-success-fg'
-                              : 'bg-surface-muted text-text-muted',
-                          ].join(' ')}
-                        >
-                          {s.submissionCount}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </aside>
-
-          <main className="min-w-0">
-            {!effectiveSurveyId ? (
-              <div className="flex min-h-[24rem] flex-col items-center justify-center rounded-card border border-border bg-card p-12 text-center shadow-sm">
-                <ClipboardList size={40} className="mb-3 text-text-muted opacity-40" />
-                <p className="text-body text-text-muted">{t('statistics.selectSurvey')}</p>
-              </div>
-            ) : statsLoading ? (
-              <div className="flex h-48 items-center justify-center rounded-card border border-border bg-card shadow-sm">
-                <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
-              </div>
-            ) : !statistics ? null : (
-              <div className="space-y-6">
-                <section className="rounded-card border border-border bg-card p-card-padding shadow-sm">
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="min-w-0">
-                      <p className="text-caption font-semibold uppercase text-text-muted">
-                        {t('statistics.survey')}
-                      </p>
-                      <h2 className="mt-1 truncate text-h2 text-text-primary">
-                        {statistics.surveyTitle}
-                      </h2>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <SummaryTile
-                    label={t('statistics.totalSubmissions')}
-                    value={statistics.totalSubmissions}
-                    icon={<MessageSquareText size={18} />}
-                  />
-                  <SummaryTile
-                    label={t('statistics.filterPeriod')}
-                    value={`#${statistics.academicPeriodId}`}
-                    icon={<ClipboardList size={18} />}
-                  />
-                  <SummaryTile
-                    label={t('admin.questions.title')}
-                    value={statistics.questions.length}
-                    icon={<ListChecks size={18} />}
-                  />
-                </section>
-
-                {statistics.totalSubmissions === 0 ? (
-                  <div className="flex flex-col items-center gap-3 rounded-card border border-border bg-card p-12 text-center shadow-sm">
-                    <Inbox size={36} className="text-text-muted opacity-40" />
-                    <p className="text-body-sm text-text-muted">{t('statistics.noData')}</p>
-                  </div>
-                ) : (
-                  <section className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-h3 text-text-primary">{t('admin.questions.title')}</h2>
-                    </div>
-                    {statistics.questions.map((q: QuestionStatistics, index: number) => (
-                      <QuestionCard key={q.questionId} q={q} index={index} />
-                    ))}
-                  </section>
-                )}
-              </div>
-            )}
-          </main>
-        </div>
+        <section className="space-y-4">
+          {statistics.questions.map((q: QuestionStatistics, index: number) => (
+            <QuestionCard key={q.questionId} q={q} index={index} />
+          ))}
+        </section>
       )}
     </div>
   );

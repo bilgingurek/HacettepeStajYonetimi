@@ -7,6 +7,16 @@ export type UserManagementRole =
     | 'TEACHING_ASSISTANT'
     | 'SUPERVISOR';
 
+export const ALL_ROLES: UserManagementRole[] = [
+    'STUDENT',
+    'COORDINATOR',
+    'ADMIN',
+    'TEACHING_ASSISTANT',
+    'SUPERVISOR',
+];
+
+export const STUDENT_ONLY_ROLES: UserManagementRole[] = ['STUDENT'];
+
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
 export type MandatoryInternshipEligibilityStatus =

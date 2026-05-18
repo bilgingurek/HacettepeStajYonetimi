@@ -90,7 +90,7 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     allowedRoles: ['COORDINATOR', 'ADMIN'],
     pathByRole: {
       COORDINATOR: '/coordinator/companies',
-      ADMIN: '/coordinator/companies',
+      ADMIN: '/admin/companies',
     },
   },
   {
@@ -166,17 +166,7 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     allowedRoles: ['ADMIN', 'COORDINATOR'],
     pathByRole: {
       ADMIN: '/admin/surveys',
-      COORDINATOR: '/admin/surveys',
-    },
-  },
-  {
-    id: 'survey-statistics',
-    label: 'Survey Statistics',
-    icon: 'statistics',
-    allowedRoles: ['ADMIN', 'COORDINATOR'],
-    pathByRole: {
-      ADMIN: '/coordinator/surveys/statistics',
-      COORDINATOR: '/coordinator/surveys/statistics',
+      COORDINATOR: '/coordinator/surveys',
     },
   },
   {

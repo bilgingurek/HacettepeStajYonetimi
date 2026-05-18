@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
@@ -19,7 +20,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,11 +44,13 @@ class CompanyControllerIntegrationTest {
     @MockitoBean private EmailService emailService;
 
     private String coordinatorToken;
+    private String adminToken;
     private String studentToken;
 
     @BeforeEach
     void setUp() {
         coordinatorToken = token("coordinator@hacettepe.edu.tr", "COORDINATOR");
+        adminToken = token("admin@hacettepe.edu.tr", "ADMIN");
         studentToken = token("student.cs@hacettepe.edu.tr", "STUDENT");
     }
 
@@ -76,6 +83,127 @@ class CompanyControllerIntegrationTest {
         mockMvc.perform(get("/api/coordinator/companies/{id}", 99999L)
                         .header("Authorization", "Bearer " + coordinatorToken))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void findAllForAdmin_returnsCompaniesAcrossStatuses() throws Exception {
+        mockMvc.perform(get("/api/coordinator/companies/all")
+                        .header("Authorization", "Bearer " + coordinatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[1].name", is("Archived Test")))
+                .andExpect(jsonPath("$[1].status", is("ARCHIVED")));
+    }
+
+    @Test
+    void adminCanCreateUpdateChangeStatusAndArchiveCompany() throws Exception {
+        String createBody = """
+                {
+                  "name": " Pluribus Tech ",
+                  "sector": "SOFTWARE",
+                  "description": "Partner company"
+                }
+                """;
+
+        mockMvc.perform(post("/api/coordinator/companies")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name", is("Pluribus Tech")))
+                .andExpect(jsonPath("$.status", is("APPROVED")));
+
+        Long companyId = companyRepository.findAllByOrderByNameAsc().stream()
+                .filter(company -> company.getName().equals("Pluribus Tech"))
+                .findFirst()
+                .orElseThrow()
+                .getId();
+
+        mockMvc.perform(put("/api/coordinator/companies/{id}", companyId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Pluribus Labs",
+                                  "sector": "",
+                                  "address": "Ankara"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name", is("Pluribus Labs")))
+                .andExpect(jsonPath("$.address", is("Ankara")));
+
+        mockMvc.perform(patch("/api/coordinator/companies/{id}/status", companyId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "newStatus": "SUSPENDED"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("SUSPENDED")));
+
+        mockMvc.perform(delete("/api/coordinator/companies/{id}", companyId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/coordinator/companies/{id}", companyId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("ARCHIVED")));
+    }
+
+    @Test
+    void adminCanHardDeleteCompanyWithoutInternships() throws Exception {
+        mockMvc.perform(post("/api/coordinator/companies")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Delete Me Ltd",
+                                  "sector": "SOFTWARE"
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        Long companyId = companyRepository.findAllByOrderByNameAsc().stream()
+                .filter(company -> company.getName().equals("Delete Me Ltd"))
+                .findFirst()
+                .orElseThrow()
+                .getId();
+
+        mockMvc.perform(delete("/api/coordinator/companies/{id}/hard", companyId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/coordinator/companies/{id}", companyId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void hardDeleteCompanyWithInternshipsReturnsConflict() throws Exception {
+        Long aselsanId = companyRepository.findByStatusOrderByNameAsc(CompanyStatus.APPROVED).get(0).getId();
+
+        mockMvc.perform(delete("/api/coordinator/companies/{id}/hard", aselsanId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message", is("companyHasInternships")));
+    }
+
+    @Test
+    void createCompany_invalidBodyReturns400() throws Exception {
+        mockMvc.perform(post("/api/coordinator/companies")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": ""
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists());
     }
 
     @Test

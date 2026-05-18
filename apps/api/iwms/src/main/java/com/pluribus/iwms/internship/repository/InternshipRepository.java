@@ -49,6 +49,8 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
 
     List<Internship> findByCompanyId(Long companyId);
 
+    boolean existsByCompanyId(Long companyId);
+
     @Query("SELECT i.student.department, COUNT(i) FROM Internship i WHERE i.student.department IS NOT NULL AND (:periodId IS NULL OR i.internshipPeriod = :periodId) GROUP BY i.student.department ORDER BY COUNT(i) DESC")
     List<Object[]> countByDepartment(@Param("periodId") Long periodId);
 

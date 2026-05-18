@@ -51,19 +51,13 @@ export function AddQuestionPanel({ onAdd, onCancel, isAdding }: AddQuestionPanel
   };
 
   return (
-    <div className="rounded-card border border-primary/40 bg-primary-subtle/20 p-5 space-y-4">
-      <InputField
-        label={t('admin.questions.form.questionText')}
-        type="text"
-        value={questionText}
-        onChange={e => setQuestionText(e.target.value)}
-        autoFocus
-      />
-
+    <div className="rounded-card border border-border-strong bg-primary-subtle/10 p-4 space-y-4">
       <SelectField
         label={t('admin.questions.form.questionType')}
         value={questionType}
         onChange={e => handleTypeChange(e.target.value as QuestionType)}
+        className="bg-card"
+        autoFocus
       >
         {QUESTION_TYPES.map(type => (
           <option key={type} value={type}>
@@ -71,6 +65,14 @@ export function AddQuestionPanel({ onAdd, onCancel, isAdding }: AddQuestionPanel
           </option>
         ))}
       </SelectField>
+
+      <InputField
+        label={t('admin.questions.form.questionText')}
+        type="text"
+        value={questionText}
+        onChange={e => setQuestionText(e.target.value)}
+        className="bg-card"
+      />
 
       {questionType === 'MULTIPLE_CHOICE' && (
         <div className="flex flex-col gap-form-label-gap">
@@ -87,7 +89,7 @@ export function AddQuestionPanel({ onAdd, onCancel, isAdding }: AddQuestionPanel
             {options.map((opt, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between gap-2 px-3 py-2 bg-surface rounded-control border border-border"
+                className="flex items-center justify-between gap-2 px-3 py-2 bg-card rounded-control border border-border"
               >
                 <span className="text-sm text-text-secondary">• {opt}</span>
                 <button
@@ -113,13 +115,13 @@ export function AddQuestionPanel({ onAdd, onCancel, isAdding }: AddQuestionPanel
                   }
                 }}
                 placeholder={t('admin.questions.form.optionPlaceholder')}
-                className="flex-1 h-11 px-[14px] rounded-control border border-border bg-surface text-text-primary text-sm focus:outline-none focus:border-primary focus:shadow-focus transition-colors"
+                className="flex-1 h-11 px-[14px] rounded-control border border-border bg-card text-text-primary text-sm focus:outline-none focus:border-primary focus:shadow-focus transition-colors"
               />
               <button
                 type="button"
                 onClick={addOption}
                 disabled={!optionText.trim()}
-                className="h-11 px-4 rounded-control border border-border bg-surface text-text-primary text-sm font-medium hover:bg-card-hover transition-colors disabled:opacity-40"
+                className="h-11 px-4 rounded-control border border-border bg-card text-text-primary text-sm font-medium hover:bg-card-hover transition-colors disabled:opacity-40"
               >
                 {t('admin.questions.form.addOption')}
               </button>
@@ -128,7 +130,7 @@ export function AddQuestionPanel({ onAdd, onCancel, isAdding }: AddQuestionPanel
         </div>
       )}
 
-      <div className="flex justify-end gap-2 pt-2 border-t border-primary/20">
+      <div className="flex justify-end gap-2 pt-3 border-t border-border">
         <Button variant="secondary" type="button" onClick={onCancel}>
           {t('admin.builder.cancelAdd')}
         </Button>
