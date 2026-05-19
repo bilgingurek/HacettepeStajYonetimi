@@ -172,6 +172,11 @@
       "review": "Review",
       "decision": "Decision",
       "done": "Done"
+    },
+    "semester": {
+      "FALL": "Fall",
+      "SPRING": "Spring",
+      "SUMMER": "Summer"
     }
   }
 }

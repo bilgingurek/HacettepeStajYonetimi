@@ -172,6 +172,11 @@
       "review": "İnceleme",
       "decision": "Karar",
       "done": "Tamamlandı"
+    },
+    "semester": {
+      "FALL": "Güz",
+      "SPRING": "Bahar",
+      "SUMMER": "Yaz"
     }
   }
 }

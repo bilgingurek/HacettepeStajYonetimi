@@ -191,6 +191,10 @@ function ApplicationCard({ app }: { app: InternshipApplication }) {
   const formatDate = useFormatDate();
   const days = daysUntil(app.submissionDeadline);
   const isExpired = days !== null && days < 0;
+  const localizedPeriodLabel = app.periodLabel?.replace(
+    /\b(FALL|SPRING|SUMMER)\b/i,
+    (m) => t(`applicationStatus.semester.${m.toUpperCase()}`, m),
+  );
 
   return (
     <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -201,10 +205,10 @@ function ApplicationCard({ app }: { app: InternshipApplication }) {
           </h3>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
             {app.courseCode && <span className="font-mono">{app.courseCode}</span>}
-            {app.periodLabel && (
+            {localizedPeriodLabel && (
               <span className="flex items-center gap-1">
                 <CalendarDays size={11} />
-                {app.periodLabel}
+                {localizedPeriodLabel}
               </span>
             )}
             <span>{t('applicationStatus.card.applicationNumber', { id: app.id })}</span>
@@ -273,7 +277,7 @@ function ActivePeriodBanner({ period }: { period: InternshipPeriod }) {
             <p className="text-sm font-semibold text-text-primary">
               {t('applicationStatus.period.current', {
                 year: period.academicYear,
-                semester: period.semester,
+                semester: t(`applicationStatus.semester.${period.semester}`, period.semester),
               })}
             </p>
             <p className="text-xs text-text-muted">
