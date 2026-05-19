@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Eye,
-  SlidersHorizontal,
   Megaphone,
   Users,
   AlarmClock,
@@ -173,13 +172,6 @@ export function AdvertisementsPage() {
 
             {/* Right controls */}
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface"
-              >
-                <SlidersHorizontal size={13} />
-                {t('filter')}
-              </button>
               <span className="text-xs font-semibold uppercase tracking-widest text-text-muted">
                 {t('sortByDate')}
               </span>
