@@ -124,33 +124,62 @@ function StatusBadge({ status }: { status: InternshipStatus }) {
 // ---------------------------------------------------------------------------
 
 function ProgressBar({ status }: { status: InternshipStatus }) {
-  const step = STATUS_CONFIG[status].step;
+  const cfg = STATUS_CONFIG[status];
+  const step = cfg.step;
   const total = PROGRESS_STEPS.length - 1;
   const pct = Math.round((step / total) * 100);
   const isRejected = ['REJECTED', 'INVALIDATED', 'RULE_CHECK_FAILED'].includes(status);
+  const fillColor = isRejected ? 'bg-red-400' : 'bg-primary';
 
   return (
     <div className="mt-3">
       <div className="flex items-center justify-between text-xs text-text-muted mb-1">
-        <span>{PROGRESS_STEPS[Math.min(step, total)]}</span>
+        <span className={isRejected ? 'text-red-600 font-medium' : 'text-text-secondary font-medium'}>
+          {cfg.label}
+        </span>
         <span>{pct}%</span>
       </div>
-      <div className="h-1.5 w-full rounded-full bg-surface">
+      <div
+        className="h-1.5 w-full rounded-full bg-surface"
+        role="progressbar"
+        aria-label={`Internship status: ${cfg.label}`}
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
         <div
-          className={`h-1.5 rounded-full transition-all ${isRejected ? 'bg-red-400' : 'bg-primary'}`}
+          className={`h-1.5 rounded-full transition-all ${fillColor}`}
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="mt-1.5 flex justify-between">
-        {PROGRESS_STEPS.map((label, i) => (
-          <div
-            key={label}
-            className={`flex flex-col items-center gap-0.5 ${i <= step ? (isRejected && i === step ? 'text-red-500' : 'text-primary') : 'text-text-muted'}`}
-          >
-            <div className={`h-1.5 w-1.5 rounded-full ${i <= step ? (isRejected && i === step ? 'bg-red-400' : 'bg-primary') : 'bg-border'}`} />
-            <span className="text-[10px] hidden sm:block">{label}</span>
-          </div>
-        ))}
+      <div className="mt-2 flex justify-between">
+        {PROGRESS_STEPS.map((label, i) => {
+          const reached = i <= step;
+          const isCurrent = i === step;
+          const dotColor = reached
+            ? isRejected && isCurrent
+              ? 'bg-red-400 ring-2 ring-red-200'
+              : isCurrent
+                ? 'bg-primary ring-2 ring-primary-subtle'
+                : 'bg-primary'
+            : 'bg-border';
+          const dotSize = isCurrent ? 'h-2 w-2' : 'h-1.5 w-1.5';
+          const textColor = reached
+            ? isRejected && isCurrent
+              ? 'text-red-500'
+              : 'text-primary'
+            : 'text-text-muted';
+          return (
+            <div
+              key={label}
+              className={`flex flex-col items-center gap-0.5 ${textColor}`}
+              aria-current={isCurrent ? 'step' : undefined}
+            >
+              <div className={`${dotSize} rounded-full transition-all ${dotColor}`} />
+              <span className="text-[10px] hidden sm:block">{label}</span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
