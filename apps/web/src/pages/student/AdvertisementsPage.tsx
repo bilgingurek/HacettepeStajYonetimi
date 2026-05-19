@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Eye,
-  SlidersHorizontal,
   Megaphone,
   Users,
   AlarmClock,
@@ -105,7 +104,7 @@ export function AdvertisementsPage() {
     <div className="flex min-h-screen flex-col">
 
       {/* ── Stats Row ── */}
-      <div className="mb-6 flex gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label={t('totalAds')}
           value={loading ? '—' : announcements.length}
@@ -142,7 +141,7 @@ export function AdvertisementsPage() {
       {/* ── Loading State ── */}
       {loading && (
         <div className="mb-6 flex items-center justify-center rounded-xl border border-border bg-card py-16 text-sm text-text-muted">
-          Loading announcements...
+          {t('loading')}
         </div>
       )}
 
@@ -173,13 +172,6 @@ export function AdvertisementsPage() {
 
             {/* Right controls */}
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface"
-              >
-                <SlidersHorizontal size={13} />
-                {t('filter')}
-              </button>
               <span className="text-xs font-semibold uppercase tracking-widest text-text-muted">
                 {t('sortByDate')}
               </span>
@@ -204,8 +196,9 @@ export function AdvertisementsPage() {
               <tbody className="divide-y divide-border">
                 {paginatedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-sm text-text-muted">
-                      {t('noAnnouncements')}
+                    <td colSpan={5} className="px-5 py-12 text-center">
+                      <Megaphone size={32} className="mx-auto mb-3 text-text-muted" />
+                      <p className="text-sm text-text-muted">{t('noAnnouncements')}</p>
                     </td>
                   </tr>
                 ) : (
@@ -270,50 +263,53 @@ export function AdvertisementsPage() {
           </div>
 
           {/* Table footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
-              {t('showing', {
-                from: filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1,
-                to: Math.min(currentPage * PAGE_SIZE, filtered.length),
-                total: filtered.length,
-              })}
-            </p>
+          {filtered.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
+                {t('showing', {
+                  from: (currentPage - 1) * PAGE_SIZE + 1,
+                  to: Math.min(currentPage * PAGE_SIZE, filtered.length),
+                  total: filtered.length,
+                })}
+              </p>
 
-            {/* Pagination */}
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40"
-              >
-                <ChevronLeft size={13} />
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  type="button"
-                  onClick={() => setCurrentPage(page)}
-                  className={[
-                    'flex h-7 w-7 items-center justify-center rounded-md text-xs font-medium transition-colors',
-                    currentPage === page
-                      ? 'bg-primary text-white'
-                      : 'border border-border text-text-secondary hover:bg-surface',
-                  ].join(' ')}
-                >
-                  {page}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40"
-              >
-                <ChevronRight size={13} />
-              </button>
+              {totalPages > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <ChevronLeft size={13} />
+                  </button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      onClick={() => setCurrentPage(page)}
+                      className={[
+                        'flex h-7 w-7 items-center justify-center rounded-md text-xs font-medium transition-colors',
+                        currentPage === page
+                          ? 'bg-primary text-white'
+                          : 'border border-border text-text-secondary hover:bg-surface',
+                      ].join(' ')}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-text-muted transition-colors hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <ChevronRight size={13} />
+                  </button>
+                </div>
+              )}
             </div>
-          </div>
+          )}
         </div>
       )}
 

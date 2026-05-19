@@ -21,6 +21,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -31,6 +34,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -95,7 +99,8 @@ class InternshipReviewControllerSecurityTest {
             return null;
         }).when(jwtAuthFilter).doFilter(any(), any(), any());
 
-        when(reviewService.listApplications()).thenReturn(List.of(summary()));
+        Page<ApplicationSummaryResponse> page = new PageImpl<>(List.of(summary()));
+        when(reviewService.listApplicationsPaged(any(), any(), any(Pageable.class))).thenReturn(page);
         when(reviewService.getDetail(anyLong())).thenReturn(detail(InternshipStatus.UNDER_REVIEW));
         when(reviewService.submitReview(anyLong(), any(), any()))
                 .thenReturn(detail(InternshipStatus.APPROVED));
@@ -115,9 +120,9 @@ class InternshipReviewControllerSecurityTest {
         void coordinator_canList() throws Exception {
             mockMvc.perform(get(LIST_URL))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$[0].internshipId").value(1))
-                    .andExpect(jsonPath("$[0].studentName").value("Can Yilmaz"))
-                    .andExpect(jsonPath("$[0].status").value("UNDER_REVIEW"));
+                    .andExpect(jsonPath("$.content[0].internshipId").value(1))
+                    .andExpect(jsonPath("$.content[0].studentName").value("Can Yilmaz"))
+                    .andExpect(jsonPath("$.content[0].status").value("UNDER_REVIEW"));
         }
 
         @Test

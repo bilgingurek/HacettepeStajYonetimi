@@ -176,6 +176,8 @@
     "subtitle": "System-wide event stream monitoring",
     "manualRefresh": "Manual Refresh",
     "searchPlaceholder": "Search stream...",
+    "filterActions": "Action Type",
+    "filterStatus": "Status",
     "categories": {
       "ALL": "ALL",
       "AUTH": "AUTH",
@@ -193,44 +195,5 @@
     "noDetails": "No details provided",
     "loadMore": "LOAD_PREVIOUS_50_RECORDS.sh",
     "metadataPayload": "Metadata Payload"
-  },
-  "audit": {
-    "subtitle": "Track all administrative actions for compliance and traceability.",
-    "error": "Failed to load audit logs.",
-    "noResults": "No matching audit log entries.",
-    "stats": {
-      "total": "Total Records",
-      "today": "Today",
-      "failed": "Failed",
-      "failedSub": "Review required",
-      "failedSubOk": "No issues",
-      "successRate": "Success Rate"
-    },
-    "filters": {
-      "searchPlaceholder": "Search email, action or detail...",
-      "allModules": "All Modules",
-      "allStatuses": "All Statuses",
-      "success": "Success",
-      "failed": "Failed"
-    },
-    "table": {
-      "time": "Time",
-      "user": "User",
-      "action": "Action",
-      "description": "Description",
-      "status": "Status",
-      "statusSuccess": "Success",
-      "statusFailed": "Failed",
-      "unknown": "Unknown"
-    },
-    "footer": "{{count}} records shown",
-    "footerFiltered": "{{count}} records shown ({{total}} total)"
-  },
-  "management": {
-    "tabs": {
-      "auditLogs": {
-        "label": "Audit Logs"
-      }
-    }
   }
 }

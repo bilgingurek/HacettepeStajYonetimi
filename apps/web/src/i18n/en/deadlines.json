@@ -1,4 +1,9 @@
 {
+  "title": "Submission Deadlines",
+  "subtitle": "Define academic periods and manage internship application windows for students.",
+  "actions": {
+    "newPeriod": "New Period"
+  },
   "breadcrumb": {
     "dashboard": "Dashboard",
     "deadlines": "Submission Deadlines"
