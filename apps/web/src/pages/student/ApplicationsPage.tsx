@@ -166,7 +166,7 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
               ? 'text-red-500'
               : 'text-primary'
             : 'text-text-muted';
-          const labelTranslate = isFirst
+          const edgeTranslate = isFirst
             ? ''
             : isLast
               ? '-translate-x-full'
@@ -174,12 +174,12 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
           return (
             <div key={key}>
               <div
-                className={`absolute top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full transition-all ${dotColor}`}
+                className={`absolute top-0 h-1.5 w-1.5 rounded-full transition-all ${dotColor} ${edgeTranslate}`}
                 style={{ left: `${leftPct}%` }}
                 aria-current={isCurrent ? 'step' : undefined}
               />
               <span
-                className={`absolute top-3 text-[10px] hidden sm:block whitespace-nowrap ${textColor} ${labelTranslate}`}
+                className={`absolute top-3 text-[10px] hidden sm:block whitespace-nowrap ${textColor} ${edgeTranslate}`}
                 style={{ left: `${leftPct}%` }}
               >
                 {t(`applicationStatus.progressSteps.${key}`)}
