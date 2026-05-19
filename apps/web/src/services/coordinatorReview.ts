@@ -67,8 +67,34 @@ export interface ApplicationDetail {
 
 const BASE = `${API_BASE_URL}/api/review/internship-applications`;
 
-export async function listApplications(): Promise<ApplicationSummary[]> {
-  const res = await fetch(BASE, { headers: getAuthHeader() });
+export interface PagedApplications {
+  content: ApplicationSummary[];
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+}
+
+export interface ListApplicationsParams {
+  page?: number;
+  size?: number;
+  status?: InternshipStatus[];
+  search?: string;
+}
+
+export async function listApplications(
+  params: ListApplicationsParams = {},
+): Promise<PagedApplications> {
+  const qs = new URLSearchParams();
+  qs.set('page', String(params.page ?? 0));
+  qs.set('size', String(params.size ?? 20));
+  if (params.search && params.search.trim()) qs.set('search', params.search.trim());
+  if (params.status && params.status.length > 0) {
+    params.status.forEach((s) => qs.append('status', s));
+  }
+  const res = await fetch(`${BASE}?${qs.toString()}`, { headers: getAuthHeader() });
   return handleResponse(res);
 }
 

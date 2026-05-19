@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList } from 'lucide-react';
-import { listApplications, type ApplicationSummary, type InternshipStatus } from '../../../../services/coordinatorReview';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, ClipboardList, Search, X } from 'lucide-react';
+import {
+  listApplications,
+  type ApplicationSummary,
+  type InternshipStatus,
+} from '../../../../services/coordinatorReview';
 
 const STATUS_STYLES: Record<InternshipStatus, string> = {
   UNDER_REVIEW: 'bg-primary-subtle text-primary',
@@ -18,6 +23,21 @@ const STATUS_STYLES: Record<InternshipStatus, string> = {
   COMPLETED: 'bg-success-subtle text-success-fg',
 };
 
+const FILTERABLE_STATUSES: InternshipStatus[] = [
+  'SUBMITTED',
+  'UNDER_REVIEW',
+  'REVISION_REQUIRED',
+  'APPROVED',
+  'REJECTED',
+  'WAITING_COMPANY_CONFIRMATION',
+  'WAITING_DOCUMENTS',
+  'RULE_CHECK_FAILED',
+  'INVALIDATED',
+  'COMPLETED',
+];
+
+const PAGE_SIZE = 20;
+
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, {
     year: 'numeric',
@@ -30,16 +50,57 @@ export function ApplicationsListPage() {
   const { t } = useTranslation('dashboard');
   const navigate = useNavigate();
 
-  const [applications, setApplications] = useState<ApplicationSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<InternshipStatus | ''>('');
+  const [page, setPage] = useState(0);
 
+  // Debounce the search input by 300ms so each keystroke doesn't hit the API.
   useEffect(() => {
-    listApplications()
-      .then(setApplications)
-      .catch((e) => setError(String(e?.message ?? 'serverError')))
-      .finally(() => setLoading(false));
-  }, []);
+    const handle = setTimeout(() => {
+      setSearch(searchInput);
+      setPage(0);
+    }, 300);
+    return () => clearTimeout(handle);
+  }, [searchInput]);
+
+  // Status filter changes reset page immediately (no debounce).
+  useEffect(() => {
+    setPage(0);
+  }, [statusFilter]);
+
+  const queryStatuses = useMemo<InternshipStatus[] | undefined>(
+    () => (statusFilter ? [statusFilter] : undefined),
+    [statusFilter],
+  );
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['review-applications', page, search, statusFilter],
+    queryFn: () =>
+      listApplications({
+        page,
+        size: PAGE_SIZE,
+        search: search || undefined,
+        status: queryStatuses,
+      }),
+    placeholderData: keepPreviousData,
+  });
+
+  const applications: ApplicationSummary[] = data?.content ?? [];
+  const totalPages = data?.totalPages ?? 0;
+  const totalElements = data?.totalElements ?? 0;
+  const currentPage = data?.number ?? page;
+  const hasFilters = search.length > 0 || statusFilter !== '';
+
+  const showingFrom = totalElements === 0 ? 0 : currentPage * PAGE_SIZE + 1;
+  const showingTo = Math.min(totalElements, (currentPage + 1) * PAGE_SIZE);
+
+  function clearFilters() {
+    setSearchInput('');
+    setSearch('');
+    setStatusFilter('');
+    setPage(0);
+  }
 
   return (
     <div className="flex flex-col gap-section-gap">
@@ -48,30 +109,78 @@ export function ApplicationsListPage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-control bg-primary-subtle text-primary">
             <ClipboardList size={20} />
           </div>
+          <div>
+            <h1 className="text-h3 text-text-primary">{t('review.pageTitle')}</h1>
+            <p className="text-body-sm text-text-muted">{t('review.subtitle')}</p>
+          </div>
         </div>
       </section>
 
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+          />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t('review.searchPlaceholder')}
+            className="w-full rounded-control border border-border bg-card pl-9 pr-3 py-2 text-body-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-subtle"
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as InternshipStatus | '')}
+            className="rounded-control border border-border bg-card px-3 py-2 text-body-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-subtle"
+          >
+            <option value="">{t('review.filterAllStatuses')}</option>
+            {FILTERABLE_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`review.status.${s}`, s)}
+              </option>
+            ))}
+          </select>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 rounded-control border border-border bg-card px-3 py-2 text-body-sm text-text-muted hover:bg-card-hover transition-colors"
+            >
+              <X size={14} />
+              {t('review.clearFilters')}
+            </button>
+          )}
+        </div>
+      </div>
+
       <div className="rounded-card border border-border bg-card shadow-card overflow-hidden">
-        {loading && (
+        {isLoading && (
           <div className="px-6 py-12 text-center text-body text-text-muted">
             {t('review.loading')}
           </div>
         )}
 
-        {!loading && error && (
+        {!isLoading && isError && (
           <div className="px-6 py-12 text-center text-body text-danger">
             {t('review.serverError')}
           </div>
         )}
 
-        {!loading && !error && applications.length === 0 && (
+        {!isLoading && !isError && applications.length === 0 && (
           <div className="px-6 py-12 text-center">
             <ClipboardList size={32} className="mx-auto mb-3 text-text-muted" />
-            <p className="text-body text-text-muted">{t('review.empty')}</p>
+            <p className="text-body text-text-muted">
+              {hasFilters ? t('review.emptyFiltered') : t('review.empty')}
+            </p>
           </div>
         )}
 
-        {!loading && !error && applications.length > 0 && (
+        {!isLoading && !isError && applications.length > 0 && (
           <table className="w-full">
             <thead>
               <tr className="border-b border-border bg-surface">
@@ -141,6 +250,43 @@ export function ApplicationsListPage() {
           </table>
         )}
       </div>
+
+      {!isLoading && !isError && totalElements > 0 && (
+        <div className="flex items-center justify-between">
+          <p className="text-body-sm text-text-muted">
+            {t('review.pagination.showing', {
+              from: showingFrom,
+              to: showingTo,
+              total: totalElements,
+            })}
+          </p>
+          {totalPages > 1 && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={currentPage === 0}
+                className="inline-flex items-center gap-1 rounded-control border border-border bg-card px-3 py-2 text-body-sm text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft size={16} />
+                {t('review.pagination.prev')}
+              </button>
+              <span className="text-body-sm text-text-muted px-2">
+                {t('review.pagination.page')} {currentPage + 1} {t('review.pagination.of')} {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={currentPage >= totalPages - 1}
+                className="inline-flex items-center gap-1 rounded-control border border-border bg-card px-3 py-2 text-body-sm text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                {t('review.pagination.next')}
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

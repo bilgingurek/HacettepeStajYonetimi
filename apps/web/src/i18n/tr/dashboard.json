@@ -180,7 +180,18 @@
     "actionReview": "İncele",
     "loading": "Başvurular yükleniyor...",
     "empty": "Şu anda inceleme bekleyen başvuru bulunmuyor.",
+    "emptyFiltered": "Seçilen filtrelere uygun başvuru bulunamadı.",
     "serverError": "Başvurular yüklenemedi. Lütfen tekrar deneyin.",
+    "searchPlaceholder": "Ad, e-posta veya öğrenci numarasıyla ara...",
+    "filterAllStatuses": "Tüm durumlar",
+    "clearFilters": "Filtreleri temizle",
+    "pagination": {
+      "page": "Sayfa",
+      "of": "/",
+      "prev": "Önceki",
+      "next": "Sonraki",
+      "showing": "{{from}}–{{to}} arası, toplam {{total}}"
+    },
     "detailTitle": "Başvuruyu İncele",
     "detailSubtitle": "Başvuru detaylarını inceleyin ve kararınızı bildirin.",
     "backToList": "Listeye dön",
