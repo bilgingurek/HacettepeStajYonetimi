@@ -147,10 +147,11 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="mt-2 flex justify-between">
+      <div className="relative mt-2 h-7">
         {PROGRESS_STEP_KEYS.map((key, i) => {
           const reached = i <= step;
           const isCurrent = i === step;
+          const leftPct = (i / total) * 100;
           const dotColor = reached
             ? isRejected && isCurrent
               ? 'bg-red-400 ring-2 ring-red-200'
@@ -158,7 +159,6 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
                 ? 'bg-primary ring-2 ring-primary-subtle'
                 : 'bg-primary'
             : 'bg-border';
-          const dotSize = isCurrent ? 'h-2 w-2' : 'h-1.5 w-1.5';
           const textColor = reached
             ? isRejected && isCurrent
               ? 'text-red-500'
@@ -167,11 +167,12 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
           return (
             <div
               key={key}
-              className={`flex flex-col items-center gap-0.5 ${textColor}`}
+              className={`absolute top-0 flex flex-col items-center gap-0.5 -translate-x-1/2 ${textColor}`}
+              style={{ left: `${leftPct}%` }}
               aria-current={isCurrent ? 'step' : undefined}
             >
-              <div className={`${dotSize} rounded-full transition-all ${dotColor}`} />
-              <span className="text-[10px] hidden sm:block">
+              <div className={`h-1.5 w-1.5 rounded-full transition-all ${dotColor}`} />
+              <span className="text-[10px] hidden sm:block whitespace-nowrap">
                 {t(`applicationStatus.progressSteps.${key}`)}
               </span>
             </div>
