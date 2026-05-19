@@ -3,6 +3,8 @@ package com.pluribus.iwms.internship.repository;
 import com.pluribus.iwms.internship.domain.enums.CourseCode;
 import com.pluribus.iwms.internship.domain.Internship;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,6 +23,22 @@ public interface InternshipRepository extends JpaRepository<Internship, Long> {
     List<Internship> findByCurrentStatusIn(List<InternshipStatus> statuses);
 
     List<Internship> findByStudentUserEmailAndCurrentStatusIn(String email, List<InternshipStatus> statuses);
+
+    @Query("""
+        SELECT i FROM Internship i
+        WHERE i.currentStatus IN :statuses
+          AND (
+            :search = '' OR
+            LOWER(i.student.user.firstName) LIKE LOWER(CONCAT('%', :search, '%')) OR
+            LOWER(i.student.user.lastName)  LIKE LOWER(CONCAT('%', :search, '%')) OR
+            LOWER(i.student.studentNumber)  LIKE LOWER(CONCAT('%', :search, '%')) OR
+            LOWER(i.student.user.email)     LIKE LOWER(CONCAT('%', :search, '%'))
+          )
+        """)
+    Page<Internship> findReviewableByStatusesAndSearch(
+            @Param("statuses") List<InternshipStatus> statuses,
+            @Param("search") String search,
+            Pageable pageable);
 
     // --- Statistics queries (no date filter) ---
 

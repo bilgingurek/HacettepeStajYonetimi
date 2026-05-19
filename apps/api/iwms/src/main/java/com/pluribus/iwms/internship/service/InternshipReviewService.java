@@ -32,6 +32,8 @@ import com.pluribus.iwms.student.domain.StudentProfile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -68,6 +70,33 @@ public class InternshipReviewService {
                 .stream()
                 .map(this::toSummary)
                 .toList();
+    }
+
+    private static final List<InternshipStatus> REVIEWABLE_STATUSES = List.of(
+            InternshipStatus.SUBMITTED,
+            InternshipStatus.RULE_CHECK_FAILED,
+            InternshipStatus.WAITING_COMPANY_CONFIRMATION,
+            InternshipStatus.WAITING_DOCUMENTS,
+            InternshipStatus.UNDER_REVIEW,
+            InternshipStatus.REVISION_REQUIRED,
+            InternshipStatus.APPROVED,
+            InternshipStatus.REJECTED,
+            InternshipStatus.INVALIDATED,
+            InternshipStatus.COMPLETED
+    );
+
+    @Transactional(readOnly = true)
+    public Page<ApplicationSummaryResponse> listApplicationsPaged(
+            List<InternshipStatus> statuses,
+            String search,
+            Pageable pageable) {
+        List<InternshipStatus> effective = (statuses == null || statuses.isEmpty())
+                ? REVIEWABLE_STATUSES
+                : statuses;
+        String searchClean = (search == null) ? "" : search.trim();
+        return internshipRepository
+                .findReviewableByStatusesAndSearch(effective, searchClean, pageable)
+                .map(this::toSummary);
     }
 
     @Transactional(readOnly = true)
