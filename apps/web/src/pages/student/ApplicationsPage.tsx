@@ -151,6 +151,8 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
         {PROGRESS_STEP_KEYS.map((key, i) => {
           const reached = i <= step;
           const isCurrent = i === step;
+          const isFirst = i === 0;
+          const isLast = i === total;
           const leftPct = (i / total) * 100;
           const dotColor = reached
             ? isRejected && isCurrent
@@ -164,15 +166,22 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
               ? 'text-red-500'
               : 'text-primary'
             : 'text-text-muted';
+          const labelTranslate = isFirst
+            ? ''
+            : isLast
+              ? '-translate-x-full'
+              : '-translate-x-1/2';
           return (
-            <div
-              key={key}
-              className={`absolute top-0 flex flex-col items-center gap-0.5 -translate-x-1/2 ${textColor}`}
-              style={{ left: `${leftPct}%` }}
-              aria-current={isCurrent ? 'step' : undefined}
-            >
-              <div className={`h-1.5 w-1.5 rounded-full transition-all ${dotColor}`} />
-              <span className="text-[10px] hidden sm:block whitespace-nowrap">
+            <div key={key}>
+              <div
+                className={`absolute top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full transition-all ${dotColor}`}
+                style={{ left: `${leftPct}%` }}
+                aria-current={isCurrent ? 'step' : undefined}
+              />
+              <span
+                className={`absolute top-3 text-[10px] hidden sm:block whitespace-nowrap ${textColor} ${labelTranslate}`}
+                style={{ left: `${leftPct}%` }}
+              >
                 {t(`applicationStatus.progressSteps.${key}`)}
               </span>
             </div>
