@@ -82,11 +82,14 @@ const PROGRESS_STEP_KEYS = ['draft', 'submitted', 'inProgress', 'review', 'decis
 // Helpers
 // ---------------------------------------------------------------------------
 
-function formatDate(iso: string | null) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
-  });
+function useFormatDate() {
+  const { i18n } = useTranslation();
+  return (iso: string | null) => {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString(i18n.language, {
+      day: 'numeric', month: 'short', year: 'numeric',
+    });
+  };
 }
 
 function daysUntil(iso: string | null): number | null {
@@ -185,6 +188,7 @@ function ProgressBar({ status }: { status: InternshipStatus }) {
 
 function ApplicationCard({ app }: { app: InternshipApplication }) {
   const { t } = useTranslation('applications');
+  const formatDate = useFormatDate();
   const days = daysUntil(app.submissionDeadline);
   const isExpired = days !== null && days < 0;
 
@@ -254,6 +258,7 @@ function ApplicationCard({ app }: { app: InternshipApplication }) {
 
 function ActivePeriodBanner({ period }: { period: InternshipPeriod }) {
   const { t } = useTranslation('applications');
+  const formatDate = useFormatDate();
   const days = daysUntil(period.submissionDeadline);
   const isExpired = days !== null && days < 0;
 
