@@ -121,5 +121,57 @@
     "workingDaysMin20": "Çalışma günü en az 20 olmalıdır.",
     "invalidDateRange": "Başlangıç tarihi bitiş tarihinden sonra olamaz.",
     "internshipDetailsIncomplete": "Göndermeden önce tüm staj bilgilerini doldurun."
+  },
+  "applicationStatus": {
+    "loading": "Başvurular yükleniyor...",
+    "loadError": "Başvurularınız yüklenemedi.",
+    "empty": {
+      "title": "Henüz başvuru yok",
+      "subtitle": "Staj başvurularınız gönderildikten sonra burada görünecek."
+    },
+    "cards": {
+      "total": "Toplam",
+      "inProgress": "Devam Eden",
+      "approved": "Onaylanan"
+    },
+    "period": {
+      "current": "Mevcut Dönem: {{year}} {{semester}}",
+      "submissionsOpen": "Başvurular {{start}} → {{end}} arası açık",
+      "dueToday": "Bugün Son Gün!",
+      "daysLeft": "{{days}} gün kaldı"
+    },
+    "card": {
+      "fallbackTitle": "{{type}} Stajı",
+      "applicationNumber": "Başvuru #{{id}}",
+      "startDate": "Başlangıç Tarihi",
+      "endDate": "Bitiş Tarihi",
+      "workingDays": "İş Günü",
+      "deadline": "Son Tarih",
+      "expired": "Süresi Doldu: {{date}}",
+      "today": "Bugün!",
+      "daysLeft": "{{days}}g kaldı",
+      "submittedLine": "{{submitted}} tarihinde gönderildi · Son güncelleme: {{updated}}"
+    },
+    "status": {
+      "DRAFT": "Taslak",
+      "SUBMITTED": "Gönderildi",
+      "RULE_CHECK_FAILED": "Kural Kontrolü Başarısız",
+      "WAITING_COMPANY_CONFIRMATION": "Şirket Onayı Bekleniyor",
+      "WAITING_DOCUMENTS": "Belgeler Bekleniyor",
+      "UNDER_REVIEW": "İncelemede",
+      "REVISION_REQUIRED": "Revizyon Gerekli",
+      "APPROVED": "Onaylandı",
+      "REJECTED": "Reddedildi",
+      "INVALIDATED": "Geçersiz",
+      "COMPLETED": "Tamamlandı"
+    },
+    "progressSteps": {
+      "draft": "Taslak",
+      "submitted": "Gönderildi",
+      "inProgress": "Devam Ediyor",
+      "review": "İnceleme",
+      "decision": "Karar",
+      "done": "Tamamlandı"
+    }
   }
 }
