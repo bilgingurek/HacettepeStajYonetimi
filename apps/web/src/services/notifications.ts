@@ -109,6 +109,20 @@ export async function deleteNotificationDispatch(
   }
 }
 
+export async function deleteMyNotification(
+  token: string,
+  notificationId: number,
+): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/notifications/${notificationId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    throw new Error("notificationDeleteFailed");
+  }
+}
+
 export async function markNotificationAsRead(
   token: string,
   notificationId: number,

@@ -114,6 +114,7 @@ export function DeadlinesPage() {
               period={p}
               onUpdated={handleUpdated}
               onDeactivated={handleUpdated}
+              onDeleted={(id) => setPeriods((prev) => prev.filter((period) => period.id !== id))}
             />
           ))}
         </section>
@@ -129,6 +130,7 @@ export function DeadlinesPage() {
               period={p}
               onUpdated={handleUpdated}
               onDeactivated={handleUpdated}
+              onDeleted={(id) => setPeriods((prev) => prev.filter((period) => period.id !== id))}
             />
           ))}
         </section>

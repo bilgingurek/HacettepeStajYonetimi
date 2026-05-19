@@ -7,8 +7,9 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Trash2,
 } from 'lucide-react';
-import { deactivatePeriod } from '../../../services/internshipPeriod';
+import { deactivatePeriod, deletePeriod } from '../../../services/internshipPeriod';
 import type { InternshipPeriod } from '../../../types/internship';
 import { EditDeadlineForm } from './EditDeadlineForm';
 
@@ -16,6 +17,7 @@ export interface PeriodCardProps {
   period: InternshipPeriod;
   onUpdated: (p: InternshipPeriod) => void;
   onDeactivated: (p: InternshipPeriod) => void;
+  onDeleted: (id: number) => void;
 }
 
 function formatDate(iso: string) {
@@ -30,10 +32,11 @@ function daysUntil(iso: string): number {
   return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
 }
 
-export function PeriodCard({ period, onUpdated, onDeactivated }: PeriodCardProps) {
+export function PeriodCard({ period, onUpdated, onDeactivated, onDeleted }: PeriodCardProps) {
   const { t } = useTranslation('deadlines');
   const [editing, setEditing] = useState(false);
   const [deactivating, setDeactivating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const days = daysUntil(period.submissionDeadline);
   const isPast = days < 0;
 
@@ -44,6 +47,19 @@ export function PeriodCard({ period, onUpdated, onDeactivated }: PeriodCardProps
       onDeactivated(updated);
     } finally {
       setDeactivating(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(t('card.deleteConfirm'))) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deletePeriod(period.id);
+      onDeleted(period.id);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -95,31 +111,44 @@ export function PeriodCard({ period, onUpdated, onDeactivated }: PeriodCardProps
         </div>
       </div>
 
-      {period.isActive && (
-        <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
-          <button
-            type="button"
-            onClick={() => setEditing(!editing)}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface"
-          >
-            <PencilLine size={13} />
-            {editing ? t('card.cancelEdit') : t('card.editDeadline')}
-            {editing ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-          </button>
-          <button
-            type="button"
-            onClick={handleDeactivate}
-            disabled={deactivating}
-            className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60"
-          >
-            <PowerOff size={13} />
-            {deactivating ? t('card.deactivating') : t('card.deactivate')}
-          </button>
-          <p className="ml-auto text-xs text-text-muted">
-            {t('card.createdBy', { name: period.createdByFullName })}
-          </p>
-        </div>
-      )}
+      <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
+        {period.isActive && (
+          <>
+            <button
+              type="button"
+              onClick={() => setEditing(!editing)}
+              className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface"
+            >
+              <PencilLine size={13} />
+              {editing ? t('card.cancelEdit') : t('card.editDeadline')}
+              {editing ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            </button>
+            <button
+              type="button"
+              onClick={handleDeactivate}
+              disabled={deactivating}
+              className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60"
+            >
+              <PowerOff size={13} />
+              {deactivating ? t('card.deactivating') : t('card.deactivate')}
+            </button>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={() => void handleDelete()}
+          disabled={deleting}
+          className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60"
+        >
+          <Trash2 size={13} />
+          {deleting ? t('card.deleting') : t('card.delete')}
+        </button>
+
+        <p className="ml-auto text-xs text-text-muted">
+          {t('card.createdBy', { name: period.createdByFullName })}
+        </p>
+      </div>
 
       {editing && (
         <EditDeadlineForm
