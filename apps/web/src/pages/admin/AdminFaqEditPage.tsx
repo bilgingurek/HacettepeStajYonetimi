@@ -73,7 +73,7 @@ export function AdminFaqEditPage() {
 
       <AdminFaqForm
         mode="edit"
-        defaultValues={{ question: faq.question, answer: faq.answer, questionTr: faq.questionTr ?? '', answerTr: faq.answerTr ?? '', isActive: faq.isActive }}
+        defaultValues={{ question: faq.question, answer: faq.answer, isActive: faq.isActive }}
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
         serverError={serverError}
