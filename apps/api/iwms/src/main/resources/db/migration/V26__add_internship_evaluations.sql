@@ -1,7 +1,7 @@
 CREATE TABLE internship_evaluations (
     id                   BIGSERIAL PRIMARY KEY,
     internship_id        BIGINT NOT NULL REFERENCES internships(id),
-    supervisor_user_id   BIGINT NOT NULL REFERENCES users(id),
+    supervisor_user_id   BIGINT NOT NULL,
     supervisor_email     VARCHAR(255) NOT NULL,
     technical_skills     SMALLINT NOT NULL,
     communication        SMALLINT NOT NULL,

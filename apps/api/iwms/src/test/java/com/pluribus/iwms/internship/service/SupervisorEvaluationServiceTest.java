@@ -1,7 +1,8 @@
 package com.pluribus.iwms.internship.service;
 
+import com.pluribus.iwms.auth.domain.SupervisorAccessCode;
 import com.pluribus.iwms.auth.domain.User;
-import com.pluribus.iwms.auth.repository.UserRepository;
+import com.pluribus.iwms.auth.repository.SupervisorAccessCodeRepository;
 import com.pluribus.iwms.internship.domain.Internship;
 import com.pluribus.iwms.internship.domain.InternshipEvaluation;
 import com.pluribus.iwms.internship.domain.enums.CourseCode;
@@ -13,8 +14,6 @@ import com.pluribus.iwms.internship.dto.SupervisorEvaluationRequest;
 import com.pluribus.iwms.internship.repository.InternshipDocumentRepository;
 import com.pluribus.iwms.internship.repository.InternshipEvaluationRepository;
 import com.pluribus.iwms.internship.repository.InternshipRepository;
-import com.pluribus.iwms.notification.domain.StudentNotification;
-import com.pluribus.iwms.notification.repository.StudentNotificationRepository;
 import com.pluribus.iwms.student.domain.StudentProfile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -48,15 +47,14 @@ class SupervisorEvaluationServiceTest {
     @Mock private InternshipRepository internshipRepository;
     @Mock private InternshipDocumentRepository internshipDocumentRepository;
     @Mock private InternshipEvaluationRepository internshipEvaluationRepository;
-    @Mock private UserRepository userRepository;
-    @Mock private StudentNotificationRepository studentNotificationRepository;
+    @Mock private SupervisorAccessCodeRepository supervisorAccessCodeRepository;
 
     @InjectMocks private SupervisorEvaluationService service;
 
     private static final String SUPERVISOR_EMAIL = "supervisor@cs.edu";
 
     private User studentUser;
-    private User supervisorUser;
+    private SupervisorAccessCode accessCode;
     private StudentProfile studentProfile;
     private Internship internship;
 
@@ -69,11 +67,9 @@ class SupervisorEvaluationServiceTest {
                 .lastName("Yilmaz")
                 .build();
 
-        supervisorUser = User.builder()
+        accessCode = SupervisorAccessCode.builder()
                 .id(7L)
-                .email(SUPERVISOR_EMAIL)
-                .firstName("Hasan")
-                .lastName("Ozturk")
+                .supervisorEmail(SUPERVISOR_EMAIL)
                 .build();
 
         studentProfile = StudentProfile.builder()
@@ -199,7 +195,7 @@ class SupervisorEvaluationServiceTest {
             InternshipEvaluation existing = InternshipEvaluation.builder()
                     .id(50L)
                     .internship(internship)
-                    .supervisorUserId(7L)
+                    .supervisorUserId(-7L)
                     .supervisorEmail(SUPERVISOR_EMAIL)
                     .technicalSkills((short) 4)
                     .communication((short) 5)
@@ -249,7 +245,8 @@ class SupervisorEvaluationServiceTest {
         @BeforeEach
         void mockHappyPath() {
             lenient().when(internshipRepository.findById(100L)).thenReturn(Optional.of(internship));
-            lenient().when(userRepository.findByEmail(SUPERVISOR_EMAIL)).thenReturn(Optional.of(supervisorUser));
+            lenient().when(supervisorAccessCodeRepository.findBySupervisorEmail(SUPERVISOR_EMAIL))
+                    .thenReturn(Optional.of(accessCode));
             lenient().when(internshipDocumentRepository.findByInternshipIdAndDocumentType(any(), any()))
                     .thenReturn(Optional.empty());
             lenient().when(internshipEvaluationRepository.findTopByInternshipIdOrderBySignedAtDesc(any()))
@@ -268,7 +265,7 @@ class SupervisorEvaluationServiceTest {
         }
 
         @Test
-        @DisplayName("evaluation kaydı ratings + supervisor + signedAt ile persist edilir")
+        @DisplayName("evaluation kaydı ratings + supervisorUserId(-accessCodeId) + email ile persist edilir")
         void persistsEvaluationWithRatingsAndSupervisor() {
             SupervisorEvaluationRequest req = evaluationRequest((short) 3, (short) 4, (short) 5, (short) 4, "Good intern.");
             Instant before = Instant.now();
@@ -280,7 +277,7 @@ class SupervisorEvaluationServiceTest {
             InternshipEvaluation saved = captor.getValue();
 
             assertThat(saved.getInternship()).isSameAs(internship);
-            assertThat(saved.getSupervisorUserId()).isEqualTo(7L);
+            assertThat(saved.getSupervisorUserId()).isEqualTo(-accessCode.getId());
             assertThat(saved.getSupervisorEmail()).isEqualTo(SUPERVISOR_EMAIL);
             assertThat(saved.getTechnicalSkills()).isEqualTo((short) 3);
             assertThat(saved.getCommunication()).isEqualTo((short) 4);
@@ -291,25 +288,7 @@ class SupervisorEvaluationServiceTest {
         }
 
         @Test
-        @DisplayName("öğrenciye supervisor onayı bildirimi gönderir")
-        void sendsNotificationToStudent() {
-            SupervisorEvaluationRequest req = evaluationRequest((short) 4, (short) 4, (short) 4, (short) 4, null);
-
-            service.submitEvaluation(100L, req, SUPERVISOR_EMAIL);
-
-            ArgumentCaptor<StudentNotification> captor = ArgumentCaptor.forClass(StudentNotification.class);
-            verify(studentNotificationRepository).save(captor.capture());
-            StudentNotification notification = captor.getValue();
-
-            assertThat(notification.getRecipientUser()).isSameAs(studentUser);
-            assertThat(notification.getCreatedBy()).isSameAs(supervisorUser);
-            assertThat(notification.getTitle()).contains("BBM325").contains("supervisor");
-            assertThat(notification.getMessage()).isNotBlank();
-            assertThat(notification.getDispatchGroupId()).isNotBlank();
-        }
-
-        @Test
-        @DisplayName("başarılı evaluation tek transaction'da: status + evaluation + notification persist")
+        @DisplayName("başarılı evaluation: status + evaluation persist edilir")
         void successfulEvaluation_persistsAllSideEffects() {
             SupervisorEvaluationRequest req = evaluationRequest((short) 4, (short) 4, (short) 4, (short) 4, "ok");
 
@@ -317,7 +296,6 @@ class SupervisorEvaluationServiceTest {
 
             verify(internshipRepository, times(1)).save(internship);
             verify(internshipEvaluationRepository, times(1)).save(any(InternshipEvaluation.class));
-            verify(studentNotificationRepository, times(1)).save(any(StudentNotification.class));
         }
 
         @Test
@@ -332,7 +310,6 @@ class SupervisorEvaluationServiceTest {
 
             verify(internshipRepository, never()).save(any());
             verify(internshipEvaluationRepository, never()).save(any());
-            verify(studentNotificationRepository, never()).save(any());
         }
 
         @Test
@@ -347,9 +324,10 @@ class SupervisorEvaluationServiceTest {
         }
 
         @Test
-        @DisplayName("supervisor email DB'de yoksa supervisorNotFound fırlatır")
+        @DisplayName("access code kaydı yoksa supervisorNotFound fırlatır")
         void supervisorNotFound_throws() {
-            when(userRepository.findByEmail("ghost@cs.edu")).thenReturn(Optional.empty());
+            when(supervisorAccessCodeRepository.findBySupervisorEmail("ghost@cs.edu"))
+                    .thenReturn(Optional.empty());
             SupervisorEvaluationRequest req = evaluationRequest((short) 4, (short) 4, (short) 4, (short) 4, "ok");
 
             assertThatThrownBy(() -> service.submitEvaluation(100L, req, "ghost@cs.edu"))
@@ -357,7 +335,6 @@ class SupervisorEvaluationServiceTest {
                     .hasMessage("supervisorNotFound");
 
             verify(internshipEvaluationRepository, never()).save(any());
-            verify(studentNotificationRepository, never()).save(any());
         }
     }
 }
