@@ -46,6 +46,7 @@ import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorComp
 import { AdminCompaniesPage } from '../pages/admin/AdminCompaniesPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { InternshipHistoryPage } from '../features/student/history/pages/InternshipHistoryPage';
+import { InternshipHistoryDetailPage } from '../features/student/history/pages/InternshipHistoryDetailPage';
 import { StudentSurveyPage } from '../features/survey/pages/StudentSurveyPage';
 import { StudentSurveysPage } from '../features/survey/pages/StudentSurveysPage';
 import { SurveyManagementPage } from '../features/survey/pages/SurveyManagementPage';
@@ -120,6 +121,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['STUDENT']}>
                             <InternshipHistoryPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/student/history/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <InternshipHistoryDetailPage />
                         </RoleProtectedRoute>
                     }
                 />

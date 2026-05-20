@@ -2,12 +2,16 @@ package com.pluribus.iwms.internship.service;
 
 import com.pluribus.iwms.auth.domain.User;
 import com.pluribus.iwms.internship.domain.Internship;
+import com.pluribus.iwms.internship.domain.InternshipDocument;
 import com.pluribus.iwms.internship.domain.InternshipReview;
 import com.pluribus.iwms.internship.domain.enums.CourseCode;
+import com.pluribus.iwms.internship.domain.enums.InternshipDocumentType;
 import com.pluribus.iwms.internship.domain.enums.InternshipStatus;
 import com.pluribus.iwms.internship.domain.enums.InternshipType;
 import com.pluribus.iwms.internship.domain.enums.ReviewDecision;
+import com.pluribus.iwms.internship.dto.InternshipHistoryDetailResponse;
 import com.pluribus.iwms.internship.dto.InternshipHistoryItemResponse;
+import com.pluribus.iwms.internship.repository.InternshipDocumentRepository;
 import com.pluribus.iwms.internship.repository.InternshipRepository;
 import com.pluribus.iwms.internship.repository.InternshipReviewRepository;
 import com.pluribus.iwms.student.domain.StudentProfile;
@@ -28,6 +32,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
@@ -41,6 +46,7 @@ class StudentInternshipHistoryServiceTest {
 
     @Mock private InternshipRepository internshipRepository;
     @Mock private InternshipReviewRepository internshipReviewRepository;
+    @Mock private InternshipDocumentRepository internshipDocumentRepository;
 
     @InjectMocks private StudentInternshipHistoryService service;
 
@@ -246,6 +252,153 @@ class StudentInternshipHistoryServiceTest {
 
             verify(internshipReviewRepository).findTopByInternshipIdOrderByReviewedAtDesc(1L);
             verify(internshipReviewRepository).findTopByInternshipIdOrderByReviewedAtDesc(2L);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // getHistoryDetail
+    // -----------------------------------------------------------------------
+
+    @Nested
+    @DisplayName("getHistoryDetail(studentEmail, internshipId)")
+    class GetHistoryDetail {
+
+        private InternshipDocument doc(InternshipDocumentType type, String filename) {
+            return InternshipDocument.builder()
+                    .documentType(type)
+                    .originalFilename(filename)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("happy path: tüm alanlar (docs + review) DTO'ya kopyalanır")
+        void happyPath_mapsEverything() {
+            Internship i = internship(100L, InternshipStatus.COMPLETED, CourseCode.BBM325,
+                    Instant.parse("2026-04-26T10:00:00Z"));
+            i.setCompanyName("TechCo");
+            i.setSupervisorName("Hasan Ozturk");
+            i.setSupervisorEmail("supervisor@cs.edu");
+            InternshipReview rev = review(100L, ReviewDecision.APPROVED, "Looks good.",
+                    Instant.parse("2026-04-25T12:00:00Z"));
+
+            when(internshipRepository.findById(100L)).thenReturn(Optional.of(i));
+            when(internshipDocumentRepository.findByInternshipIdAndDocumentType(100L, InternshipDocumentType.REPORT))
+                    .thenReturn(Optional.of(doc(InternshipDocumentType.REPORT, "report.pdf")));
+            when(internshipDocumentRepository.findByInternshipIdAndDocumentType(100L, InternshipDocumentType.RESULT))
+                    .thenReturn(Optional.empty());
+            when(internshipReviewRepository.findTopByInternshipIdOrderByReviewedAtDesc(100L))
+                    .thenReturn(Optional.of(rev));
+
+            InternshipHistoryDetailResponse result = service.getHistoryDetail(STUDENT_EMAIL, 100L);
+
+            assertThat(result.internshipId()).isEqualTo(100L);
+            assertThat(result.courseCode()).isEqualTo(CourseCode.BBM325);
+            assertThat(result.status()).isEqualTo(InternshipStatus.COMPLETED);
+            assertThat(result.companyName()).isEqualTo("TechCo");
+            assertThat(result.supervisorName()).isEqualTo("Hasan Ozturk");
+            assertThat(result.supervisorEmail()).isEqualTo("supervisor@cs.edu");
+            assertThat(result.reportUploaded()).isTrue();
+            assertThat(result.reportFileName()).isEqualTo("report.pdf");
+            assertThat(result.resultUploaded()).isFalse();
+            assertThat(result.resultFileName()).isNull();
+            assertThat(result.reviewDecision()).isEqualTo(ReviewDecision.APPROVED);
+            assertThat(result.reviewMessage()).isEqualTo("Looks good.");
+            assertThat(result.reviewerEmail()).isEqualTo("coordinator@cs.edu");
+        }
+
+        @Test
+        @DisplayName("başka bir öğrencinin başvurusu için forbidden fırlatır")
+        void differentStudent_throwsForbidden() {
+            User otherStudent = User.builder()
+                    .id(99L)
+                    .email("other@cs.edu")
+                    .firstName("Other")
+                    .lastName("Student")
+                    .build();
+            StudentProfile otherProfile = StudentProfile.builder()
+                    .id(2L)
+                    .user(otherStudent)
+                    .studentNumber("22000099")
+                    .department("CS")
+                    .classYear(2)
+                    .build();
+            Internship i = Internship.builder()
+                    .id(100L)
+                    .student(otherProfile)
+                    .internshipType(InternshipType.MANDATORY)
+                    .courseCode(CourseCode.BBM325)
+                    .currentStatus(InternshipStatus.COMPLETED)
+                    .build();
+            when(internshipRepository.findById(100L)).thenReturn(Optional.of(i));
+
+            assertThatThrownBy(() -> service.getHistoryDetail(STUDENT_EMAIL, 100L))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("forbidden");
+
+            verify(internshipDocumentRepository, never()).findByInternshipIdAndDocumentType(any(), any());
+            verify(internshipReviewRepository, never()).findTopByInternshipIdOrderByReviewedAtDesc(any());
+        }
+
+        @Test
+        @DisplayName("history olmayan statü için notInHistory fırlatır")
+        void notHistoryStatus_throwsNotInHistory() {
+            Internship i = internship(100L, InternshipStatus.UNDER_REVIEW, CourseCode.BBM325,
+                    Instant.parse("2026-04-26T10:00:00Z"));
+            when(internshipRepository.findById(100L)).thenReturn(Optional.of(i));
+
+            assertThatThrownBy(() -> service.getHistoryDetail(STUDENT_EMAIL, 100L))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("notInHistory");
+
+            verify(internshipDocumentRepository, never()).findByInternshipIdAndDocumentType(any(), any());
+        }
+
+        @Test
+        @DisplayName("internship bulunamazsa internshipNotFound fırlatır")
+        void notFound_throwsInternshipNotFound() {
+            when(internshipRepository.findById(999L)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.getHistoryDetail(STUDENT_EMAIL, 999L))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("internshipNotFound");
+        }
+
+        @Test
+        @DisplayName("review yoksa review alanları null döner")
+        void noReview_reviewFieldsNull() {
+            Internship i = internship(100L, InternshipStatus.INVALIDATED, CourseCode.BBM425,
+                    Instant.parse("2026-04-26T10:00:00Z"));
+            when(internshipRepository.findById(100L)).thenReturn(Optional.of(i));
+            when(internshipDocumentRepository.findByInternshipIdAndDocumentType(any(), any()))
+                    .thenReturn(Optional.empty());
+            when(internshipReviewRepository.findTopByInternshipIdOrderByReviewedAtDesc(100L))
+                    .thenReturn(Optional.empty());
+
+            InternshipHistoryDetailResponse result = service.getHistoryDetail(STUDENT_EMAIL, 100L);
+
+            assertThat(result.reviewDecision()).isNull();
+            assertThat(result.reviewMessage()).isNull();
+            assertThat(result.reviewerEmail()).isNull();
+            assertThat(result.reviewedAt()).isNull();
+        }
+
+        @Test
+        @DisplayName("hiç doküman yoksa reportUploaded/resultUploaded false döner")
+        void noDocuments_fieldsFalse() {
+            Internship i = internship(100L, InternshipStatus.APPROVED, CourseCode.BBM325,
+                    Instant.parse("2026-04-26T10:00:00Z"));
+            when(internshipRepository.findById(100L)).thenReturn(Optional.of(i));
+            when(internshipDocumentRepository.findByInternshipIdAndDocumentType(any(), any()))
+                    .thenReturn(Optional.empty());
+            when(internshipReviewRepository.findTopByInternshipIdOrderByReviewedAtDesc(any()))
+                    .thenReturn(Optional.empty());
+
+            InternshipHistoryDetailResponse result = service.getHistoryDetail(STUDENT_EMAIL, 100L);
+
+            assertThat(result.reportUploaded()).isFalse();
+            assertThat(result.resultUploaded()).isFalse();
+            assertThat(result.reportFileName()).isNull();
+            assertThat(result.resultFileName()).isNull();
         }
     }
 }
