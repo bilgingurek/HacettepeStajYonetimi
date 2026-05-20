@@ -43,10 +43,23 @@ public class InternshipReviewService {
     private final UserRepository userRepository;
     private final StudentNotificationRepository studentNotificationRepository;
 
+    /**
+     * Statuses surfaced to the coordinator/TA review queue. The queue is
+     * <em>read-only</em> for everything except {@link InternshipStatus#UNDER_REVIEW};
+     * the supervisor must sign the evaluation while the application is in
+     * {@link InternshipStatus#WAITING_COMPANY_CONFIRMATION}, and the coordinator
+     * only needs visibility (not action) during that step.
+     * {@link #submitReview} enforces the action gate.
+     */
+    private static final List<InternshipStatus> COORDINATOR_VISIBLE_STATUSES = List.of(
+            InternshipStatus.WAITING_COMPANY_CONFIRMATION,
+            InternshipStatus.UNDER_REVIEW
+    );
+
     @Transactional(readOnly = true)
     public List<ApplicationSummaryResponse> listApplications() {
         return internshipRepository
-                .findByCurrentStatusIn(List.of(InternshipStatus.UNDER_REVIEW))
+                .findByCurrentStatusIn(COORDINATOR_VISIBLE_STATUSES)
                 .stream()
                 .map(this::toSummary)
                 .toList();

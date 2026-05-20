@@ -135,9 +135,10 @@ class InternshipReviewServiceTest {
     class ListApplications {
 
         @Test
-        @DisplayName("UNDER_REVIEW statüsündeki başvuruları summary olarak döner")
-        void returnsUnderReviewApplications() {
-            when(internshipRepository.findByCurrentStatusIn(List.of(InternshipStatus.UNDER_REVIEW)))
+        @DisplayName("WAITING_COMPANY_CONFIRMATION ve UNDER_REVIEW statüsündeki başvuruları summary olarak döner")
+        void returnsCoordinatorVisibleApplications() {
+            when(internshipRepository.findByCurrentStatusIn(
+                    List.of(InternshipStatus.WAITING_COMPANY_CONFIRMATION, InternshipStatus.UNDER_REVIEW)))
                     .thenReturn(List.of(internship));
 
             List<ApplicationSummaryResponse> result = service.listApplications();
@@ -164,14 +165,15 @@ class InternshipReviewServiceTest {
         }
 
         @Test
-        @DisplayName("sadece UNDER_REVIEW statüsünü sorgular")
-        void queriesOnlyUnderReviewStatus() {
+        @DisplayName("WAITING_COMPANY_CONFIRMATION ve UNDER_REVIEW statülerini sorgular")
+        void queriesCoordinatorVisibleStatuses() {
             when(internshipRepository.findByCurrentStatusIn(any()))
                     .thenReturn(List.of());
 
             service.listApplications();
 
-            verify(internshipRepository).findByCurrentStatusIn(List.of(InternshipStatus.UNDER_REVIEW));
+            verify(internshipRepository).findByCurrentStatusIn(
+                    List.of(InternshipStatus.WAITING_COMPANY_CONFIRMATION, InternshipStatus.UNDER_REVIEW));
         }
     }
 
