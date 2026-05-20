@@ -1,19 +1,7 @@
 package com.pluribus.iwms.internship.service;
 
-import com.pluribus.iwms.auth.domain.SupervisorAccessCode;
-import com.pluribus.iwms.auth.repository.SupervisorAccessCodeRepository;
-import com.pluribus.iwms.auth.service.EmailService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import com.pluribus.iwms.auth.domain.User;
 import com.pluribus.iwms.auth.repository.UserRepository;
-import com.pluribus.iwms.auth.domain.Role;
-import com.pluribus.iwms.auth.domain.RoleName;
-import com.pluribus.iwms.auth.domain.UserRole;
-import com.pluribus.iwms.auth.domain.AccountStatus;
-import com.pluribus.iwms.auth.repository.RoleRepository;
-import com.pluribus.iwms.auth.repository.UserRoleRepository;
-import com.pluribus.iwms.supervisor.domain.SupervisorProfile;
-import com.pluribus.iwms.supervisor.repository.SupervisorProfileRepository;
 import com.pluribus.iwms.internship.domain.Internship;
 import com.pluribus.iwms.internship.domain.InternshipDocument;
 import com.pluribus.iwms.internship.domain.InternshipReview;
@@ -56,17 +44,24 @@ public class InternshipReviewService {
     private final InternshipReviewRepository internshipReviewRepository;
     private final UserRepository userRepository;
     private final StudentNotificationRepository studentNotificationRepository;
-    private final SupervisorAccessCodeRepository supervisorAccessCodeRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
-    private final RoleRepository roleRepository;
-    private final UserRoleRepository userRoleRepository;
-    private final SupervisorProfileRepository supervisorProfileRepository;
+
+    /**
+     * Statuses surfaced to the coordinator/TA review queue. The queue is
+     * <em>read-only</em> for everything except {@link InternshipStatus#UNDER_REVIEW};
+     * the supervisor must sign the evaluation while the application is in
+     * {@link InternshipStatus#WAITING_COMPANY_CONFIRMATION}, and the coordinator
+     * only needs visibility (not action) during that step.
+     * {@link #submitReview} enforces the action gate.
+     */
+    private static final List<InternshipStatus> COORDINATOR_VISIBLE_STATUSES = List.of(
+            InternshipStatus.WAITING_COMPANY_CONFIRMATION,
+            InternshipStatus.UNDER_REVIEW
+    );
 
     @Transactional(readOnly = true)
     public List<ApplicationSummaryResponse> listApplications() {
         return internshipRepository
-                .findByCurrentStatusIn(List.of(InternshipStatus.UNDER_REVIEW))
+                .findByCurrentStatusIn(COORDINATOR_VISIBLE_STATUSES)
                 .stream()
                 .map(this::toSummary)
                 .toList();
@@ -116,17 +111,16 @@ public class InternshipReviewService {
         User reviewer = userRepository.findByEmail(reviewerEmail)
                 .orElseThrow(() -> new IllegalStateException("reviewerNotFound"));
 
+        // Coordinator/TA approval finalizes the workflow because the supervisor
+        // has already signed the evaluation in the preceding WAITING_COMPANY_CONFIRMATION
+        // step. APPROVED therefore transitions directly to COMPLETED.
         InternshipStatus newStatus = switch (req.getDecision()) {
-            case APPROVED -> InternshipStatus.APPROVED;
+            case APPROVED -> InternshipStatus.COMPLETED;
             case REJECTED -> InternshipStatus.REJECTED;
             case REVISION_REQUIRED -> InternshipStatus.REVISION_REQUIRED;
         };
         internship.setCurrentStatus(newStatus);
         internshipRepository.save(internship);
-
-        if (newStatus == InternshipStatus.APPROVED) {
-            createSupervisorAccessCode(internship);
-        }
 
         InternshipReview review = InternshipReview.builder()
                 .internship(internship)
@@ -141,58 +135,6 @@ public class InternshipReviewService {
         sendStudentNotification(internship, reviewer, req.getDecision(), req.getMessage());
 
         return toDetail(internship);
-    }
-
-    private void createSupervisorAccessCode(Internship internship) {
-        String supervisorEmail = internship.getSupervisorEmail();
-        if (supervisorEmail == null || supervisorEmail.isBlank()) {
-            return;
-        }
-
-
-
-        // Clean up any existing code for the same email to prevent NonUniqueResultException
-        supervisorAccessCodeRepository.findBySupervisorEmail(supervisorEmail)
-                .ifPresent(existing -> supervisorAccessCodeRepository.delete(existing));
-
-        // Generate 6-digit OTP
-        String rawCode = String.format("%06d", new java.security.SecureRandom().nextInt(1000000));
-        String codeHash = passwordEncoder.encode(rawCode);
-
-        // Generate a random UUID as token and SHA-256 hash it
-        String rawToken = UUID.randomUUID().toString();
-        String tokenHash;
-        try {
-            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(rawToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
-                hexString.append(hex);
-            }
-            tokenHash = hexString.toString();
-        } catch (Exception e) {
-            tokenHash = rawToken; // Fallback
-        }
-
-        SupervisorAccessCode accessCode = SupervisorAccessCode.builder()
-                .tokenHash(tokenHash)
-                .verificationCodeHash(codeHash)
-                .supervisorEmail(supervisorEmail)
-                .internshipId(internship.getId())
-                .expiresAt(Instant.now().plus(1, java.time.temporal.ChronoUnit.HOURS))
-                .accessExpiresAt(Instant.now().plus(90, java.time.temporal.ChronoUnit.DAYS))
-                .used(false)
-                .build();
-
-        supervisorAccessCodeRepository.save(accessCode);
-
-        // Print debug OTP in console
-        System.out.println("DEBUG - Supervisor OTP for " + supervisorEmail + " is: " + rawCode);
-
-        // Send email
-        emailService.sendSupervisorAccessEmail(supervisorEmail, rawCode);
     }
 
     @Transactional(readOnly = true)

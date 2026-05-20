@@ -113,6 +113,15 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     },
   },
   {
+    id: 'supervisor-evaluations',
+    label: 'Evaluations',
+    icon: 'applications',
+    allowedRoles: ['SUPERVISOR'],
+    pathByRole: {
+      SUPERVISOR: '/supervisor/evaluations',
+    },
+  },
+  {
     id: 'history',
     label: 'History',
     icon: 'history',

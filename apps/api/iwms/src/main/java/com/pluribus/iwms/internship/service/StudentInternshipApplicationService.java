@@ -1,6 +1,10 @@
 package com.pluribus.iwms.internship.service;
 
+import com.pluribus.iwms.auth.domain.SupervisorAccessCode;
+import com.pluribus.iwms.auth.repository.SupervisorAccessCodeRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
+import com.pluribus.iwms.coordinator.domain.InternshipPeriod;
+import com.pluribus.iwms.coordinator.repository.InternshipPeriodRepository;
 import com.pluribus.iwms.internship.domain.*;
 import com.pluribus.iwms.internship.domain.enums.*;
 import com.pluribus.iwms.internship.dto.*;
@@ -26,6 +30,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,6 +58,9 @@ public class StudentInternshipApplicationService {
     private final RuleEngineService ruleEngineService;
     private final RuleContextFactory ruleContextFactory;
     private final RuleViolationRepository ruleViolationRepository;
+    private final SupervisorAccessCodeRepository supervisorAccessCodeRepository;
+    private final InternshipPeriodRepository internshipPeriodRepository;
+    private final PasswordEncoder passwordEncoder;
     private final Clock clock = Clock.systemUTC();
 
     @Value("${app.upload-dir:./uploads}")
@@ -324,9 +332,19 @@ public class StudentInternshipApplicationService {
                     .build();
         }
 
-        // All rules passed (or warnings only) — advance to UNDER_REVIEW
-        internship.setCurrentStatus(InternshipStatus.UNDER_REVIEW);
+        // All rules passed (or warnings only) — advance to supervisor's queue.
+        // Workflow: WAITING_COMPANY_CONFIRMATION → (supervisor signs evaluation) →
+        // UNDER_REVIEW → (coordinator approves) → COMPLETED.
+        internship.setCurrentStatus(InternshipStatus.WAITING_COMPANY_CONFIRMATION);
+
+        // Bind the internship to the active period whose submission window
+        // covers today. We do not overwrite an existing assignment so a
+        // re-submission preserves the original period the student applied in.
+        assignActivePeriodIfMissing(internship);
+
         internshipRepository.save(internship);
+
+        ensureSupervisorAccessCode(internship);
 
         var baseResponse = details(email, internshipId);
         // Return with summary attached
@@ -346,6 +364,63 @@ public class StudentInternshipApplicationService {
                 .deadlinePassed(baseResponse.deadlinePassed())
                 .ruleEvaluationSummary(summaryDTO)
                 .build();
+    }
+
+    /**
+     * Resolves the currently-active {@link InternshipPeriod} whose submission
+     * window covers today and links the internship to it. No-op if the
+     * internship already has a period assigned, or if no active period covers
+     * today's date (e.g. coordinator hasn't opened a period yet — the
+     * internship is still submitted; statistics simply won't bucket it by
+     * period). Uses the same clock the rest of the service uses for deadlines.
+     */
+    private void assignActivePeriodIfMissing(Internship internship) {
+        if (internship.getInternshipPeriod() != null) {
+            return;
+        }
+        LocalDate today = LocalDate.now(clock);
+        internshipPeriodRepository.findActivePeriodCoveringDate(today)
+                .ifPresent(period -> internship.setInternshipPeriod(period.getId()));
+    }
+
+    /**
+     * Ensures a {@link SupervisorAccessCode} row exists for the internship's
+     * supervisor email so the supervisor can request an OTP and log in.
+     *
+     * The row is intentionally created as a placeholder: token and verification
+     * code hashes are set to unguessable random values and {@code expiresAt}
+     * is set to "now" (immediately expired). {@link com.pluribus.iwms.auth.service.SupervisorAuthService#handleCodeRequest}
+     * overwrites these with a real OTP and a 1-hour expiry the first time the
+     * supervisor requests a code.
+     *
+     * If a row already exists for this supervisor email (e.g. the same
+     * supervisor was nominated for a previous internship) we leave it
+     * untouched and rely on the existing single-row-per-email contract that
+     * {@code findBySupervisorEmail} expects.
+     */
+    private void ensureSupervisorAccessCode(Internship internship) {
+        String supervisorEmail = internship.getSupervisorEmail();
+        if (supervisorEmail == null || supervisorEmail.isBlank()) {
+            return;
+        }
+        if (supervisorAccessCodeRepository.findBySupervisorEmail(supervisorEmail).isPresent()) {
+            return;
+        }
+
+        Instant now = Instant.now();
+        String placeholderToken = UUID.randomUUID().toString().replace("-", "");
+        String placeholderCodeHash = passwordEncoder.encode(UUID.randomUUID().toString());
+
+        SupervisorAccessCode accessCode = SupervisorAccessCode.builder()
+                .tokenHash(placeholderToken)
+                .verificationCodeHash(placeholderCodeHash)
+                .supervisorEmail(supervisorEmail)
+                .internshipId(internship.getId())
+                .expiresAt(now)
+                .used(false)
+                .build();
+
+        supervisorAccessCodeRepository.save(accessCode);
     }
 
     private boolean isDeadlinePassed(Internship internship) {

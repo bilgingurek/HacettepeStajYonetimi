@@ -41,6 +41,8 @@ import { StudentNotificationsPage } from '../pages/notifications/StudentNotifica
 import { RuleEnginePage } from '../features/rules/pages/RuleEnginePage';
 import { ApplicationsListPage } from '../features/coordinator/review/pages/ApplicationsListPage';
 import { ApplicationDetailPage } from '../features/coordinator/review/pages/ApplicationDetailPage';
+import { SupervisorApplicationsListPage } from '../features/supervisor/evaluation/pages/SupervisorApplicationsListPage';
+import { SupervisorEvaluationDetailPage } from '../features/supervisor/evaluation/pages/SupervisorEvaluationDetailPage';
 import { CoordinatorStatisticsPage } from '../pages/dashboard/CoordinatorStatisticsPage';
 import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorCompanyDetailPage';
 import { AdminCompaniesPage } from '../pages/admin/AdminCompaniesPage';
@@ -161,6 +163,22 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
                             <SupervisorDashboardPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/supervisor/evaluations"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
+                            <SupervisorApplicationsListPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/supervisor/evaluations/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
+                            <SupervisorEvaluationDetailPage />
                         </RoleProtectedRoute>
                     }
                 />

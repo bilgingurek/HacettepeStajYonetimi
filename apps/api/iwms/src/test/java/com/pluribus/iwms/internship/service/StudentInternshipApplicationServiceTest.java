@@ -56,6 +56,9 @@ class StudentInternshipApplicationServiceTest {
     @Mock private RuleEngineService ruleEngineService;
     @Mock private RuleContextFactory ruleContextFactory;
     @Mock private RuleViolationRepository ruleViolationRepository;
+    @Mock private com.pluribus.iwms.auth.repository.SupervisorAccessCodeRepository supervisorAccessCodeRepository;
+    @Mock private com.pluribus.iwms.coordinator.repository.InternshipPeriodRepository internshipPeriodRepository;
+    @Mock private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private StudentInternshipApplicationService service;
@@ -321,7 +324,7 @@ class StudentInternshipApplicationServiceTest {
     // ── submitDocuments ───────────────────────────────────────────────────────
 
     @Test
-    void submitDocuments_rulesPass_transitionsToUnderReview() {
+    void submitDocuments_rulesPass_transitionsToWaitingCompanyConfirmation() {
         when(internshipRepository.findById(INTERNSHIP_ID)).thenReturn(Optional.of(internship));
         when(ruleContextFactory.buildForSubmission(internship)).thenReturn(mock(RuleContext.class));
         when(ruleEngineService.evaluate(any(RuleContext.class), eq(RulePhase.APPLICATION))).thenReturn(passingRules());
@@ -333,7 +336,9 @@ class StudentInternshipApplicationServiceTest {
         SubmitDocumentsRequest req = new SubmitDocumentsRequest(true, true);
         InternshipDetailsResponse result = service.submitDocuments(EMAIL, INTERNSHIP_ID, req);
 
-        verify(internshipRepository, atLeastOnce()).save(argThat(i -> i.getCurrentStatus() == InternshipStatus.UNDER_REVIEW));
+        // New workflow: submit -> supervisor queue, then UNDER_REVIEW after supervisor signs.
+        verify(internshipRepository, atLeastOnce())
+                .save(argThat(i -> i.getCurrentStatus() == InternshipStatus.WAITING_COMPANY_CONFIRMATION));
     }
 
     @Test
