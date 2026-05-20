@@ -2,9 +2,9 @@ import { Code2, BarChart, PenLine } from 'lucide-react';
 import type { InternshipIconType } from './types';
 
 export const ICON_STYLES: Record<InternshipIconType, { bg: string; text: string }> = {
-  code:   { bg: '#ede9fe', text: '#7c3aed' },
-  chart:  { bg: '#e0f2fe', text: '#0369a1' },
-  design: { bg: '#ffe4e6', text: '#e11d48' },
+  code:   { bg: 'var(--color-primary-subtle)', text: 'var(--color-primary)' },
+  chart:  { bg: 'var(--color-info-subtle)',    text: 'var(--color-info)' },
+  design: { bg: 'var(--color-danger-subtle)',  text: 'var(--color-danger)' },
 };
 
 export function InternshipIcon({ type }: { type: InternshipIconType }) {

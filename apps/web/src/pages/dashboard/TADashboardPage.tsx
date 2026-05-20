@@ -14,6 +14,7 @@ import { useAuth } from '../../features/auth/useAuth';
 import { listApplications, type InternshipStatus } from '../../services/coordinatorReview';
 import { getActivePeriods } from '../../services/internshipPeriod';
 import { DashboardBadge, MetricCard, SkeletonLine, type DashboardBadgeVariant } from './_components';
+import { daysUntil, formatDate } from '../../utils/dates';
 
 const QUEUE_STATUSES: InternshipStatus[] = ['SUBMITTED', 'UNDER_REVIEW', 'REVISION_REQUIRED'];
 
@@ -30,14 +31,6 @@ const STATUS_TONE: Record<InternshipStatus, DashboardBadgeVariant> = {
   INVALIDATED: 'neutral',
   DRAFT: 'neutral',
 };
-
-function daysUntil(iso: string): number {
-  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
-}
-
-function formatDate(iso: string, locale: string) {
-  return new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-}
 
 export function TADashboardPage() {
   const { t, i18n } = useTranslation('dashboard');

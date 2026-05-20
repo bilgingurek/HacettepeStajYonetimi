@@ -2,16 +2,12 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, CalendarClock, ChevronRight, Megaphone, UserCog } from 'lucide-react';
+import { Bell, CalendarClock, Megaphone, UserCog } from 'lucide-react';
 import { useAuth } from '../../features/auth/useAuth';
 import { getActiveAnnouncements } from '../../services/announcements';
 import { listMyNotifications } from '../../services/notifications';
 import { DashboardBadge, SkeletonLine } from './_components';
-
-function formatDate(iso: string | null, locale: string) {
-  if (!iso) return null;
-  return new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-}
+import { formatDate } from '../../utils/dates';
 
 export function SupervisorDashboardPage() {
   const { t, i18n } = useTranslation('dashboard');

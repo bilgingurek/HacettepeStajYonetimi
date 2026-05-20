@@ -20,18 +20,7 @@ import { getInternshipStatistics } from '../../features/statistics/api';
 import { getActivePeriods } from '../../services/internshipPeriod';
 import type { InternshipPeriod } from '../../types/internship';
 import { DashboardBadge, MetricCard } from './_components';
-
-function formatDeadlineDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-function daysUntilDeadline(iso: string): number {
-  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
-}
+import { daysUntil, formatDate } from '../../utils/dates';
 
 export function CoordinatorDashboardPage() {
   const { t } = useTranslation('dashboard');
@@ -44,7 +33,7 @@ export function CoordinatorDashboardPage() {
   }, []);
 
   const currentPeriod = activePeriods[0] ?? null;
-  const daysLeft = currentPeriod ? daysUntilDeadline(currentPeriod.submissionDeadline) : null;
+  const daysLeft = currentPeriod ? daysUntil(currentPeriod.submissionDeadline) : null;
 
   const { data, isLoading } = useQuery({
     queryKey: ['coordinator-dashboard-stats'],
@@ -99,14 +88,14 @@ export function CoordinatorDashboardPage() {
                 <CalendarDays size={13} />
                 {t('coordinator.opens')}{' '}
                 <span className="font-medium text-text-primary">
-                  {formatDeadlineDate(currentPeriod.submissionStartDate)}
+                  {formatDate(currentPeriod.submissionStartDate)}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CalendarClock size={13} />
                 {t('coordinator.deadline')}{' '}
                 <span className="font-medium text-text-primary">
-                  {formatDeadlineDate(currentPeriod.submissionDeadline)}
+                  {formatDate(currentPeriod.submissionDeadline)}
                 </span>
               </span>
             </div>
@@ -247,7 +236,7 @@ export function CoordinatorDashboardPage() {
                     className="h-full rounded-full transition-all duration-700"
                     style={{
                       width: `${data?.complianceScore ?? 0}%`,
-                      background: (data?.complianceScore ?? 0) >= 80 ? '#16a34a' : '#d97706',
+                      background: (data?.complianceScore ?? 0) >= 80 ? 'var(--color-success)' : 'var(--color-warning)',
                     }}
                   />
                 </div>

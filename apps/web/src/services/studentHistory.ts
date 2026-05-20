@@ -1,11 +1,5 @@
 import { API_BASE_URL } from './api';
-
-const TOKEN_KEY = 'iwms_token';
-
-function getAuthHeader(): HeadersInit {
-  const token = localStorage.getItem(TOKEN_KEY);
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import { authHeaders as getAuthHeader } from './apiClient';
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message ?? 'serverError');

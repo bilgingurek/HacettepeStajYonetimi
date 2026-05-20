@@ -21,6 +21,7 @@ import { getInternshipHistory } from '../../services/studentHistory';
 import { listMyNotifications } from '../../services/notifications';
 import type { InternshipApplication, InternshipStatus } from '../../types/internship';
 import { DashboardBadge, MetricCard, SkeletonLine } from './_components';
+import { daysUntil, formatDate } from '../../utils/dates';
 
 type EligibilityStatus = 'ELIGIBLE' | 'NOT_ELIGIBLE' | 'BLOCKED';
 
@@ -39,15 +40,6 @@ const STATUS_TONE: Record<InternshipStatus, 'success' | 'warning' | 'danger' | '
   DRAFT: 'neutral',
   INVALIDATED: 'neutral',
 };
-
-function formatDate(iso: string | null, locale: string) {
-  if (!iso) return null;
-  return new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function daysUntil(iso: string): number {
-  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
-}
 
 function isInProgress(app: InternshipApplication) {
   return !TERMINAL_STATUSES.includes(app.currentStatus);
