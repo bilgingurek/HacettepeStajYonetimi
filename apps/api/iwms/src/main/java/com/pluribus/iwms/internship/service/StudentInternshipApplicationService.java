@@ -3,6 +3,8 @@ package com.pluribus.iwms.internship.service;
 import com.pluribus.iwms.auth.domain.SupervisorAccessCode;
 import com.pluribus.iwms.auth.repository.SupervisorAccessCodeRepository;
 import com.pluribus.iwms.auth.repository.UserRepository;
+import com.pluribus.iwms.coordinator.domain.InternshipPeriod;
+import com.pluribus.iwms.coordinator.repository.InternshipPeriodRepository;
 import com.pluribus.iwms.internship.domain.*;
 import com.pluribus.iwms.internship.domain.enums.*;
 import com.pluribus.iwms.internship.dto.*;
@@ -57,6 +59,7 @@ public class StudentInternshipApplicationService {
     private final RuleContextFactory ruleContextFactory;
     private final RuleViolationRepository ruleViolationRepository;
     private final SupervisorAccessCodeRepository supervisorAccessCodeRepository;
+    private final InternshipPeriodRepository internshipPeriodRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock = Clock.systemUTC();
 
@@ -333,6 +336,12 @@ public class StudentInternshipApplicationService {
         // Workflow: WAITING_COMPANY_CONFIRMATION → (supervisor signs evaluation) →
         // UNDER_REVIEW → (coordinator approves) → COMPLETED.
         internship.setCurrentStatus(InternshipStatus.WAITING_COMPANY_CONFIRMATION);
+
+        // Bind the internship to the active period whose submission window
+        // covers today. We do not overwrite an existing assignment so a
+        // re-submission preserves the original period the student applied in.
+        assignActivePeriodIfMissing(internship);
+
         internshipRepository.save(internship);
 
         ensureSupervisorAccessCode(internship);
@@ -355,6 +364,23 @@ public class StudentInternshipApplicationService {
                 .deadlinePassed(baseResponse.deadlinePassed())
                 .ruleEvaluationSummary(summaryDTO)
                 .build();
+    }
+
+    /**
+     * Resolves the currently-active {@link InternshipPeriod} whose submission
+     * window covers today and links the internship to it. No-op if the
+     * internship already has a period assigned, or if no active period covers
+     * today's date (e.g. coordinator hasn't opened a period yet — the
+     * internship is still submitted; statistics simply won't bucket it by
+     * period). Uses the same clock the rest of the service uses for deadlines.
+     */
+    private void assignActivePeriodIfMissing(Internship internship) {
+        if (internship.getInternshipPeriod() != null) {
+            return;
+        }
+        LocalDate today = LocalDate.now(clock);
+        internshipPeriodRepository.findActivePeriodCoveringDate(today)
+                .ifPresent(period -> internship.setInternshipPeriod(period.getId()));
     }
 
     /**

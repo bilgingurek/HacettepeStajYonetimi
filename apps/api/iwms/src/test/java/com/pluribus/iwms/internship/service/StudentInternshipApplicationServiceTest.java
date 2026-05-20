@@ -56,6 +56,9 @@ class StudentInternshipApplicationServiceTest {
     @Mock private RuleEngineService ruleEngineService;
     @Mock private RuleContextFactory ruleContextFactory;
     @Mock private RuleViolationRepository ruleViolationRepository;
+    @Mock private com.pluribus.iwms.auth.repository.SupervisorAccessCodeRepository supervisorAccessCodeRepository;
+    @Mock private com.pluribus.iwms.coordinator.repository.InternshipPeriodRepository internshipPeriodRepository;
+    @Mock private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private StudentInternshipApplicationService service;
