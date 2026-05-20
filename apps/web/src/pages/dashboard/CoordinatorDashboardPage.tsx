@@ -19,53 +19,7 @@ import { useAuth } from '../../features/auth/useAuth';
 import { getInternshipStatistics } from '../../features/statistics/api';
 import { getActivePeriods } from '../../services/internshipPeriod';
 import type { InternshipPeriod } from '../../types/internship';
-
-
-type BadgeVariant = 'success' | 'warning' | 'danger';
-
-function Badge({ label, variant }: { label: string; variant: BadgeVariant }) {
-  const cls: Record<BadgeVariant, string> = {
-    success: 'bg-success-subtle text-success border border-success-border',
-    warning: 'bg-warning-subtle text-warning border border-warning-border',
-    danger: 'bg-danger-subtle text-danger border border-danger-border',
-  };
-  return (
-    <span
-      className={`inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${cls[variant]}`}
-    >
-      {label}
-    </span>
-  );
-}
-
-function MetricCard({
-  icon,
-  label,
-  value,
-  badge,
-  iconBg,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string | number;
-  badge?: React.ReactNode;
-  iconBg: string;
-}) {
-  return (
-    <div className="rounded-card bg-card border border-border shadow-card p-5 flex items-center gap-4">
-      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-caption text-text-muted uppercase tracking-wide mb-0.5">{label}</p>
-        <div className="flex items-end gap-2">
-          <p className="text-2xl font-bold text-text-primary leading-none">{value}</p>
-          {badge}
-        </div>
-      </div>
-    </div>
-  );
-}
+import { DashboardBadge, MetricCard } from './_components';
 
 function formatDeadlineDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', {
@@ -185,38 +139,39 @@ export function CoordinatorDashboardPage() {
       {/* Metric cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <MetricCard
-          icon={<Users size={20} className="text-primary" />}
-          iconBg="bg-primary-subtle"
+          icon={<Users size={20} />}
+          accent="primary"
           label={t('coordinator.totalInternships')}
           value={isLoading ? '—' : (data?.total ?? 0)}
         />
         <MetricCard
-          icon={<Clock size={20} className="text-warning" />}
-          iconBg="bg-warning-subtle"
+          icon={<Clock size={20} />}
+          accent="warning"
           label={t('coordinator.pendingReview')}
           value={isLoading ? '—' : pendingTotal}
-          badge={pendingTotal > 0 ? <Badge label="!" variant="warning" /> : undefined}
+          badge={pendingTotal > 0 ? <DashboardBadge variant="warning">!</DashboardBadge> : undefined}
         />
         <MetricCard
-          icon={<AlertTriangle size={20} className="text-danger" />}
-          iconBg="bg-danger-subtle"
+          icon={<AlertTriangle size={20} />}
+          accent="danger"
           label={t('coordinator.withViolations')}
           value={isLoading ? '—' : (data?.internshipsWithViolations ?? 0)}
           badge={
-            data && data.internshipsWithViolations > 0 ? <Badge label="!" variant="danger" /> : undefined
+            data && data.internshipsWithViolations > 0 ? (
+              <DashboardBadge variant="danger">!</DashboardBadge>
+            ) : undefined
           }
         />
         <MetricCard
-          icon={<Shield size={20} className="text-success" />}
-          iconBg="bg-success-subtle"
+          icon={<Shield size={20} />}
+          accent="success"
           label={t('coordinator.complianceScore')}
           value={isLoading ? '—' : `${data?.complianceScore ?? 0}%`}
           badge={
             data ? (
-              <Badge
-                label={data.complianceScore >= 80 ? '✓' : '!'}
-                variant={data.complianceScore >= 80 ? 'success' : 'warning'}
-              />
+              <DashboardBadge variant={data.complianceScore >= 80 ? 'success' : 'warning'}>
+                {data.complianceScore >= 80 ? '✓' : '!'}
+              </DashboardBadge>
             ) : undefined
           }
         />
