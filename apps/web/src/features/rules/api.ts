@@ -1,12 +1,6 @@
 import { API_BASE_URL } from '../../services/api';
+import { jsonAuthHeaders as authHeaders } from '../../services/apiClient';
 import type { RuleConfig, RuleResultItem, UpdateRuleConfigRequest } from './types';
-
-const TOKEN_KEY = 'iwms_token';
-
-function authHeaders(): HeadersInit {
-  const token = localStorage.getItem(TOKEN_KEY);
-  return token ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
-}
 
 export async function getRuleConfigs(): Promise<RuleConfig[]> {
   const res = await fetch(`${API_BASE_URL}/api/rules/configs`, { headers: authHeaders() });

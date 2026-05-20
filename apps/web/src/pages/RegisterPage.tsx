@@ -34,8 +34,9 @@ export function RegisterPage() {
       await initiateLogin(data.email);
       setSubmittedEmail(data.email);
       setSent(true);
-    } catch (err: any) {
-      const msg = err.message === 'userNotFound' ? 'auth:userNotFound' : 'auth:serverError';
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      const msg = message === 'userNotFound' ? 'auth:userNotFound' : 'auth:serverError';
       setServerError(t(msg));
     }
   }

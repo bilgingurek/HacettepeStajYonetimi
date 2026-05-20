@@ -127,7 +127,49 @@
     "createNotificationBtn": "Create Notification →",
     "openStudentImportBtn": "Open Student Import →",
     "studentMgmtTabDesc": "Use the dedicated student import page for full functionality.",
-    "ruleEngineShortDesc": "6 active validation rules guard every internship submission. Configure thresholds and toggles without redeployment."
+    "ruleEngineShortDesc": "6 active validation rules guard every internship submission. Configure thresholds and toggles without redeployment.",
+    "welcome": "Welcome, {{name}}",
+    "subtitleNew": "System health and recent activity at a glance.",
+    "fallbackName": "Admin",
+    "metrics": {
+      "totalUsers": "Total Users",
+      "activeStudents": "Active Students",
+      "pendingSetup": "Pending Setup",
+      "totalInternships": "Internships"
+    },
+    "internshipSummary": {
+      "title": "Internship Summary",
+      "subtitle": "System-wide internship statistics.",
+      "approved": "Approved",
+      "underReview": "Under Review",
+      "rejected": "Rejected",
+      "compliance": "Compliance",
+      "openStatistics": "Open Statistics"
+    },
+    "recentActivity": {
+      "title": "Recent Audit Activity",
+      "subtitle": "Last actions recorded by the system.",
+      "viewAll": "View all",
+      "empty": "No audit entries yet.",
+      "error": "Audit log could not be loaded.",
+      "successBadge": "OK",
+      "failedBadge": "Failed"
+    },
+    "systemStatus": {
+      "title": "System Status",
+      "online": "All services online",
+      "offline": "Backend unreachable",
+      "checking": "Checking..."
+    },
+    "quickLinks": {
+      "title": "Quick Access",
+      "userManagement": "User Management",
+      "auditLogs": "Audit Logs",
+      "companies": "Companies",
+      "rules": "Rule Engine",
+      "surveys": "Surveys",
+      "announcements": "Announcements"
+    }
   },
   "coordinator": {
     "title": "Coordinator Dashboard",
@@ -363,15 +405,69 @@
   },
   "ta": {
     "title": "Teaching Assistant Dashboard",
+    "welcome": "Welcome back, {{name}}",
+    "subtitle": "Here is your review workload at a glance.",
+    "fallbackName": "Reviewer",
     "applicationReviewsTitle": "Application Reviews",
     "reviewApplicationsBtn": "Review Applications",
     "feedbackQueueTitle": "Feedback Queue",
-    "recentActivityTitle": "Recent Activity"
+    "recentActivityTitle": "Recent Activity",
+    "metrics": {
+      "submitted": "Submitted",
+      "underReview": "Under Review",
+      "revisionRequired": "Revision Required",
+      "totalPending": "Total Pending"
+    },
+    "queue": {
+      "title": "Review Queue",
+      "subtitle": "Newest submissions waiting for action.",
+      "viewAll": "Open queue",
+      "empty": "No applications are waiting for review right now.",
+      "error": "Queue could not be loaded.",
+      "studentColumn": "Student",
+      "courseColumn": "Course",
+      "submittedColumn": "Submitted",
+      "statusColumn": "Status",
+      "actionReview": "Review"
+    },
+    "period": {
+      "title": "Active Submission Period",
+      "deadlineLabel": "Deadline:",
+      "noActivePeriod": "No active submission period."
+    },
+    "deadlinePassed": "Deadline has passed",
+    "deadlineToday": "Deadline is today!",
+    "daysUntilDeadline_one": "{{count}} day until deadline",
+    "daysUntilDeadline_other": "{{count}} days until deadline"
   },
   "supervisor": {
     "title": "Supervisor Dashboard",
+    "welcome": "Welcome, {{name}}",
+    "subtitle": "Stay up to date with the latest announcements and notifications from the internship office.",
+    "fallbackName": "Supervisor",
     "assignedStudentsTitle": "Assigned Students",
-    "evaluationFormsTitle": "Evaluation Forms"
+    "evaluationFormsTitle": "Evaluation Forms",
+    "announcements": {
+      "title": "Latest Announcements",
+      "subtitle": "Active announcements posted by the internship office.",
+      "viewAll": "View all",
+      "empty": "No active announcements.",
+      "error": "Announcements could not be loaded.",
+      "deadlineLabel": "Apply by:"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Messages sent directly to you.",
+      "viewAll": "View all",
+      "empty": "No notifications.",
+      "error": "Notifications could not be loaded.",
+      "unreadBadge": "New"
+    },
+    "profile": {
+      "title": "Your Profile",
+      "description": "Update your contact details and review your supervisor profile.",
+      "cta": "Open Profile"
+    }
   },
   "student": {
     "internshipApplicationTitle": "Internship Application",

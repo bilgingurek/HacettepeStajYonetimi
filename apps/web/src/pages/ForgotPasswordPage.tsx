@@ -39,7 +39,6 @@ export function ForgotPasswordPage(){
       const body = await res.json().catch(() => null);
 
       if (!res.ok) {
-        console.log('Forgot-password failed:', res.status, body);
         setServerError(body?.message || t('auth:serverError'));
         return;
       }

@@ -1,18 +1,12 @@
 import { API_BASE_URL } from './api';
+import { jsonAuthHeaders } from './apiClient';
 import type {
   InternshipPeriod,
   CreateInternshipPeriodRequest,
   UpdateDeadlineRequest,
 } from '../types/internship';
 
-const TOKEN_KEY = 'iwms_token';
-
-function authHeaders(): HeadersInit {
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY) ?? ''}`,
-  };
-}
+const authHeaders = jsonAuthHeaders;
 
 export async function getActivePeriods(): Promise<InternshipPeriod[]> {
   const res = await fetch(`${API_BASE_URL}/api/coordinator/periods/active`, {

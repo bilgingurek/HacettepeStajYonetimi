@@ -16,23 +16,9 @@ import {
   getInternshipHistoryDetail,
   openHistoryDocument,
   type InternshipHistoryDetail,
-  type InternshipStatus,
   type ReviewDecision,
 } from '../../../../services/studentHistory';
-
-const STATUS_STYLES: Record<InternshipStatus, string> = {
-  UNDER_REVIEW: 'bg-primary-subtle text-primary',
-  APPROVED: 'bg-success-subtle text-success-fg',
-  REJECTED: 'bg-danger-subtle text-danger',
-  REVISION_REQUIRED: 'bg-warning-subtle text-warning-fg',
-  DRAFT: 'bg-surface text-text-muted',
-  SUBMITTED: 'bg-info-subtle text-primary',
-  RULE_CHECK_FAILED: 'bg-danger-subtle text-danger',
-  WAITING_COMPANY_CONFIRMATION: 'bg-warning-subtle text-warning-fg',
-  WAITING_DOCUMENTS: 'bg-warning-subtle text-warning-fg',
-  INVALIDATED: 'bg-surface text-text-muted',
-  COMPLETED: 'bg-success-subtle text-success-fg',
-};
+import { InternshipStatusBadge } from '../../../../components/InternshipStatusBadge';
 
 const DECISION_META: Record<ReviewDecision, { icon: typeof CheckCircle; color: string }> = {
   APPROVED: { icon: CheckCircle, color: 'text-success-fg' },
@@ -156,14 +142,8 @@ export function InternshipHistoryDetailPage() {
             </div>
             <h1 className="mt-2 text-h2 text-text-primary">{detail.title ?? '—'}</h1>
           </div>
-          <span
-            className={[
-              'inline-flex shrink-0 items-center rounded-badge px-3 py-1 text-caption font-semibold',
-              STATUS_STYLES[detail.status] ?? 'bg-surface text-text-muted',
-            ].join(' ')}
-          >
-            {t(`history.status.${detail.status}`, detail.status)}
-          </span>
+          <InternshipStatusBadge status={detail.status} i18nKeyPrefix="history.status" size="md" />
+
         </div>
       </div>
 

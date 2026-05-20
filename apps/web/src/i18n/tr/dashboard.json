@@ -127,7 +127,49 @@
     "createNotificationBtn": "Bildirim Oluştur →",
     "openStudentImportBtn": "Öğrenci Aktarmayı Aç →",
     "studentMgmtTabDesc": "Tam işlevsellik için özel öğrenci aktarma sayfasını kullanın.",
-    "ruleEngineShortDesc": "6 aktif doğrulama kuralı her staj başvurusunu koruma altına alır. Yeniden dağıtım gerektirmeden eşik ve geçiş ayarlarını yapılandırın."
+    "ruleEngineShortDesc": "6 aktif doğrulama kuralı her staj başvurusunu koruma altına alır. Yeniden dağıtım gerektirmeden eşik ve geçiş ayarlarını yapılandırın.",
+    "welcome": "Hoş geldiniz, {{name}}",
+    "subtitleNew": "Sistem sağlığı ve son aktiviteler hızlı bakışta.",
+    "fallbackName": "Yönetici",
+    "metrics": {
+      "totalUsers": "Toplam Kullanıcı",
+      "activeStudents": "Aktif Öğrenci",
+      "pendingSetup": "Kurulum Bekliyor",
+      "totalInternships": "Staj Sayısı"
+    },
+    "internshipSummary": {
+      "title": "Staj Özeti",
+      "subtitle": "Sistem genelinde staj istatistikleri.",
+      "approved": "Onaylanan",
+      "underReview": "İnceleniyor",
+      "rejected": "Reddedilen",
+      "compliance": "Uyum",
+      "openStatistics": "İstatistikleri Aç"
+    },
+    "recentActivity": {
+      "title": "Son Denetim Etkinlikleri",
+      "subtitle": "Sistem tarafından kaydedilen son işlemler.",
+      "viewAll": "Tümünü gör",
+      "empty": "Henüz denetim kaydı yok.",
+      "error": "Denetim kayıtları yüklenemedi.",
+      "successBadge": "Başarılı",
+      "failedBadge": "Hata"
+    },
+    "systemStatus": {
+      "title": "Sistem Durumu",
+      "online": "Tüm servisler çevrimiçi",
+      "offline": "Sunucuya ulaşılamıyor",
+      "checking": "Kontrol ediliyor..."
+    },
+    "quickLinks": {
+      "title": "Hızlı Erişim",
+      "userManagement": "Kullanıcı Yönetimi",
+      "auditLogs": "Denetim Kayıtları",
+      "companies": "Şirketler",
+      "rules": "Kural Motoru",
+      "surveys": "Anketler",
+      "announcements": "Duyurular"
+    }
   },
   "coordinator": {
     "title": "Koordinatör Paneli",
@@ -363,15 +405,69 @@
   },
   "ta": {
     "title": "Araştırma Görevlisi Paneli",
+    "welcome": "Tekrar hoş geldin, {{name}}",
+    "subtitle": "İnceleme yüküne hızlıca göz at.",
+    "fallbackName": "İnceleyici",
     "applicationReviewsTitle": "Başvuru İncelemeleri",
     "reviewApplicationsBtn": "Başvuruları İncele",
     "feedbackQueueTitle": "Geri Bildirim Kuyruğu",
-    "recentActivityTitle": "Son Aktiviteler"
+    "recentActivityTitle": "Son Aktiviteler",
+    "metrics": {
+      "submitted": "Gönderildi",
+      "underReview": "İnceleniyor",
+      "revisionRequired": "Revizyon Gerekli",
+      "totalPending": "Bekleyen Toplam"
+    },
+    "queue": {
+      "title": "İnceleme Kuyruğu",
+      "subtitle": "İnceleme bekleyen son başvurular.",
+      "viewAll": "Kuyruğu aç",
+      "empty": "Şu anda incelenmeyi bekleyen başvuru yok.",
+      "error": "Kuyruk yüklenemedi.",
+      "studentColumn": "Öğrenci",
+      "courseColumn": "Ders",
+      "submittedColumn": "Gönderim",
+      "statusColumn": "Durum",
+      "actionReview": "İncele"
+    },
+    "period": {
+      "title": "Aktif Başvuru Dönemi",
+      "deadlineLabel": "Son Tarih:",
+      "noActivePeriod": "Aktif başvuru dönemi yok."
+    },
+    "deadlinePassed": "Son tarih geçti",
+    "deadlineToday": "Son tarih bugün!",
+    "daysUntilDeadline_one": "Son tarihe {{count}} gün",
+    "daysUntilDeadline_other": "Son tarihe {{count}} gün"
   },
   "supervisor": {
     "title": "Danışman Paneli",
+    "welcome": "Hoş geldiniz, {{name}}",
+    "subtitle": "Staj ofisinin en son duyuru ve bildirimlerinden haberdar olun.",
+    "fallbackName": "Danışman",
     "assignedStudentsTitle": "Atanan Öğrenciler",
-    "evaluationFormsTitle": "Değerlendirme Formları"
+    "evaluationFormsTitle": "Değerlendirme Formları",
+    "announcements": {
+      "title": "Son Duyurular",
+      "subtitle": "Staj ofisi tarafından paylaşılan aktif duyurular.",
+      "viewAll": "Tümünü gör",
+      "empty": "Aktif duyuru yok.",
+      "error": "Duyurular yüklenemedi.",
+      "deadlineLabel": "Son başvuru:"
+    },
+    "notifications": {
+      "title": "Bildirimler",
+      "subtitle": "Doğrudan size gönderilen mesajlar.",
+      "viewAll": "Tümünü gör",
+      "empty": "Bildirim yok.",
+      "error": "Bildirimler yüklenemedi.",
+      "unreadBadge": "Yeni"
+    },
+    "profile": {
+      "title": "Profiliniz",
+      "description": "İletişim bilgilerinizi güncelleyin ve danışman profilinizi gözden geçirin.",
+      "cta": "Profili Aç"
+    }
   },
   "student": {
     "internshipApplicationTitle": "Staj Başvurusu",

@@ -108,26 +108,26 @@ export function AdvertisementsPage() {
         <StatCard
           label={t('totalAds')}
           value={loading ? '—' : announcements.length}
-          iconBg="#ede9fe"
-          icon={<Megaphone size={20} color="#7c3aed" />}
+          iconBg="var(--color-primary-subtle)"
+          icon={<Megaphone size={20} color="var(--color-primary)" />}
         />
         <StatCard
           label={t('active')}
           value={loading ? '—' : activeCount}
-          iconBg="#e0f2fe"
-          icon={<Users size={20} color="#0369a1" />}
+          iconBg="var(--color-info-subtle)"
+          icon={<Users size={20} color="var(--color-info)" />}
         />
         <StatCard
           label={t('expiringSoon')}
           value={loading ? '—' : expiringSoonCount}
-          iconBg="#fee2e2"
-          icon={<AlarmClock size={20} color="#dc2626" />}
+          iconBg="var(--color-danger-subtle)"
+          icon={<AlarmClock size={20} color="var(--color-danger)" />}
         />
         <StatCard
           label={t('avgApplicants')}
           value="—"
-          iconBg="#fef9c3"
-          icon={<BarChart2 size={20} color="#a16207" />}
+          iconBg="var(--color-warning-subtle)"
+          icon={<BarChart2 size={20} color="var(--color-warning)" />}
         />
       </div>
 

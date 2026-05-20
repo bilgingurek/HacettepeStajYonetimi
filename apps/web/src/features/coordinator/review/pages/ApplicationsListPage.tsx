@@ -9,20 +9,7 @@ import {
   type InternshipStatus,
 } from '../../../../services/coordinatorReview';
 import {SelectField} from "../../../../components/SelectField.tsx";
-
-const STATUS_STYLES: Record<InternshipStatus, string> = {
-  UNDER_REVIEW: 'bg-primary-subtle text-primary',
-  APPROVED: 'bg-success-subtle text-success-fg',
-  REJECTED: 'bg-danger-subtle text-danger',
-  REVISION_REQUIRED: 'bg-warning-subtle text-warning-fg',
-  DRAFT: 'bg-surface text-text-muted',
-  SUBMITTED: 'bg-info-subtle text-primary',
-  RULE_CHECK_FAILED: 'bg-danger-subtle text-danger',
-  WAITING_COMPANY_CONFIRMATION: 'bg-warning-subtle text-warning-fg',
-  WAITING_DOCUMENTS: 'bg-warning-subtle text-warning-fg',
-  INVALIDATED: 'bg-surface text-text-muted',
-  COMPLETED: 'bg-success-subtle text-success-fg',
-};
+import { InternshipStatusBadge } from '../../../../components/InternshipStatusBadge';
 
 const FILTERABLE_STATUSES: InternshipStatus[] = [
   'SUBMITTED',
@@ -240,14 +227,7 @@ export function ApplicationsListPage() {
                     </td>
 
                     <td className="px-6 py-4">
-              <span
-                  className={[
-                    'inline-flex items-center rounded-badge px-2.5 py-0.5 text-caption font-semibold',
-                    STATUS_STYLES[app.status] ?? 'bg-surface text-text-muted',
-                  ].join(' ')}
-              >
-                {t(`review.status.${app.status}`, app.status)}
-              </span>
+                      <InternshipStatusBadge status={app.status} i18nKeyPrefix="review.status" />
                     </td>
 
                     <td className="px-6 py-4 text-right">

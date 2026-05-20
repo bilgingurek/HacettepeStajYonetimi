@@ -9,7 +9,6 @@ export type SidebarIconKey =
     | 'dashboard'
     | 'notifications'
     | 'applications'
-    | 'documents'
     | 'history'
     | 'faq'
     | 'users'
@@ -94,24 +93,6 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     },
   },
   {
-    id: 'admin-user-management',
-    label: 'User Management',
-    icon: 'users',
-    allowedRoles: ['ADMIN'],
-    pathByRole: {
-      ADMIN: '/admin/student-import',
-    },
-  },
-  {
-    id: 'student-import',
-    label: 'Student Import',
-    icon: 'users',
-    allowedRoles: ['COORDINATOR'],
-    pathByRole: {
-      COORDINATOR: '/coordinator/student-import',
-    },
-  },
-  {
     id: 'application-status',
     label: 'Application status',
     icon: 'applicationStatus',
@@ -128,7 +109,7 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
     pathByRole: {
       STUDENT: '/student/applications',
       COORDINATOR: '/coordinator/applications',
-      TEACHING_ASSISTANT: '/ta/applications',
+      TEACHING_ASSISTANT: '/coordinator/applications',
     },
   },
   {
@@ -180,7 +161,7 @@ export const SIDEBAR_CONFIG: SidebarItemConfig[] = [
   },
   {
     id: 'faq',
-    label: 'S.S.S',
+    label: 'FAQ',
     icon: 'faq',
     allowedRoles: ['STUDENT', 'COORDINATOR', 'ADMIN', 'SUPERVISOR', 'TEACHING_ASSISTANT'],
     pathByRole: {

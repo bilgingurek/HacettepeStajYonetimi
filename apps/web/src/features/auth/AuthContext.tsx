@@ -2,8 +2,7 @@ import { createContext, useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AuthUser, RoleName } from '../../types/auth';
 import { me, logout as logoutApi } from '../../services/auth';
-
-const TOKEN_KEY = 'iwms_token';
+import { TOKEN_KEY } from '../../services/apiClient';
 
 export interface AuthContextValue {
   user: AuthUser | null;
