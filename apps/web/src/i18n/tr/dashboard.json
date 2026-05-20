@@ -93,7 +93,14 @@
       "subtitle": "Size gönderilen bildirimleri buradan açıp okuyabilirsiniz.",
       "read": "Okundu",
       "unread": "Okunmadı",
-      "fromLabel": "Gönderen: {{email}}"
+      "fromLabel": "Gönderen: {{email}}",
+      "filterAll": "Tümü",
+      "filterUnread": "Okunmamış",
+      "filterRead": "Okunmuş",
+      "filterEmpty": "Bu filtreye uygun bildirim yok.",
+      "delete": "Sil",
+      "deleteConfirm": "Bu bildirimi silmek istediğinizden emin misiniz?",
+      "deleteError": "Bildirim şu anda silinemiyor."
     }
   },
   "admin": {

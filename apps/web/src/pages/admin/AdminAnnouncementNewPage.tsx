@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { ChevronLeft } from 'lucide-react';
 import { useAuth } from '../../features/auth/useAuth';
 import { createAnnouncement } from '../../services/announcements';
 import { Button } from '../../components/Button';
@@ -53,9 +54,17 @@ export function AdminAnnouncementNewPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 max-w-2xl mx-auto">
       {/* Breadcrumb */}
       <div>
+        <button
+          type="button"
+          onClick={() => navigate('/admin/advertisements')}
+          className="flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary transition-colors mb-4"
+        >
+          <ChevronLeft size={16} />
+          {t('admin:announcements.breadcrumbList')}
+        </button>
         <nav className="flex gap-2 text-caption text-text-muted mb-1">
           <button
             type="button"

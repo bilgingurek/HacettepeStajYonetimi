@@ -64,3 +64,11 @@ export async function deactivatePeriod(id: number): Promise<InternshipPeriod> {
   if (!res.ok) throw new Error('Failed to deactivate period');
   return res.json();
 }
+
+export async function deletePeriod(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/coordinator/periods/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to delete period');
+}

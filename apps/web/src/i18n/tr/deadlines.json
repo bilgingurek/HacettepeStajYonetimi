@@ -58,6 +58,9 @@
     "cancelEdit": "Düzenlemeyi İptal Et",
     "deactivate": "Devre Dışı Bırak",
     "deactivating": "Devre dışı bırakılıyor...",
+    "delete": "Sil",
+    "deleting": "Siliniyor...",
+    "deleteConfirm": "Bu dönemi silmek istediğinizden emin misiniz?",
     "createdBy": "Oluşturan: {{name}}"
   },
   "semesters": {

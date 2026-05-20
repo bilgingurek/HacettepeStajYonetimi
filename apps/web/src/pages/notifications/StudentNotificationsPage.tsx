@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
-import { listMyNotifications, markNotificationAsRead } from "../../services/notifications";
+import { Trash2 } from "lucide-react";
+import {
+  listMyNotifications,
+  markNotificationAsRead,
+  deleteMyNotification,
+} from "../../services/notifications";
 import { useAuth } from "../../features/auth/useAuth";
-import { SelectField } from "../../components/SelectField";
 import type { StudentNotification } from "../../types/notification";
 
 export function StudentNotificationsPage() {
@@ -14,7 +18,7 @@ export function StudentNotificationsPage() {
   const [selectedNotificationId, setSelectedNotificationId] = useState<number | null>(null);
   const [state, setState] = useState<"loading" | "success" | "error">("loading");
   const [actionError, setActionError] = useState(false);
-  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const routeState = (location.state as {
     selectedNotificationId?: number;
     markAsReadOnOpen?: boolean;
@@ -67,12 +71,14 @@ export function StudentNotificationsPage() {
 
   const sortedNotifications = useMemo(
     () =>
-      [...notifications].sort((left, right) => {
-        const delta =
-          new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime();
-        return sortOrder === "newest" ? delta : -delta;
-      }),
-    [notifications, sortOrder],
+      [...notifications].sort((left, right) =>
+        new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime(),
+      ),
+    [notifications],
+  );
+
+  const filteredNotifications = sortedNotifications.filter((n) =>
+    filter === "all" ? true : filter === "read" ? n.read : !n.read,
   );
 
   const formatDate = (value: string) => {
@@ -111,6 +117,29 @@ export function StudentNotificationsPage() {
       });
   };
 
+  const handleDeleteNotification = (e: React.MouseEvent, notificationId: number) => {
+    e.stopPropagation();
+
+    if (!token) {
+      return;
+    }
+
+    if (!window.confirm(t("dashboard:notifications.studentPage.deleteConfirm"))) {
+      return;
+    }
+
+    setNotifications((prev) => prev.filter((item) => item.id !== notificationId));
+
+    if (selectedNotificationId === notificationId) {
+      const remaining = notifications.filter((item) => item.id !== notificationId);
+      setSelectedNotificationId(remaining[0]?.id ?? null);
+    }
+
+    deleteMyNotification(token, notificationId).catch(() => {
+      setActionError(true);
+    });
+  };
+
   useEffect(() => {
     if (!routeState?.markAsReadOnOpen || !routeState.selectedNotificationId || !token) {
       return;
@@ -141,10 +170,11 @@ export function StudentNotificationsPage() {
     token,
   ]);
 
+  const unreadCount = notifications.filter((n) => !n.read).length;
+  const readCount = notifications.filter((n) => n.read).length;
+
   return (
     <div className="flex flex-col gap-section-gap">
-      {/* breadcrumb replaces H1 */}
-
       {actionError && (
         <div className="rounded-card border border-danger-border bg-danger-subtle p-card-padding text-body-sm text-danger-fg shadow-card">
           {t("common:notificationsUpdateError")}
@@ -152,58 +182,83 @@ export function StudentNotificationsPage() {
       )}
 
       <section className="rounded-card border border-border bg-card p-card-padding shadow-card">
-        <div className="mb-card-gap flex flex-wrap items-center justify-between gap-3">
+        {/* Header + filter tabs */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-h3 text-text-primary">
             {t("common:notifications")}
           </h2>
 
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="student-notification-sort"
-              className="text-body-sm text-text-secondary"
-            >
-              {t("dashboard:notifications.sort.label")}
-            </label>
-              <SelectField
-              id="student-notification-sort"
-              value={sortOrder}
-              onChange={(event) =>
-                setSortOrder(event.target.value as "newest" | "oldest")
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              className={
+                filter === "all"
+                  ? "bg-primary text-white rounded-full px-4 py-1.5 text-sm font-medium"
+                  : "text-text-secondary hover:text-text-primary px-4 py-1.5 text-sm"
               }
             >
-              <option value="newest">
-                {t("dashboard:notifications.sort.newest")}
-              </option>
-              <option value="oldest">
-                {t("dashboard:notifications.sort.oldest")}
-              </option>
-            </SelectField>
+              {t("dashboard:notifications.studentPage.filterAll")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("unread")}
+              className={
+                filter === "unread"
+                  ? "bg-primary text-white rounded-full px-4 py-1.5 text-sm font-medium"
+                  : "text-text-secondary hover:text-text-primary px-4 py-1.5 text-sm"
+              }
+            >
+              {t("dashboard:notifications.studentPage.filterUnread")}
+              {unreadCount > 0 && (
+                <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("read")}
+              className={
+                filter === "read"
+                  ? "bg-primary text-white rounded-full px-4 py-1.5 text-sm font-medium"
+                  : "text-text-secondary hover:text-text-primary px-4 py-1.5 text-sm"
+              }
+            >
+              {t("dashboard:notifications.studentPage.filterRead")}
+              {readCount > 0 && (
+                <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-surface px-1 text-[10px] font-bold text-text-muted">
+                  {readCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col">
           {state === "loading" && (
-            <div className="rounded-control border border-border bg-surface px-control-padding-x py-control-padding-y text-body-sm text-text-secondary">
+            <div className="py-4 text-body-sm text-text-secondary">
               {t("common:notificationsLoading")}
             </div>
           )}
 
           {state === "error" && (
-            <div className="rounded-control border border-border bg-surface px-control-padding-x py-control-padding-y text-body-sm text-text-secondary">
+            <div className="py-4 text-body-sm text-text-secondary">
               {t("common:notificationsError")}
             </div>
           )}
 
-          {state === "success" && sortedNotifications.length === 0 && (
-            <div className="rounded-control border border-border bg-surface px-control-padding-x py-control-padding-y text-body-sm text-text-secondary">
-              {t("common:notificationsEmpty")}
+          {state === "success" && filteredNotifications.length === 0 && (
+            <div className="py-4 text-body-sm text-text-secondary">
+              {sortedNotifications.length === 0
+                ? t("common:notificationsEmpty")
+                : t("dashboard:notifications.studentPage.filterEmpty")}
             </div>
           )}
 
           {state === "success" &&
-            sortedNotifications.map((notification) => {
+            filteredNotifications.map((notification) => {
               const isActive = notification.id === selectedNotification?.id;
-              const statusDotClass = notification.read ? "bg-primary" : "bg-danger";
 
               return (
                 <button
@@ -211,50 +266,57 @@ export function StudentNotificationsPage() {
                   type="button"
                   onClick={() => handleSelectNotification(notification)}
                   className={[
-                    "rounded-control border p-card-padding text-left transition-colors",
-                    isActive
-                      ? "border-primary bg-primary-subtle"
-                      : "border-border bg-surface hover:bg-card-hover",
+                    "w-full border-b border-border py-4 text-left transition-colors last:border-b-0",
+                    isActive ? "bg-primary-subtle" : "hover:bg-surface/50",
                   ].join(" ")}
                 >
-                  <div className="flex flex-col gap-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span
-                        className={`inline-flex h-2.5 w-2.5 rounded-full ${statusDotClass}`}
-                      />
-                      <span
-                        className={[
-                          "inline-flex rounded-badge px-control-padding-x py-control-padding-y text-micro",
-                          notification.read
-                            ? "bg-primary-subtle text-primary"
-                            : "bg-danger-subtle text-danger-fg",
-                        ].join(" ")}
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span
+                          className={`inline-flex h-2.5 w-2.5 rounded-full ${notification.read ? "bg-primary" : "bg-danger"}`}
+                        />
+                        <span
+                          className={[
+                            "inline-flex rounded-badge px-control-padding-x py-control-padding-y text-micro",
+                            notification.read
+                              ? "bg-primary-subtle text-primary"
+                              : "bg-danger-subtle text-danger-fg",
+                          ].join(" ")}
+                        >
+                          {notification.read
+                            ? t("dashboard:notifications.studentPage.read")
+                            : t("dashboard:notifications.studentPage.unread")}
+                        </span>
+                        <span className="text-caption text-text-muted">
+                          {formatDate(notification.createdAt)}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-label={t("dashboard:notifications.studentPage.delete")}
+                        onClick={(e) => handleDeleteNotification(e, notification.id)}
+                        className="shrink-0 rounded p-1 text-text-muted transition-colors hover:text-danger"
                       >
-                        {notification.read
-                          ? t("dashboard:notifications.studentPage.read")
-                          : t("dashboard:notifications.studentPage.unread")}
-                      </span>
-                      <span className="text-caption text-text-muted">
-                        {formatDate(notification.createdAt)}
-                      </span>
+                        <Trash2 size={14} />
+                      </button>
                     </div>
 
                     <div>
                       <h3 className="text-h3 text-text-primary">
                         {notification.title}
                       </h3>
-                      <p className="mt-2 text-body-sm text-text-secondary">
+                      <p className="mt-1 text-body-sm text-text-secondary">
                         {t("dashboard:notifications.studentPage.fromLabel", {
                           email: notification.creatorUserEmail,
                         })}
                       </p>
                     </div>
 
-                    <div className="rounded-control border border-border bg-card p-card-padding">
-                      <p className="whitespace-pre-wrap text-body text-text-primary">
-                        {notification.message}
-                      </p>
-                    </div>
+                    <p className="whitespace-pre-wrap text-body-sm text-text-primary">
+                      {notification.message}
+                    </p>
                   </div>
                 </button>
               );
