@@ -1,21 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { History } from 'lucide-react';
-import { getInternshipHistory, type InternshipHistoryItem, type InternshipStatus } from '../../../../services/studentHistory';
-
-const STATUS_STYLES: Record<InternshipStatus, string> = {
-  UNDER_REVIEW: 'bg-primary-subtle text-primary',
-  APPROVED: 'bg-success-subtle text-success-fg',
-  REJECTED: 'bg-danger-subtle text-danger',
-  REVISION_REQUIRED: 'bg-warning-subtle text-warning-fg',
-  DRAFT: 'bg-surface text-text-muted',
-  SUBMITTED: 'bg-info-subtle text-primary',
-  RULE_CHECK_FAILED: 'bg-danger-subtle text-danger',
-  WAITING_COMPANY_CONFIRMATION: 'bg-warning-subtle text-warning-fg',
-  WAITING_DOCUMENTS: 'bg-warning-subtle text-warning-fg',
-  INVALIDATED: 'bg-surface text-text-muted',
-  COMPLETED: 'bg-success-subtle text-success-fg',
-};
+import { getInternshipHistory, type InternshipHistoryItem } from '../../../../services/studentHistory';
+import { InternshipStatusBadge } from '../../../../components/InternshipStatusBadge';
 
 function formatDate(iso: string | null) {
   if (!iso) return '—';
@@ -33,6 +21,7 @@ function formatRange(start: string | null, end: string | null) {
 
 export function InternshipHistoryPage() {
   const { t } = useTranslation('dashboard');
+  const navigate = useNavigate();
 
   const [items, setItems] = useState<InternshipHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -92,6 +81,9 @@ export function InternshipHistoryPage() {
                 <th className="px-6 py-3 text-left text-caption text-text-muted font-semibold uppercase tracking-wider w-36">
                   {t('history.tableReviewedAt')}
                 </th>
+                <th className="px-6 py-3 text-right text-caption text-text-muted font-semibold uppercase tracking-wider w-28">
+                  {t('history.tableActions')}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -122,20 +114,22 @@ export function InternshipHistoryPage() {
                     {item.workingDays ?? '—'}
                   </td>
                   <td className="px-6 py-4">
-                    <span
-                      className={[
-                        'inline-flex items-center rounded-badge px-2.5 py-0.5 text-caption font-semibold',
-                        STATUS_STYLES[item.status] ?? 'bg-surface text-text-muted',
-                      ].join(' ')}
-                    >
-                      {t(`history.status.${item.status}`, item.status)}
-                    </span>
+                    <InternshipStatusBadge status={item.status} i18nKeyPrefix="history.status" />
                   </td>
                   <td className="px-6 py-4 text-body-sm text-text-muted">
                     {item.reviewerEmail ?? '—'}
                   </td>
                   <td className="px-6 py-4 text-body-sm text-text-muted">
                     {formatDate(item.reviewedAt)}
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/student/history/${item.internshipId}`)}
+                      className="text-body-sm font-semibold text-primary hover:underline"
+                    >
+                      {t('history.actionView')}
+                    </button>
                   </td>
                 </tr>
               ))}

@@ -6,7 +6,6 @@ import { useAuth } from '../../features/auth/useAuth';
 import { getAdminFaqs, hardDeleteFaq } from '../../services/faq';
 import { Button } from '../../components/Button';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import i18n from '../../i18n/i18n';
 
 export function AdminFaqListPage() {
   const { t } = useTranslation(['admin', 'common']);
@@ -22,11 +21,9 @@ export function AdminFaqListPage() {
     enabled: !!token,
   });
 
-  const filteredFaqs = faqs?.filter((faq) => {
-    const isTr = i18n.language?.startsWith('tr');
-    const question = (isTr && faq.questionTr ? faq.questionTr : faq.question).toLowerCase();
-    return question.includes(searchTerm.toLowerCase());
-  });
+  const filteredFaqs = faqs?.filter((faq) =>
+    faq.question.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => hardDeleteFaq(token!, id),
@@ -109,14 +106,11 @@ export function AdminFaqListPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {filteredFaqs.map((faq) => {
-                const isTr = i18n.language?.startsWith('tr');
-                const displayQuestion = isTr && faq.questionTr ? faq.questionTr : faq.question;
-                return (
+              {filteredFaqs.map((faq) => (
                 <tr key={faq.id} className="hover:bg-card-hover transition-colors duration-150">
                   <td className="px-6 py-4">
                     <span className="text-body text-text-primary font-medium line-clamp-2">
-                      {displayQuestion}
+                      {faq.question}
                     </span>
                   </td>
                   <td className="px-6 py-4">
@@ -154,7 +148,7 @@ export function AdminFaqListPage() {
                     </div>
                   </td>
                 </tr>
-              )})}
+              ))}
             </tbody>
           </table>
         )}

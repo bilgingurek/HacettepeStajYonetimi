@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../../../services/api';
+import { authHeaders, jsonAuthHeaders as jsonHeaders } from '../../../services/apiClient';
 import type {
   SurveyDetail,
   StudentSurveyDetail,
@@ -12,17 +13,6 @@ import type {
   CreateQuestionRequest,
   SubmitSurveyRequest,
 } from '../types/survey';
-
-const TOKEN_KEY = 'iwms_token';
-
-function authHeaders(): HeadersInit {
-  const token = localStorage.getItem(TOKEN_KEY);
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-function jsonHeaders(): HeadersInit {
-  return { 'Content-Type': 'application/json', ...authHeaders() };
-}
 
 async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {

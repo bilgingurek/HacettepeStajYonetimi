@@ -48,16 +48,10 @@
     "breadcrumbList": "S.S.S",
     "breadcrumbNew": "Yeni Giriş",
     "breadcrumbEdit": "Düzenle",
-    "langEn": "İngilizce",
-    "langTr": "Türkçe",
-    "question": "Soru (İNG)",
-    "questionPlaceholder": "Örn: How do I submit my internship reflection report?",
-    "answer": "Cevap (İNG)",
-    "answerPlaceholder": "Provide a detailed answer...",
-    "questionTr": "Soru (TR)",
-    "questionTrPlaceholder": "Örn: Staj raporumu nasıl gönderirim?",
-    "answerTr": "Cevap (TR)",
-    "answerTrPlaceholder": "Detaylı bir cevap yazın...",
+    "question": "Soru",
+    "questionPlaceholder": "Örn: Staj raporumu nasıl gönderirim?",
+    "answer": "Cevap",
+    "answerPlaceholder": "Detaylı bir cevap yazın...",
     "visibility": "Görünürlük Durumu",
     "visibilityPublic": "Herkese Açık",
     "visibilityInternal": "Yalnızca Dahili",
@@ -80,8 +74,6 @@
     "statusInactive": "Pasif",
     "edit": "Düzenle",
     "delete": "Sil",
-    "autoTranslate": "Otomatik çevir EN → TR",
-    "translating": "Çevriliyor...",
     "serverError": "Bir hata oluştu. Lütfen tekrar deneyin."
   },
   "management": {
@@ -121,7 +113,7 @@
         "action": "Yönet →"
       },
       "audit": {
-        "label": "Sistem Denetimi",
+        "title": "Sistem Denetimi",
         "desc": "Sistem genelinde gerçekleştirilen tüm kritik işlemler (ekleme, silme, güncelleme) denetim kayıtları altında tutulur. Terminal arayüzü ile logları gerçek zamanlı izleyin.",
         "action": "Logları İzle →"
       }
@@ -184,7 +176,6 @@
     "subtitle": "Sistem genelindeki tüm idari ve kullanıcı aktivitelerini terminal arayüzü üzerinden izleyin.",
     "manualRefresh": "Manuel Yenile",
     "searchPlaceholder": "E-posta, işlem veya detaylarda ara...",
-    "nodesActive": "kayıt akışı aktif",
     "filterActions": "İşlem Türü",
     "filterStatus": "Durum",
     "categories": {
@@ -203,45 +194,6 @@
     "endOfStream": "--- Akış sonu ---",
     "noDetails": "Detay belirtilmedi",
     "loadMore": "ESKİ_KAYITLARI_YÜKLE.sh",
-    "metadataPayload": "Meta Veri İçeriği",
-    "audit": {
-    "subtitle": "Uyumluluk ve izlenebilirlik için tüm yönetimsel işlemleri takip edin.",
-    "error": "Denetim kayıtları yüklenemedi.",
-    "noResults": "Eşleşen denetim kaydı bulunamadı.",
-    "stats": {
-      "total": "Toplam Kayıt",
-      "today": "Bugün",
-      "failed": "Başarısız",
-      "failedSub": "İnceleme gerekebilir",
-      "failedSubOk": "Sorun yok",
-      "successRate": "Başarı Oranı"
-    },
-    "filters": {
-      "searchPlaceholder": "E-posta, işlem veya detay ara...",
-      "allModules": "Tüm Modüller",
-      "allStatuses": "Tüm Durumlar",
-      "success": "Başarılı",
-      "failed": "Başarısız"
-    },
-    "table": {
-      "time": "Zaman",
-      "user": "Kullanıcı",
-      "action": "İşlem",
-      "description": "Açıklama",
-      "status": "Durum",
-      "statusSuccess": "Başarılı",
-      "statusFailed": "Başarısız",
-      "unknown": "Bilinmiyor"
-    },
-    "footer": "{{count}} kayıt gösteriliyor",
-    "footerFiltered": "{{count}} kayıt gösteriliyor (toplam {{total}})"
-  },
-  "management": {
-    "tabs": {
-      "auditLogs": {
-        "label": "Denetim Kayıtları"
-      }
-    }
-  }
+    "metadataPayload": "Meta Veri İçeriği"
   }
 }

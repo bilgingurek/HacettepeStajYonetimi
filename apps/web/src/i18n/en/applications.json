@@ -121,5 +121,62 @@
     "workingDaysMin20": "Working days must be at least 20.",
     "invalidDateRange": "Start date cannot be after end date.",
     "internshipDetailsIncomplete": "Please fill in all internship information before submission."
+  },
+  "applicationStatus": {
+    "loading": "Loading applications...",
+    "loadError": "Could not load your applications.",
+    "empty": {
+      "title": "No applications yet",
+      "subtitle": "Your internship applications will appear here once submitted."
+    },
+    "cards": {
+      "total": "Total",
+      "inProgress": "In Progress",
+      "approved": "Approved"
+    },
+    "period": {
+      "current": "Current Period: {{year}} {{semester}}",
+      "submissionsOpen": "Submissions open {{start}} → {{end}}",
+      "dueToday": "Due Today!",
+      "daysLeft": "{{days}} days left"
+    },
+    "card": {
+      "fallbackTitle": "{{type}} Internship",
+      "applicationNumber": "Application #{{id}}",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "workingDays": "Working Days",
+      "deadline": "Deadline",
+      "expired": "Expired {{date}}",
+      "today": "Today!",
+      "daysLeft": "{{days}}d left",
+      "submittedLine": "Submitted on {{submitted}} · Last updated {{updated}}"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "RULE_CHECK_FAILED": "Rule Check Failed",
+      "WAITING_COMPANY_CONFIRMATION": "Awaiting Company",
+      "WAITING_DOCUMENTS": "Waiting Documents",
+      "UNDER_REVIEW": "Under Review",
+      "REVISION_REQUIRED": "Revision Required",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "INVALIDATED": "Invalidated",
+      "COMPLETED": "Completed"
+    },
+    "progressSteps": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "inProgress": "In Progress",
+      "review": "Review",
+      "decision": "Decision",
+      "done": "Done"
+    },
+    "semester": {
+      "FALL": "Fall",
+      "SPRING": "Spring",
+      "SUMMER": "Summer"
+    }
   }
 }

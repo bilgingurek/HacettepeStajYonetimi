@@ -16,5 +16,6 @@
     "actions": "İşlemler",
     "noAnnouncements": "İlan bulunamadı.",
     "showing": "{{total}} ilandan {{from}}-{{to}} arası gösteriliyor",
-    "noDescription": "Açıklama mevcut değil."
+    "noDescription": "Açıklama mevcut değil.",
+    "loading": "İlanlar yükleniyor..."
   }

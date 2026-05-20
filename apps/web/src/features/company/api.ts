@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../../services/api';
+import { jsonAuthHeaders as authHeaders } from '../../services/apiClient';
 import type {
   CompanyDTO,
   CompanyInternshipDTO,
@@ -8,15 +9,6 @@ import type {
   UpdateCompanyRequest,
   UpdateCompanySectorRequest,
 } from './types';
-
-const TOKEN_KEY = 'iwms_token';
-
-function authHeaders(): HeadersInit {
-  const token = localStorage.getItem(TOKEN_KEY);
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' };
-}
 
 async function readErrorMessage(res: Response): Promise<string> {
   const fallback = 'serverError';

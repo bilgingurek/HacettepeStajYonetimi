@@ -30,6 +30,8 @@
     "total": "Total Internships",
     "overallSuccessRate": "Overall Success Rate",
     "violationRate": "Violation Rate",
+    "lateSubmissionRate": "Late Submission Rate",
+    "lateSubmissionSub": "Applications past the deadline",
     "totalActive": "Total Active Internships",
     "totalLabel": "Total",
     "approved": "Approved",
@@ -59,7 +61,21 @@
     "pendingReview": "Under Review",
     "topCompanies": "Top Recruiting Companies",
     "topCompaniesSub": "Companies with the most active internships",
-    "viewAllPartners": "View All Partners"
+    "viewAllPartners": "View All Partners",
+    "ruleBreakdown": "Rule Violation Types",
+    "ruleBreakdownSub": "Most frequently triggered rule violations",
+    "deptBreakdown": "Distribution by Department",
+    "deptBreakdownSub": "Number of internships per department",
+    "noRuleData": "No rule violation data found.",
+    "noDeptData": "No department data found."
+  },
+  "rule": {
+    "NO_FIRST_YEAR_INTERNSHIP": "No First-Year Internship",
+    "DUPLICATE_ORGANIZATION": "Duplicate Organization",
+    "MINIMUM_DURATION": "Minimum Duration",
+    "DEADLINE_SUBMISSION_WINDOW": "Submission Deadline",
+    "ENGLISH_REPORT": "English Report",
+    "REQUIRED_DOCUMENTS": "Required Documents"
   },
   "table": {
     "company": "Company",

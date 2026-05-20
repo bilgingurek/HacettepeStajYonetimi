@@ -344,8 +344,9 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
   const formSubtitle = t("dashboard:notifications.form.subtitle");
 
   return (
-    <section className="rounded-card border border-border bg-card p-card-padding shadow-card">
-      <div className="flex flex-col gap-card-gap">
+    <section className="rounded-2xl border border-border bg-card p-8 shadow-sm">
+      <div className="flex flex-col gap-8">
+        {/* Header */}
         <div className="flex flex-col gap-2">
           <div className="inline-flex w-fit rounded-badge bg-primary-subtle px-control-padding-x py-control-padding-y text-micro text-primary">
             {t(`dashboard:notifications.roles.${role}`)}
@@ -387,144 +388,151 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
           </div>
         ) : null}
 
-        <div className="grid gap-content-gap xl:grid-cols-[minmax(0,2fr)_minmax(280px,320px)]">
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-form-field-gap"
-            noValidate
-          >
-            {!editingDispatchId && (
-              <div className="flex flex-col gap-form-label-gap">
-                <label className="text-label text-text-primary">
-                  {t("dashboard:notifications.form.recipientLabel")}
-                </label>
+        {/* Compose form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-6"
+          noValidate
+        >
+          {/* Recipient section */}
+          {!editingDispatchId && (
+            <div className="flex flex-col gap-3">
+              <p className="text-label text-text-primary">
+                {t("dashboard:notifications.form.recipientLabel")}
+              </p>
 
-                {/* Send to All toggle */}
-                {canSendToAll && (
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={sendToAll}
-                      onClick={() => {
-                        setSendToAll((prev) => !prev);
-                        setSelectedIds([]);
-                        setRecipientError(null);
-                      }}
+              {canSendToAll && (
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={sendToAll}
+                    onClick={() => {
+                      setSendToAll((prev) => !prev);
+                      setSelectedIds([]);
+                      setRecipientError(null);
+                    }}
+                    className={[
+                      "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:shadow-focus",
+                      sendToAll ? "bg-primary" : "bg-slate-300",
+                    ].join(" ")}
+                  >
+                    <span
                       className={[
-                        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:shadow-focus",
-                        sendToAll ? "bg-primary" : "bg-slate-300",
+                        "pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform",
+                        sendToAll ? "translate-x-5" : "translate-x-0",
                       ].join(" ")}
-                    >
-                      <span
-                        className={[
-                          "pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform",
-                          sendToAll ? "translate-x-5" : "translate-x-0",
-                        ].join(" ")}
-                      />
-                    </button>
-                    <span className="text-body-sm text-text-primary">
-                      {t("dashboard:notifications.form.allRecipientsOption")}
-                    </span>
-                  </div>
-                )}
+                    />
+                  </button>
+                  <span className="text-body-sm text-text-primary">
+                    {t("dashboard:notifications.form.allRecipientsOption")}
+                  </span>
+                </div>
+              )}
 
-                {/* Individual recipient checkboxes */}
-                {!sendToAll && (
-                  <div className="max-h-52 overflow-y-auto rounded-control border border-border bg-surface">
-                    {recipientsState === "loading" && (
-                      <div className="px-3 py-3 text-body-sm text-text-muted">
-                        {t("dashboard:notifications.form.recipientLoading")}
-                      </div>
-                    )}
-                    {recipientsState === "success" && recipients.length === 0 && (
-                      <div className="px-3 py-3 text-body-sm text-text-muted">
-                        {t("dashboard:notifications.form.recipientPlaceholder")}
-                      </div>
-                    )}
-                    {recipientsState === "success" &&
-                      recipients.map((recipient) => (
-                        <label
-                          key={recipient.userId}
-                          className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-card"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selectedIds.includes(recipient.userId)}
-                            onChange={(e) => {
-                              setSelectedIds((prev) =>
-                                e.target.checked
-                                  ? [...prev, recipient.userId]
-                                  : prev.filter((id) => id !== recipient.userId),
-                              );
-                              setRecipientError(null);
-                            }}
-                            className="h-4 w-4 rounded border-border accent-primary"
-                          />
-                          <span className="text-body-sm text-text-primary">
-                            {recipient.displayName}
-                          </span>
-                          <span className="text-caption text-text-muted">
-                            ({recipient.email})
-                          </span>
-                        </label>
-                      ))}
-                  </div>
-                )}
-
-                {recipientError && (
-                  <span className="text-body-sm text-danger">{recipientError}</span>
-                )}
-              </div>
-            )}
-
-            <InputField
-              label={t("dashboard:notifications.form.subjectLabel")}
-              placeholder={t("dashboard:notifications.form.subjectPlaceholder")}
-              error={
-                errors.title
-                  ? t(
-                      errors.title.message ??
-                        "dashboard:notifications.form.titleRequired",
-                    )
-                  : undefined
-              }
-              {...register("title")}
-            />
-
-            <div className="flex flex-col gap-form-label-gap">
-              <label className="text-label text-text-primary">
-                {t("dashboard:notifications.form.messageLabel")}
-              </label>
-              <textarea
-                rows={6}
-                className={[
-                  "resize-y rounded-control border border-border bg-surface px-control-padding-x py-control-padding-y text-body text-text-primary",
-                  "focus:outline-none focus:shadow-focus",
-                  errors.message ? "border-danger" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                placeholder={t("dashboard:notifications.form.messagePlaceholder")}
-                {...register("message")}
-              />
-              {errors.message ? (
-                <span className="text-body-sm text-danger">
-                  {t(
-                    errors.message.message ??
-                      "dashboard:notifications.form.messageRequired",
+              {!sendToAll && (
+                <div className="max-h-52 overflow-y-auto">
+                  {recipientsState === "loading" && (
+                    <div className="py-3 text-body-sm text-text-muted">
+                      {t("dashboard:notifications.form.recipientLoading")}
+                    </div>
                   )}
-                </span>
-              ) : null}
+                  {recipientsState === "success" && recipients.length === 0 && (
+                    <div className="py-3 text-body-sm text-text-muted">
+                      {t("dashboard:notifications.form.recipientPlaceholder")}
+                    </div>
+                  )}
+                  {recipientsState === "success" &&
+                    recipients.map((recipient) => (
+                      <label
+                        key={recipient.userId}
+                        className="flex cursor-pointer items-center gap-2.5 border-b border-border py-2.5 last:border-b-0 hover:bg-surface/50"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(recipient.userId)}
+                          onChange={(e) => {
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, recipient.userId]
+                                : prev.filter((id) => id !== recipient.userId),
+                            );
+                            setRecipientError(null);
+                          }}
+                          className="h-4 w-4 rounded border-border accent-primary"
+                        />
+                        <span className="text-body-sm text-text-primary">
+                          {recipient.displayName}
+                        </span>
+                        <span className="text-caption text-text-muted">
+                          ({recipient.email})
+                        </span>
+                      </label>
+                    ))}
+                </div>
+              )}
+
+              {recipientError && (
+                <span className="text-body-sm text-danger">{recipientError}</span>
+              )}
             </div>
+          )}
 
-            {!editingDispatchId && recipientsState === "error" ? (
-              <div className="rounded-control border border-border bg-warning-subtle px-control-padding-x py-control-padding-y text-body-sm text-text-primary">
-                {t("dashboard:notifications.form.recipientError")}
-              </div>
+          <InputField
+            label={t("dashboard:notifications.form.subjectLabel")}
+            placeholder={t("dashboard:notifications.form.subjectPlaceholder")}
+            error={
+              errors.title
+                ? t(
+                    errors.title.message ??
+                      "dashboard:notifications.form.titleRequired",
+                  )
+                : undefined
+            }
+            {...register("title")}
+          />
+
+          <div className="flex flex-col gap-form-label-gap">
+            <label className="text-label text-text-primary">
+              {t("dashboard:notifications.form.messageLabel")}
+            </label>
+            <textarea
+              rows={6}
+              className={[
+                "resize-y rounded-control border border-border bg-surface px-control-padding-x py-control-padding-y text-body text-text-primary",
+                "focus:outline-none focus:shadow-focus",
+                errors.message ? "border-danger" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              placeholder={t("dashboard:notifications.form.messagePlaceholder")}
+              {...register("message")}
+            />
+            {errors.message ? (
+              <span className="text-body-sm text-danger">
+                {t(
+                  errors.message.message ??
+                    "dashboard:notifications.form.messageRequired",
+                )}
+              </span>
             ) : null}
+          </div>
 
-            <div className="flex flex-wrap justify-end gap-3">
+          {!editingDispatchId && recipientsState === "error" ? (
+            <div className="rounded-control border border-border bg-warning-subtle px-control-padding-x py-control-padding-y text-body-sm text-text-primary">
+              {t("dashboard:notifications.form.recipientError")}
+            </div>
+          ) : null}
+
+          {/* Recipient count info + submit row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            {!editingDispatchId && (
+              <span className="text-caption text-text-muted">
+                {recipients.length}{" "}
+                {t("dashboard:notifications.panel.recipientCountValue")}
+              </span>
+            )}
+            <div className="ml-auto flex flex-wrap gap-3">
               {editingDispatchId ? (
                 <Button
                   type="button"
@@ -544,29 +552,12 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
                   : t("dashboard:notifications.form.submit")}
               </Button>
             </div>
-          </form>
+          </div>
+        </form>
 
-          <aside className="flex flex-col gap-card-gap rounded-control border border-border bg-surface p-card-padding">
-            <div>
-              <p className="text-h3 text-text-primary">
-                {t("dashboard:notifications.panel.recipientCountTitle")}
-              </p>
-              <p className="mt-1 text-body-sm text-text-secondary">
-                {t("dashboard:notifications.panel.recipientCountDesc")}
-              </p>
-            </div>
-
-            <div className="rounded-control border border-border bg-card p-card-padding">
-              <p className="text-display text-text-primary">{recipients.length}</p>
-              <p className="mt-1 text-caption text-text-muted">
-                {t("dashboard:notifications.panel.recipientCountValue")}
-              </p>
-            </div>
-          </aside>
-        </div>
-
-        <section className="rounded-control border border-border bg-surface p-card-padding">
-          <div className="mb-card-gap flex flex-wrap items-center justify-between gap-3">
+        {/* Sent notifications section */}
+        <section>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <h3 className="text-h3 text-text-primary">
               {t("dashboard:notifications.manage.title")}
             </h3>
@@ -594,23 +585,23 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col">
             {createdState === "loading" ? (
-              <div className="rounded-control border border-border bg-card px-control-padding-x py-control-padding-y text-body-sm text-text-secondary">
+              <p className="py-4 text-body-sm text-text-secondary">
                 {t("dashboard:notifications.manage.loading")}
-              </div>
+              </p>
             ) : null}
 
             {createdState === "error" ? (
-              <div className="rounded-control border border-border bg-card px-control-padding-x py-control-padding-y text-body-sm text-text-secondary">
+              <p className="py-4 text-body-sm text-text-secondary">
                 {t("dashboard:notifications.manage.loadError")}
-              </div>
+              </p>
             ) : null}
 
             {createdState === "success" && dispatchSummaries.length === 0 ? (
-              <div className="rounded-control border border-border bg-card px-control-padding-x py-control-padding-y text-body-sm text-text-secondary">
+              <p className="py-4 text-body-sm text-text-secondary">
                 {t("dashboard:notifications.manage.empty")}
-              </div>
+              </p>
             ) : null}
 
             {createdState === "success"
@@ -628,39 +619,35 @@ export function NotificationComposer({ role }: NotificationComposerProps) {
                     <article
                       key={summary.dispatchGroupId}
                       className={[
-                        "rounded-control border p-card-padding transition-colors",
-                        isEditing
-                          ? "border-primary bg-primary-subtle"
-                          : "border-border bg-card",
+                        "border-b border-border py-4 last:border-b-0 transition-colors",
+                        isEditing ? "bg-primary-subtle" : "",
                       ].join(" ")}
                     >
-                      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h4 className="text-h4 text-text-primary">
                               {summary.title}
                             </h4>
                             {isEditing ? (
-                              <span className="rounded-badge bg-card px-2 py-1 text-micro text-primary">
+                              <span className="rounded-badge bg-primary-subtle px-2 py-0.5 text-micro text-primary">
                                 {t("dashboard:notifications.manage.editing")}
                               </span>
                             ) : null}
                           </div>
-                          <p className="mt-2 text-body-sm text-text-secondary">
+                          <p className="mt-1 text-body-sm text-text-secondary">
                             {t("dashboard:notifications.manage.recipientLabel", {
                               recipient: recipientSummary,
                             })}
                           </p>
-                          <p className="mt-1 text-caption text-text-muted">
+                          <p className="mt-0.5 text-caption text-text-muted">
                             {t("dashboard:notifications.manage.updatedAtLabel", {
                               value: formatDateTime(summary.updatedAt),
                             })}
                           </p>
-                          <div className="mt-3 rounded-control border border-border bg-surface p-control-padding-y px-control-padding-x">
-                            <p className="whitespace-pre-wrap text-body-sm text-text-primary">
-                              {summary.message}
-                            </p>
-                          </div>
+                          <p className="mt-2 whitespace-pre-wrap text-body-sm text-text-primary">
+                            {summary.message}
+                          </p>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">

@@ -81,6 +81,16 @@ public class StudentNotificationController {
     }
 
     @Auditable(actionType = "DELETE", targetEntity = "NOTIFICATION")
+    @DeleteMapping("/{notificationId}")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<Void> deleteMyNotification(
+            @PathVariable Long notificationId,
+            @AuthenticationPrincipal String email) {
+        studentNotificationService.deleteMyNotification(notificationId, email);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @Auditable(actionType = "DELETE", targetEntity = "NOTIFICATION")
     @DeleteMapping("/dispatch/{dispatchGroupId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
     public ResponseEntity<Void> deleteDispatchGroup(

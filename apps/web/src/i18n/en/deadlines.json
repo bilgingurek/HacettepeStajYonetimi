@@ -1,4 +1,9 @@
 {
+  "title": "Submission Deadlines",
+  "subtitle": "Define academic periods and manage internship application windows for students.",
+  "actions": {
+    "newPeriod": "New Period"
+  },
   "breadcrumb": {
     "dashboard": "Dashboard",
     "deadlines": "Submission Deadlines"
@@ -53,6 +58,9 @@
     "cancelEdit": "Cancel Edit",
     "deactivate": "Deactivate",
     "deactivating": "Deactivating...",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "deleteConfirm": "Are you sure you want to delete this period?",
     "createdBy": "Created by {{name}}"
   },
   "semesters": {

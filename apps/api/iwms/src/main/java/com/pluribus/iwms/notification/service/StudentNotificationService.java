@@ -115,6 +115,18 @@ public class StudentNotificationService {
     }
 
     @Transactional
+    public void deleteMyNotification(Long notificationId, String studentEmail) {
+        User student = userRepository.findByEmailWithRoles(studentEmail)
+                .orElseThrow(() -> new UserNotFoundException(studentEmail));
+
+        StudentNotification notification = notificationRepository
+                .findForRecipientById(notificationId, student.getId())
+                .orElseThrow(() -> new NotificationNotFoundException(notificationId));
+
+        notificationRepository.delete(notification);
+    }
+
+    @Transactional
     public void deleteDispatchGroup(String dispatchGroupId, String creatorEmail) {
         User creator = userRepository.findByEmailWithRoles(creatorEmail)
                 .orElseThrow(() -> new UserNotFoundException(creatorEmail));

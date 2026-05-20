@@ -48,6 +48,7 @@ import { CoordinatorCompanyDetailPage } from '../pages/dashboard/CoordinatorComp
 import { AdminCompaniesPage } from '../pages/admin/AdminCompaniesPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { InternshipHistoryPage } from '../features/student/history/pages/InternshipHistoryPage';
+import { InternshipHistoryDetailPage } from '../features/student/history/pages/InternshipHistoryDetailPage';
 import { StudentSurveyPage } from '../features/survey/pages/StudentSurveyPage';
 import { StudentSurveysPage } from '../features/survey/pages/StudentSurveysPage';
 import { SurveyManagementPage } from '../features/survey/pages/SurveyManagementPage';
@@ -122,6 +123,14 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['STUDENT']}>
                             <InternshipHistoryPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/student/history/:id"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['STUDENT']}>
+                            <InternshipHistoryDetailPage />
                         </RoleProtectedRoute>
                     }
                 />
@@ -218,6 +227,30 @@ export function AppRouter() {
                     element={
                         <RoleProtectedRoute allowedRoles={['ADMIN']}>
                             <AdminFaqEditPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/coordinator/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['COORDINATOR']}>
+                            <StudentFaqPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/supervisor/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['SUPERVISOR']}>
+                            <StudentFaqPage />
+                        </RoleProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/ta/faq"
+                    element={
+                        <RoleProtectedRoute allowedRoles={['TEACHING_ASSISTANT']}>
+                            <StudentFaqPage />
                         </RoleProtectedRoute>
                     }
                 />

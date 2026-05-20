@@ -93,7 +93,14 @@
       "subtitle": "Size gönderilen bildirimleri buradan açıp okuyabilirsiniz.",
       "read": "Okundu",
       "unread": "Okunmadı",
-      "fromLabel": "Gönderen: {{email}}"
+      "fromLabel": "Gönderen: {{email}}",
+      "filterAll": "Tümü",
+      "filterUnread": "Okunmamış",
+      "filterRead": "Okunmuş",
+      "filterEmpty": "Bu filtreye uygun bildirim yok.",
+      "delete": "Sil",
+      "deleteConfirm": "Bu bildirimi silmek istediğinizden emin misiniz?",
+      "deleteError": "Bildirim şu anda silinemiyor."
     }
   },
   "admin": {
@@ -120,7 +127,49 @@
     "createNotificationBtn": "Bildirim Oluştur →",
     "openStudentImportBtn": "Öğrenci Aktarmayı Aç →",
     "studentMgmtTabDesc": "Tam işlevsellik için özel öğrenci aktarma sayfasını kullanın.",
-    "ruleEngineShortDesc": "6 aktif doğrulama kuralı her staj başvurusunu koruma altına alır. Yeniden dağıtım gerektirmeden eşik ve geçiş ayarlarını yapılandırın."
+    "ruleEngineShortDesc": "6 aktif doğrulama kuralı her staj başvurusunu koruma altına alır. Yeniden dağıtım gerektirmeden eşik ve geçiş ayarlarını yapılandırın.",
+    "welcome": "Hoş geldiniz, {{name}}",
+    "subtitleNew": "Sistem sağlığı ve son aktiviteler hızlı bakışta.",
+    "fallbackName": "Yönetici",
+    "metrics": {
+      "totalUsers": "Toplam Kullanıcı",
+      "activeStudents": "Aktif Öğrenci",
+      "pendingSetup": "Kurulum Bekliyor",
+      "totalInternships": "Staj Sayısı"
+    },
+    "internshipSummary": {
+      "title": "Staj Özeti",
+      "subtitle": "Sistem genelinde staj istatistikleri.",
+      "approved": "Onaylanan",
+      "underReview": "İnceleniyor",
+      "rejected": "Reddedilen",
+      "compliance": "Uyum",
+      "openStatistics": "İstatistikleri Aç"
+    },
+    "recentActivity": {
+      "title": "Son Denetim Etkinlikleri",
+      "subtitle": "Sistem tarafından kaydedilen son işlemler.",
+      "viewAll": "Tümünü gör",
+      "empty": "Henüz denetim kaydı yok.",
+      "error": "Denetim kayıtları yüklenemedi.",
+      "successBadge": "Başarılı",
+      "failedBadge": "Hata"
+    },
+    "systemStatus": {
+      "title": "Sistem Durumu",
+      "online": "Tüm servisler çevrimiçi",
+      "offline": "Sunucuya ulaşılamıyor",
+      "checking": "Kontrol ediliyor..."
+    },
+    "quickLinks": {
+      "title": "Hızlı Erişim",
+      "userManagement": "Kullanıcı Yönetimi",
+      "auditLogs": "Denetim Kayıtları",
+      "companies": "Şirketler",
+      "rules": "Kural Motoru",
+      "surveys": "Anketler",
+      "announcements": "Duyurular"
+    }
   },
   "coordinator": {
     "title": "Koordinatör Paneli",
@@ -180,7 +229,18 @@
     "actionReview": "İncele",
     "loading": "Başvurular yükleniyor...",
     "empty": "Şu anda inceleme bekleyen başvuru bulunmuyor.",
+    "emptyFiltered": "Seçilen filtrelere uygun başvuru bulunamadı.",
     "serverError": "Başvurular yüklenemedi. Lütfen tekrar deneyin.",
+    "searchPlaceholder": "Ad, e-posta veya öğrenci numarasıyla ara...",
+    "filterAllStatuses": "Tüm durumlar",
+    "clearFilters": "Filtreleri temizle",
+    "pagination": {
+      "page": "Sayfa",
+      "of": "/",
+      "prev": "Önceki",
+      "next": "Sonraki",
+      "showing": "{{from}}–{{to}} arası, toplam {{total}}"
+    },
     "detailTitle": "Başvuruyu İncele",
     "detailSubtitle": "Başvuru detaylarını inceleyin ve kararınızı bildirin.",
     "backToList": "Listeye dön",
@@ -233,12 +293,37 @@
     "tableStatus": "Sonuç",
     "tableReviewer": "İnceleyen",
     "tableReviewedAt": "İnceleme Tarihi",
+    "tableActions": "İşlemler",
+    "actionView": "Görüntüle",
+    "backToList": "Listeye dön",
     "loading": "Geçmiş yükleniyor...",
     "empty": "Henüz geçmiş bir stajınız bulunmuyor.",
     "serverError": "Geçmiş yüklenemedi. Lütfen tekrar deneyin.",
     "reviewerLabel": "İnceleyen",
     "reviewedAtLabel": "İnceleme tarihi",
     "reviewMessageLabel": "Geri Bildirim",
+    "detail": {
+      "applicationInfo": "Başvuru Detayları",
+      "companySection": "Şirket & Danışman",
+      "documentsSection": "Yüklenen Belgeler",
+      "reviewSection": "Koordinatör İncelemesi",
+      "submittedOn": "Gönderildi",
+      "titleLabel": "Başlık",
+      "periodLabel": "Dönem",
+      "companyLabel": "Şirket",
+      "supervisorNameLabel": "Danışman",
+      "supervisorEmailLabel": "Danışman E-postası",
+      "reportLabel": "Rapor",
+      "resultLabel": "Sonuç",
+      "viewDocument": "Görüntüle",
+      "noDocuments": "Bu staj için yüklenmiş belge bulunmuyor.",
+      "noReview": "Bu staj için kaydedilmiş bir inceleme bulunmuyor."
+    },
+    "decision": {
+      "APPROVED": "Onaylandı",
+      "REJECTED": "Reddedildi",
+      "REVISION_REQUIRED": "Revizyon Gerekli"
+    },
     "status": {
       "UNDER_REVIEW": "İnceleniyor",
       "APPROVED": "Onaylandı",
@@ -321,78 +406,68 @@
   },
   "ta": {
     "title": "Araştırma Görevlisi Paneli",
+    "welcome": "Tekrar hoş geldin, {{name}}",
+    "subtitle": "İnceleme yüküne hızlıca göz at.",
+    "fallbackName": "İnceleyici",
     "applicationReviewsTitle": "Başvuru İncelemeleri",
     "reviewApplicationsBtn": "Başvuruları İncele",
     "feedbackQueueTitle": "Geri Bildirim Kuyruğu",
-    "recentActivityTitle": "Son Aktiviteler"
+    "recentActivityTitle": "Son Aktiviteler",
+    "metrics": {
+      "submitted": "Gönderildi",
+      "underReview": "İnceleniyor",
+      "revisionRequired": "Revizyon Gerekli",
+      "totalPending": "Bekleyen Toplam"
+    },
+    "queue": {
+      "title": "İnceleme Kuyruğu",
+      "subtitle": "İnceleme bekleyen son başvurular.",
+      "viewAll": "Kuyruğu aç",
+      "empty": "Şu anda incelenmeyi bekleyen başvuru yok.",
+      "error": "Kuyruk yüklenemedi.",
+      "studentColumn": "Öğrenci",
+      "courseColumn": "Ders",
+      "submittedColumn": "Gönderim",
+      "statusColumn": "Durum",
+      "actionReview": "İncele"
+    },
+    "period": {
+      "title": "Aktif Başvuru Dönemi",
+      "deadlineLabel": "Son Tarih:",
+      "noActivePeriod": "Aktif başvuru dönemi yok."
+    },
+    "deadlinePassed": "Son tarih geçti",
+    "deadlineToday": "Son tarih bugün!",
+    "daysUntilDeadline_one": "Son tarihe {{count}} gün",
+    "daysUntilDeadline_other": "Son tarihe {{count}} gün"
   },
   "supervisor": {
     "title": "Danışman Paneli",
-    "subtitle": "Stajyerlerinizin başvurularını inceleyin ve değerlendirme formlarını imzalayın.",
+    "welcome": "Hoş geldiniz, {{name}}",
+    "subtitle": "Staj ofisinin en son duyuru ve bildirimlerinden haberdar olun.",
+    "fallbackName": "Danışman",
     "assignedStudentsTitle": "Atanan Öğrenciler",
-    "assignedStudentsDesc": "Danışmanlığını yaptığınız öğrenciler burada listelenecek.",
     "evaluationFormsTitle": "Değerlendirme Formları",
-    "evaluationFormsDesc": "Tamamlanmış değerlendirme formları burada listelenecek.",
-    "reviewEntryTitle": "Bekleyen Başvurular",
-    "reviewEntryDesc": "Değerlendirmenizi ve imzanızı bekleyen gönderilmiş başvurular.",
-    "reviewEntryButton": "Değerlendirme Kuyruğunu Aç"
-  },
-  "supervisorEval": {
-    "pageTitle": "Bekleyen Değerlendirmeler",
-    "subtitle": "Gönderilen her başvuru için değerlendirmeyi imzalayıp gönderin.",
-    "tableStudentName": "Öğrenci",
-    "tableStudentNumber": "Öğrenci No",
-    "tableCourse": "Ders",
-    "tableSubmitted": "Gönderilme",
-    "tableStatus": "Durum",
-    "tableActions": "İşlemler",
-    "actionEvaluate": "Değerlendir",
-    "loading": "Başvurular yükleniyor...",
-    "empty": "Şu anda danışman değerlendirmesi bekleyen başvuru bulunmuyor.",
-    "serverError": "Başvurular yüklenemedi. Lütfen tekrar deneyin.",
-    "backToList": "Listeye dön",
-    "studentInfo": "Öğrenci Bilgileri",
-    "applicationInfo": "Başvuru Detayları",
-    "documents": "Yüklenen Belgeler",
-    "noDocuments": "Belge yüklenmemiş.",
-    "viewDocument": "Görüntüle",
-    "emailLabel": "E-posta",
-    "titleLabel": "Başlık",
-    "startDateLabel": "Başlangıç Tarihi",
-    "endDateLabel": "Bitiş Tarihi",
-    "workingDaysLabel": "Çalışma Günü",
-    "companyLabel": "Şirket",
-    "reportLabel": "Rapor",
-    "resultLabel": "Sonuç",
-    "evaluationFormTitle": "Değerlendirme Formu",
-    "evaluationFormSubtitle": "Her boyutta öğrenciyi puanlayın ve koordinatöre iletmek için imzalayın.",
-    "existingEvaluation": "Gönderilen Değerlendirme",
-    "ratingTechnicalSkills": "Teknik Beceriler",
-    "ratingCommunication": "İletişim",
-    "ratingPunctuality": "Dakiklik",
-    "ratingOverallPerformance": "Genel Performans",
-    "ratingsRequired": "Dört puanlamanın da girilmesi gerekiyor.",
-    "commentsLabel": "Yorumlar",
-    "commentsPlaceholder": "Öğrencinin performansına dair opsiyonel notlar...",
-    "signedByLabel": "İmzalayan",
-    "signedAtLabel": "İmza tarihi",
-    "signAndSubmit": "İmzala ve Gönder",
-    "submitting": "Gönderiliyor...",
-    "submitSuccess": "Değerlendirme gönderildi. Başvuru artık koordinatör incelemesinde.",
-    "submitError": "Değerlendirme gönderilemedi. Lütfen tekrar deneyin.",
-    "alreadyEvaluated": "Bu başvuru zaten değerlendirilmiş.",
-    "status": {
-      "UNDER_REVIEW": "Koordinatör İncelemesinde",
-      "APPROVED": "Onaylandı",
-      "REJECTED": "Reddedildi",
-      "REVISION_REQUIRED": "Revizyon Gerekli",
-      "DRAFT": "Taslak",
-      "SUBMITTED": "Gönderildi",
-      "RULE_CHECK_FAILED": "Kural Kontrolü Başarısız",
-      "WAITING_COMPANY_CONFIRMATION": "Değerlendirmenizi Bekliyor",
-      "WAITING_DOCUMENTS": "Belge Bekleniyor",
-      "INVALIDATED": "Geçersiz",
-      "COMPLETED": "Tamamlandı"
+    "announcements": {
+      "title": "Son Duyurular",
+      "subtitle": "Staj ofisi tarafından paylaşılan aktif duyurular.",
+      "viewAll": "Tümünü gör",
+      "empty": "Aktif duyuru yok.",
+      "error": "Duyurular yüklenemedi.",
+      "deadlineLabel": "Son başvuru:"
+    },
+    "notifications": {
+      "title": "Bildirimler",
+      "subtitle": "Doğrudan size gönderilen mesajlar.",
+      "viewAll": "Tümünü gör",
+      "empty": "Bildirim yok.",
+      "error": "Bildirimler yüklenemedi.",
+      "unreadBadge": "Yeni"
+    },
+    "profile": {
+      "title": "Profiliniz",
+      "description": "İletişim bilgilerinizi güncelleyin ve danışman profilinizi gözden geçirin.",
+      "cta": "Profili Aç"
     }
   },
   "student": {

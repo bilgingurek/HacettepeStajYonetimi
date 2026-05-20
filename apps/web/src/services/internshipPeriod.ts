@@ -1,18 +1,12 @@
 import { API_BASE_URL } from './api';
+import { jsonAuthHeaders } from './apiClient';
 import type {
   InternshipPeriod,
   CreateInternshipPeriodRequest,
   UpdateDeadlineRequest,
 } from '../types/internship';
 
-const TOKEN_KEY = 'iwms_token';
-
-function authHeaders(): HeadersInit {
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY) ?? ''}`,
-  };
-}
+const authHeaders = jsonAuthHeaders;
 
 export async function getActivePeriods(): Promise<InternshipPeriod[]> {
   const res = await fetch(`${API_BASE_URL}/api/coordinator/periods/active`, {
@@ -63,4 +57,12 @@ export async function deactivatePeriod(id: number): Promise<InternshipPeriod> {
   });
   if (!res.ok) throw new Error('Failed to deactivate period');
   return res.json();
+}
+
+export async function deletePeriod(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/coordinator/periods/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to delete period');
 }
