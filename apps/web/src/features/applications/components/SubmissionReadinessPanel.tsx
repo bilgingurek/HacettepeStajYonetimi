@@ -23,7 +23,10 @@ export function SubmissionReadinessPanel({
 }: Props) {
   const { t } = useTranslation('applications');
 
+  const isSubmitted = data.status !== 'DRAFT' && data.status !== 'RULE_CHECK_FAILED';
+
   const canSubmit =
+    !isSubmitted &&
     data.reportUploaded &&
     data.resultUploaded &&
     !!data.title &&
@@ -39,7 +42,7 @@ export function SubmissionReadinessPanel({
     { key: 'reportUploaded', ok: data.reportUploaded },
     { key: 'resultUploaded', ok: data.resultUploaded },
     { key: 'deadlineOk', ok: !data.deadlinePassed },
-    { key: 'disclaimerAccepted', ok: disclaimerAccepted },
+    { key: 'disclaimerAccepted', ok: isSubmitted ? true : disclaimerAccepted },
     ...(summary ? [{ key: 'rulesPassed', ok: !summary.hasBlockingFailure }] : []),
   ];
 
@@ -68,8 +71,9 @@ export function SubmissionReadinessPanel({
       <label className="flex items-start gap-3 cursor-pointer">
         <input
           type="checkbox"
-          checked={disclaimerAccepted}
-          onChange={(e) => onDisclaimerChange(e.target.checked)}
+          checked={isSubmitted ? true : disclaimerAccepted}
+          onChange={(e) => !isSubmitted && onDisclaimerChange(e.target.checked)}
+          disabled={isSubmitted}
           className="mt-1 h-4 w-4 rounded-sm border-border text-primary"
           id="final-disclaimer"
         />
@@ -78,27 +82,27 @@ export function SubmissionReadinessPanel({
         </span>
       </label>
 
-      <Button
-        type="button"
-        variant="primary"
-        fullWidth
-        onClick={onSubmit}
-        loading={submitting}
-        disabled={!canSubmit || submitting}
-        className="mt-5"
-      >
-        {submitting ? (
-          <span className="flex items-center gap-2">
-            <Clock size={14} />
-            {t('review.submitting')}
-          </span>
-        ) : (
-          t('review.submitButton')
-        )}
-      </Button>
-
-      {data.status === 'UNDER_REVIEW' && (
-        <div className="mt-4 rounded-control bg-success-subtle px-4 py-3 text-center">
+      {!isSubmitted ? (
+        <Button
+          type="button"
+          variant="primary"
+          fullWidth
+          onClick={onSubmit}
+          loading={submitting}
+          disabled={!canSubmit || submitting}
+          className="mt-5"
+        >
+          {submitting ? (
+            <span className="flex items-center gap-2">
+              <Clock size={14} />
+              {t('review.submitting')}
+            </span>
+          ) : (
+            t('review.submitButton')
+          )}
+        </Button>
+      ) : (
+        <div className="mt-5 rounded-control bg-success-subtle px-4 py-3 text-center border border-success-border">
           <p className="text-body-sm font-semibold text-success-fg">
             {t('review.successTitle')}
           </p>

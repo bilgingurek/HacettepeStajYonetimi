@@ -51,7 +51,8 @@
       "uploaded": "Yüklendi",
       "fileLabel": "Dosya: {{name}}",
       "viewFile": "Görüntüle",
-      "deleteFile": "Sil"
+      "deleteFile": "Sil",
+      "progressSaved": "İlerleme başarıyla kaydedildi!"
     },
     "dropzone": {
       "hint": "Yüklemek için tıklayın veya sürükleyip bırakın",
@@ -79,6 +80,7 @@
     "loading": "İnceleme verileri yükleniyor…",
     "noData": "Staj verisi bulunamadı.",
     "backToDocuments": "← Belgelere Dön",
+    "backToDashboard": "Başvurularıma Dön",
     "submitButton": "Başvuruyu Gönder",
     "submitting": "Gönderiliyor…",
     "successTitle": "Başvuru başarıyla gönderildi",

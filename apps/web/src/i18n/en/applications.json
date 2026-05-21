@@ -51,7 +51,8 @@
       "uploaded": "Uploaded",
       "fileLabel": "File: {{name}}",
       "viewFile": "View",
-      "deleteFile": "Delete"
+      "deleteFile": "Delete",
+      "progressSaved": "Progress saved successfully!"
     },
     "dropzone": {
       "hint": "Click to upload or drag and drop",
@@ -79,6 +80,7 @@
     "loading": "Loading review data…",
     "noData": "No internship data available.",
     "backToDocuments": "← Back to Documents",
+    "backToDashboard": "Back to Applications",
     "submitButton": "Submit Application",
     "submitting": "Submitting…",
     "successTitle": "Application submitted successfully",

@@ -6,7 +6,6 @@ import { InputField } from '../../../components/InputField';
 import { Button } from '../../../components/Button';
 import {
   getInternshipDetails,
-  submitInternshipDocuments,
   updateInternshipDetails,
   uploadInternshipDocument,
   openInternshipDocument,
@@ -52,6 +51,8 @@ export function StudentInternshipReportUploadPage() {
 
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [reportEnglish, setReportEnglish] = useState(false);
+
+  const isSubmitted = data ? (data.status !== 'DRAFT' && data.status !== 'RULE_CHECK_FAILED') : false;
 
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -209,11 +210,6 @@ export function StudentInternshipReportUploadPage() {
         companyName,
       });
 
-      const res = await submitInternshipDocuments(internshipId, {
-        disclaimerAccepted,
-        reportIsEnglish: reportEnglish,
-      });
-      setData(res);
       navigate('/student/applications/review');
     } catch (e: unknown) {
       setError(String((e as { message?: unknown })?.message ?? 'serverError'));
@@ -294,7 +290,7 @@ export function StudentInternshipReportUploadPage() {
           <div className="flex items-start gap-3 animate-pulse-subtle">
             <Check size={18} className="mt-0.5 text-success-fg" />
             <p className="text-body-sm font-medium text-success-fg">
-              {t('applications:reportUpload.status.progressSaved', 'Progress saved successfully!')}
+              {t('reportUpload.status.progressSaved', 'Progress saved successfully!')}
             </p>
           </div>
         </div>
@@ -313,7 +309,7 @@ export function StudentInternshipReportUploadPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Software Engineering Internship"
-            disabled={data?.deadlinePassed}
+            disabled={data?.deadlinePassed || isSubmitted}
           />
           <div className="flex flex-col gap-2">
             <span className="text-body-sm font-semibold text-text-secondary">
@@ -336,14 +332,14 @@ export function StudentInternshipReportUploadPage() {
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             type="date"
-            disabled={data?.deadlinePassed}
+            disabled={data?.deadlinePassed || isSubmitted}
           />
           <InputField
             label={t('applications:reportUpload.fields.endDate')}
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
             type="date"
-            disabled={data?.deadlinePassed}
+            disabled={data?.deadlinePassed || isSubmitted}
           />
           <InputField
             label="Supervisor Email"
@@ -351,21 +347,21 @@ export function StudentInternshipReportUploadPage() {
             onChange={(e) => setSupervisorEmail(e.target.value)}
             type="email"
             placeholder="e.g., supervisor@company.com"
-            disabled={data?.deadlinePassed}
+            disabled={data?.deadlinePassed || isSubmitted}
           />
           <InputField
             label="Supervisor Name"
             value={supervisorName}
             onChange={(e) => setSupervisorName(e.target.value)}
             placeholder="e.g., John Doe"
-            disabled={data?.deadlinePassed}
+            disabled={data?.deadlinePassed || isSubmitted}
           />
           <InputField
             label="Company Name"
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
             placeholder="e.g., Acme Corporation"
-            disabled={data?.deadlinePassed}
+            disabled={data?.deadlinePassed || isSubmitted}
           />
         </div>
 
@@ -375,7 +371,7 @@ export function StudentInternshipReportUploadPage() {
             variant="secondary"
             onClick={saveProgress}
             loading={saving}
-            disabled={data?.deadlinePassed || submitting}
+            disabled={data?.deadlinePassed || isSubmitted || submitting}
           >
             {t('applications:reportUpload.actions.saveProgress')}
           </Button>
@@ -416,7 +412,7 @@ export function StudentInternshipReportUploadPage() {
                 >
                   {t('applications:reportUpload.status.viewFile')}
                 </button>
-                {!data.deadlinePassed && (
+                {!data.deadlinePassed && !isSubmitted && (
                   <button
                     type="button"
                     onClick={() => internshipId && deleteInternshipDocument(internshipId, 'REPORT').then(setData)}
@@ -446,7 +442,7 @@ export function StudentInternshipReportUploadPage() {
             className={[
               'mt-6 flex cursor-pointer flex-col items-center justify-center rounded-card bg-card p-6 text-center shadow-sm',
               'border border-border border-dashed hover:shadow-md',
-              data?.deadlinePassed ? 'pointer-events-none opacity-60' : '',
+              data?.deadlinePassed || isSubmitted ? 'pointer-events-none opacity-60' : '',
             ].join(' ')}
           >
             <Upload size={18} className="text-text-muted" />
@@ -512,7 +508,7 @@ export function StudentInternshipReportUploadPage() {
                 >
                   {t('applications:reportUpload.status.viewFile')}
                 </button>
-                {!data.deadlinePassed && (
+                {!data.deadlinePassed && !isSubmitted && (
                   <button
                     type="button"
                     onClick={() => internshipId && deleteInternshipDocument(internshipId, 'RESULT').then(setData)}
@@ -542,7 +538,7 @@ export function StudentInternshipReportUploadPage() {
             className={[
               'mt-6 flex cursor-pointer flex-col items-center justify-center rounded-card bg-card p-6 text-center shadow-sm',
               'border border-border border-dashed hover:shadow-md',
-              data?.deadlinePassed ? 'pointer-events-none opacity-60' : '',
+              data?.deadlinePassed || isSubmitted ? 'pointer-events-none opacity-60' : '',
             ].join(' ')}
           >
             <Upload size={18} className="text-text-muted" />
@@ -592,9 +588,9 @@ export function StudentInternshipReportUploadPage() {
                 <input
                   type="checkbox"
                   className="mt-1 h-4 w-4 rounded-sm border-border text-primary focus:ring-0"
-                  checked={disclaimerAccepted}
-                  onChange={(e) => setDisclaimerAccepted(e.target.checked)}
-                  disabled={data?.deadlinePassed}
+                  checked={disclaimerAccepted || isSubmitted}
+                  onChange={(e) => !isSubmitted && setDisclaimerAccepted(e.target.checked)}
+                  disabled={data?.deadlinePassed || isSubmitted}
                 />
                 <span className="text-body-sm text-text-primary">
                   {t('applications:reportUpload.disclaimer.accept')}
@@ -605,9 +601,9 @@ export function StudentInternshipReportUploadPage() {
                 <input
                   type="checkbox"
                   className="mt-1 h-4 w-4 rounded-sm border-border text-primary focus:ring-0"
-                  checked={reportEnglish}
-                  onChange={(e) => setReportEnglish(e.target.checked)}
-                  disabled={data?.deadlinePassed}
+                  checked={reportEnglish || isSubmitted}
+                  onChange={(e) => !isSubmitted && setReportEnglish(e.target.checked)}
+                  disabled={data?.deadlinePassed || isSubmitted}
                 />
                 <span className="text-body-sm text-text-primary">
                   {t('applications:reportUpload.disclaimer.englishConfirm')}
@@ -634,20 +630,22 @@ export function StudentInternshipReportUploadPage() {
           loading={submitting}
           disabled={
             !data ||
-            data.deadlinePassed ||
-            !data.reportUploaded ||
-            !data.resultUploaded ||
-            !title.trim() ||
-            !startDate ||
-            !endDate ||
-            !workingDays ||
-            Number(workingDays) < 20 ||
-            startDate > endDate ||
-            !supervisorEmail.trim() ||
-            !supervisorName.trim() ||
-            !companyName.trim() ||
-            !disclaimerAccepted ||
-            !reportEnglish
+            (!isSubmitted && (
+              data.deadlinePassed ||
+              !data.reportUploaded ||
+              !data.resultUploaded ||
+              !title.trim() ||
+              !startDate ||
+              !endDate ||
+              !workingDays ||
+              Number(workingDays) < 20 ||
+              startDate > endDate ||
+              !supervisorEmail.trim() ||
+              !supervisorName.trim() ||
+              !companyName.trim() ||
+              !disclaimerAccepted ||
+              !reportEnglish
+            ))
           }
         >
           {t('applications:reportUpload.actions.next')}

@@ -26,6 +26,8 @@ export function StudentInternshipReviewPage() {
   const [rulesSummary, setRulesSummary] = useState<RuleEvaluationSummary | null>(null);
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
 
+  const isSubmitted = data ? (data.status !== 'DRAFT' && data.status !== 'RULE_CHECK_FAILED') : false;
+
   const internshipId = useMemo(() => {
     const raw = localStorage.getItem('internshipApplications.activeInternshipId');
     return raw ? Number(raw) : null;
@@ -142,14 +144,24 @@ export function StudentInternshipReviewPage() {
             {rulesSummary && <RuleViolationPanel summary={rulesSummary} />}
 
             <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => navigate('/student/applications/report-upload')}
-                disabled={submitting}
-              >
-                {t('review.backToDocuments')}
-              </Button>
+              {isSubmitted ? (
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={() => navigate('/student/applications')}
+                >
+                  {t('review.backToDashboard')}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => navigate('/student/applications/report-upload')}
+                  disabled={submitting}
+                >
+                  {t('review.backToDocuments')}
+                </Button>
+              )}
             </div>
           </div>
 
